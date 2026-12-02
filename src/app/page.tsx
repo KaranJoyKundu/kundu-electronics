@@ -7,7 +7,7 @@ import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
 
 export default async function HomePage() {
-  const { products } = await getStorefrontCatalogue(250);
+  const { products: catalogueProducts } = await getStorefrontCatalogue(250);\n  const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");\n  const lowStock = catalogueProducts.filter((product) => product.availability === "low_stock");\n  const eligible = inStock.length >= 8 ? inStock : [...inStock, ...lowStock];\n  const shuffled = [...eligible];\n  for (let index = shuffled.length - 1; index > 0; index -= 1) {\n    const swapIndex = Math.floor(Math.random() * (index + 1));\n    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];\n  }\n  const products = shuffled.slice(0, 8);
   return (
     <>
       <section className="hero-section">
@@ -27,7 +27,7 @@ export default async function HomePage() {
         <div className="hero-bottom-rule"><div className="container"><span>COMPONENTS / PROTOTYPING / DISCOVERY</span><span>PARTS / BOARDS / TOOLS</span></div></div>
       </section>
 
-      {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">Browse all published products — scroll sideways to see more.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><div className="product-preview-grid" role="region" aria-label="All published catalogue products" tabIndex={0}>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</div></section>}
+      {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><div className="product-preview-grid" role="region" aria-label="Random in-stock catalogue picks" tabIndex={0}>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</div></section>}
 
       <section className="project-intro-band container">
         <div><span className="section-kicker">PROJECTS / BUILDS / KITS</span><h2>From first prototype to competition-ready robot.</h2><p>See completed builds, compare the three kit tiers, and add a complete robot kit to your cart.</p></div>
