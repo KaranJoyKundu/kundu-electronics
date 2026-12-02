@@ -39,16 +39,30 @@ export async function readJsonBody(request: NextRequest, maxBytes = 16_384): Pro
 export function isAllowedMutationOrigin(request: NextRequest): boolean {
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
   const requestOrigin = request.headers.get("origin");
-  if (!configuredOrigin || !requestOrigin) return false;
+  if (!requestOrigin) return false;
+
   try {
     const incomingOrigin = new URL(requestOrigin).origin;
-    const allowedOrigins = new Set([new URL(configuredOrigin).origin]);
-    // Preview deployments have a unique, platform-assigned URL. Allow only this
-    // exact origin in preview so preview mutations do not need the production URL.
-    if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL) {
-      allowedOrigins.add(new URL("https://" + process.env.VERCEL_URL).origin);
+    if (configuredOrigin && incomingOrigin === new URL(configuredOrigin).origin) return true;
+
+    // Vercel Preview deployments are also served from their immutable deployment
+    // URL and branch aliases. NEXT_PUBLIC_SITE_URL intentionally remains the
+    // production canonical URL, so requiring it here rejects legitimate Preview
+    // checkout/admin POSTs with "Request origin is not allowed".
+    if (process.env.VERCEL_ENV === "preview") {
+      const deploymentOrigin = request.nextUrl.origin;
+      const incomingUrl = new URL(incomingOrigin);
+      const deploymentUrl = new URL(deploymentOrigin);
+      const productionHostname = configuredOrigin ? new URL(configuredOrigin).hostname : null;
+
+      return incomingOrigin === deploymentOrigin
+        && incomingUrl.protocol === "https:"
+        && incomingUrl.hostname.endsWith(".vercel.app")
+        && incomingUrl.hostname !== productionHostname
+        && deploymentUrl.hostname === incomingUrl.hostname;
     }
-    return allowedOrigins.has(incomingOrigin);
+
+    return false;
   } catch {
     return false;
   }
