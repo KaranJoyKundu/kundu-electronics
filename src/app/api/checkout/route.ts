@@ -12,8 +12,6 @@ export const dynamic = "force-dynamic";
 async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, orderId: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (!token || !chatId) return;
-
   // A unique order ledger entry makes checkout retries idempotent for notifications.
   const { data: inserted, error: ledgerError } = await admin
     .from("order_telegram_notifications")
@@ -36,6 +34,13 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
   if (!notificationId) {
     // Ledger missing (migration not applied) or already sending/sent. Do not risk duplicate alerts.
     if (ledgerError && ledgerError.code !== "23505") console.warn("Telegram order notification ledger unavailable.");
+    return;
+  }
+
+  if (!token || !chatId) {
+    const missing = !token && !chatId ? "missing-bot-token-and-chat-id" : !token ? "missing-bot-token" : "missing-chat-id";
+    await admin.from("order_telegram_notifications").update({ status: "failed", failure_code: missing, updated_at: new Date().toISOString() }).eq("id", notificationId);
+    console.warn("Telegram order notification is not configured:", missing);
     return;
   }
 
