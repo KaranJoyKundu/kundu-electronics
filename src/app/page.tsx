@@ -7,7 +7,16 @@ import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
 
 export default async function HomePage() {
-  const { products: catalogueProducts } = await getStorefrontCatalogue(250);\n  const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");\n  const lowStock = catalogueProducts.filter((product) => product.availability === "low_stock");\n  const eligible = inStock.length >= 8 ? inStock : [...inStock, ...lowStock];\n  const shuffled = [...eligible];\n  for (let index = shuffled.length - 1; index > 0; index -= 1) {\n    const swapIndex = Math.floor(Math.random() * (index + 1));\n    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];\n  }\n  const products = shuffled.slice(0, 8);
+  const { products: catalogueProducts } = await getStorefrontCatalogue(250);
+  const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");
+  const lowStock = catalogueProducts.filter((product) => product.availability === "low_stock");
+  const eligible = inStock.length >= 8 ? inStock : [...inStock, ...lowStock];
+  const shuffled = [...eligible];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  const products = shuffled.slice(0, 8);
   return (
     <>
       <section className="hero-section">
