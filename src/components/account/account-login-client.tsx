@@ -22,9 +22,15 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   setBusy(true);const {error:verifyError}=await supabase.auth.verifyOtp({email:email.trim().toLowerCase(),token:code.trim(),type:"email"});
   if(verifyError){setBusy(false);setError("That code is invalid or expired. Request a new one.");return}
   const orderId=guestOrderIdFromNextPath(safeNext);
-  if(orderId){const claim=await fetch(`/api/orders/${orderId}/claim`,{method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}}).catch(()=>null);
-   if(!claim?.ok){setBusy(false);setError("Signed in, but this order could not be linked. Keep the order page open.");return}}
-  setBusy(false);router.replace(safeNext);router.refresh();
+  if(orderId){
+   // Order claiming is a secondary action. A missing/expired guest token must
+   // never strand a customer on the OTP screen after Supabase has signed them in.
+   await fetch(`/api/orders/${orderId}/claim`,{method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}}).catch(()=>null);
+  }
+  setBusy(false);
+  // Force a fresh document request so the newly written Supabase auth cookies
+  // are present before the protected Server Component checks the session.
+  window.location.assign(safeNext);
  }
  return <section className="account-login-card"><span className="section-kicker">CUSTOMER ACCOUNT</span><h2>{step==="email"?"Sign in or create an account":"Check your inbox"}</h2><p>Use your email and a one-time code. Guests can still checkout without an account.</p>
  {step==="email"?<form className="account-form" onSubmit={e=>{e.preventDefault();void sendCode()}}>

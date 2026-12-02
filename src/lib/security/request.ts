@@ -101,10 +101,18 @@ export async function consumeRequestRateLimit(
   windowSeconds: number,
   maxRequests: number,
 ): Promise<"allowed" | "limited" | "unavailable"> {
-  const address = request.headers.get("x-real-ip")?.trim();
-  const trustedAddress = address && address.length <= 64
-    ? address
-    : (process.env.NODE_ENV === "development" ? "local-development" : null);
+  // Vercel supplies x-real-ip on most requests. Some proxy paths expose only
+  // x-forwarded-for; use its final hop (the address appended by the trusted edge),
+  // not the first client-controlled value. Never accept an arbitrary forwarded
+  // string or an unbounded identifier as the rate-limit key.
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  const forwarded = request.headers.get("x-forwarded-for");
+  const forwardedLastHop = forwarded?.split(",").map((part) => part.trim()).filter(Boolean).at(-1);
+  const candidate = realIp || forwardedLastHop || (process.env.NODE_ENV === "development" ? "local-development" : null);
+  const trustedAddress = candidate && candidate.length <= 64
+    && /^[0-9a-fA-F:.]+$/.test(candidate)
+    ? candidate.toLowerCase()
+    : null;
   if (!trustedAddress) return "unavailable";
   return consumeIdentifierRateLimit(scope, trustedAddress, windowSeconds, maxRequests);
 }
