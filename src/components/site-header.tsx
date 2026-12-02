@@ -30,7 +30,7 @@ export function SiteHeader() {
           </Link>
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
-            <Link href="/account" className="account-link" onClick={() => setMenuOpen(false)}><AccountIcon /><span>Account</span></Link>
+            <Link href="/account" className="account-link" onClick={() => setMenuOpen(false)}><AccountIcon /><span>Profile</span></Link>
             <Link href="/cart" className="cart-link"><CartIcon /><span>Cart</span><span className="cart-count">{itemCount}</span></Link>
             <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
               {menuOpen ? <CloseIcon /> : <MenuIcon />}
