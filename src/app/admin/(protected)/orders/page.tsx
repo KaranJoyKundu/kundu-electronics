@@ -8,12 +8,15 @@ export const metadata: Metadata = { title: "Orders · Admin" };
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
   if (!supabase) return <section className="simple-page"><h1>Orders</h1><p>Connect Supabase to view orders.</p></section>;
-  const [ordersResult, itemsResult] = await Promise.all([
+  const [ordersResult, itemsResult, notificationsResult] = await Promise.all([
     supabase.from("orders").select("id,order_number,customer_name,customer_phone,delivery_zone_name_snapshot,delivery_address_line_1,delivery_area,delivery_city,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").order("created_at", { ascending: false }).limit(100),
     supabase.from("order_items").select("id,order_id,sku_snapshot,product_name_snapshot,variant_name_snapshot,unit_price_bdt,quantity,line_total_bdt").order("created_at"),
+    supabase.from("order_telegram_notifications").select("order_id,status,failure_code,sent_at,updated_at").order("updated_at", { ascending: false }),
   ]);
-  if (ordersResult.error || itemsResult.error) return <section className="simple-page"><h1>Orders</h1><p>Order data is unavailable. Apply the migration and verify staff permissions.</p></section>;
+  if (ordersResult.error || itemsResult.error || notificationsResult.error) return <section className="simple-page"><h1>Orders</h1><p>Order data is unavailable. Verify the order notification migration and staff permissions.</p></section>;
   const orders = ordersResult.data ?? [];
+  const notificationByOrder = new Map<string, NonNullable<typeof notificationsResult.data>[number]>();
+  for (const notification of notificationsResult.data ?? []) if (!notificationByOrder.has(notification.order_id)) notificationByOrder.set(notification.order_id, notification);
   const groupedItems = new Map<string, typeof itemsResult.data>();
   for (const item of itemsResult.data ?? []) groupedItems.set(item.order_id, [...(groupedItems.get(item.order_id) ?? []), item]);
   return <section className="admin-page">
@@ -23,6 +26,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <article className="admin-order-card" key={order.id}>
         <header><div><strong>{order.order_number}</strong><span>{new Date(order.created_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</span></div><strong>{formatPriceBdt(Number(order.total_bdt))}</strong></header>
         <div className="admin-order-status"><span>Order: <b>{order.order_status === "pending_stock_confirmation" ? "pre-order · awaiting stock drop" : order.order_status.replaceAll("_", " ")}</b></span><span>Stock: <b>{order.stock_status.replaceAll("_", " ")}</b></span><span>Payment: <b>{order.payment_status.replaceAll("_", " ")}</b></span><span>Method: <b>{order.payment_preference === "cash_on_delivery" ? "cash on delivery" : order.payment_preference === "online_payment" ? "online payment" : "legacy / unspecified"}</b></span><span>Fulfilment: <b>{order.fulfilment_status}</b></span></div>
+        {(() => { const notification = notificationByOrder.get(order.id); return <div className="admin-order-status"><span>Telegram: <b>{notification ? notification.status === "sent" ? "sent" : `failed · ${notification.failure_code ?? "delivery error"}` : "not attempted"}</b></span>{notification?.sent_at ? <span>Sent: <b>{new Date(notification.sent_at).toLocaleString("en-BD", { timeZone: "Asia/Dhaka" })}</b></span> : null}</div>; })()}
         <div className="admin-order-customer"><strong>{order.customer_name}</strong><span>{order.customer_phone}</span><span>{order.delivery_address_line_1}{order.delivery_area ? `, ${order.delivery_area}` : ""}, {order.delivery_city}</span><span>{order.delivery_zone_name_snapshot}</span></div>
         <ul className="admin-order-items">{(groupedItems.get(order.id) ?? []).map((item) => <li key={item.id}><span>{item.product_name_snapshot}{item.variant_name_snapshot ? ` — ${item.variant_name_snapshot}` : ""} × {item.quantity}</span><strong>{formatPriceBdt(Number(item.line_total_bdt))}</strong></li>)}</ul>
         <div className="admin-order-totals"><span>Subtotal {formatPriceBdt(Number(order.subtotal_bdt))}</span><span>Delivery {formatPriceBdt(Number(order.delivery_charge_bdt))}</span></div>
