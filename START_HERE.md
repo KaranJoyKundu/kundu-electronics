@@ -49,7 +49,7 @@ npm audit --omit=dev
 - 49 published products have no verified selling price and must show “Price on request”.
 - Availability: 117 in stock, 34 low stock, 42 out of stock, nine build-to-order kits and six unknown.
 - No prices, stock quantities, specifications, warranties or policies may be guessed.
-- The static photo archive maps the 211 original SKU images. The owner confirmed permission/licensing for the supplied image set; Creative Commons image sources remain credited at `/image-credits`.
+- The static photo archive maps the 211 original SKU images. The owner confirmed permission/licensing for the supplied image set; required Creative Commons attribution appears on the affected product detail pages.
 - Bee Biped uses owner project photographs. LFR/Soccer/RC artwork uses approved component photos and is not presented as completed build photography. Drone is a concept illustration until an owner-approved build photo/BOM exists.
 
 ## Orders and payments

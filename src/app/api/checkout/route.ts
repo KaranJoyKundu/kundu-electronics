@@ -9,7 +9,7 @@ import { formatTelegramOrderMessage, sendTelegramMessage } from "@/lib/orders/te
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, orderId: string) {
+async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, orderId: string, siteOrigin: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
   // A unique order ledger entry makes checkout retries idempotent for notifications.
@@ -57,7 +57,7 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
   }
 
   const order = orderResult.data;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const siteUrl = siteOrigin;
   let adminUrl = "";
   try { adminUrl = new URL("/admin/orders", siteUrl).toString(); } catch { /* site origin is misconfigured */ }
   const message = formatTelegramOrderMessage({
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
   if (!isUuid(order.order_id)) return jsonError(500, "The order could not be confirmed.");
 
   // Next's after() runs after the response, so Telegram latency/failure never blocks checkout.
-  after(() => notifyTelegramOrder(admin, order.order_id));
+  after(() => notifyTelegramOrder(admin, order.order_id, request.nextUrl.origin));
 
   const response = NextResponse.json({
     orderId: order.order_id,

@@ -398,18 +398,18 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                   <span className="delivery-speed-label">Choose delivery speed</span>
                   <div className="delivery-speed-choices" role="group" aria-label="Delivery speed">
                     {checkout.deliveryZones.map((zone) => {
-                      const urgent = zone.code === "urgent-30m-1h";
+                      const fast = zone.code === "urgent-30m-1h";
                       return (
                         <button
-                          className={`delivery-speed-choice ${urgent ? "delivery-speed-urgent" : "delivery-speed-standard"} ${zoneId === zone.id ? "is-selected" : ""}`}
+                          className={`delivery-speed-choice ${fast ? "delivery-speed-urgent" : "delivery-speed-standard"} ${zoneId === zone.id ? "is-selected" : ""}`}
                           type="button"
                           key={zone.id}
                           aria-pressed={zoneId === zone.id}
                           onClick={() => { setZoneId(zone.id); idempotency.current = null; }}
                         >
-                          <span className="delivery-speed-choice-heading"><strong>{urgent ? "Urgent" : "Standard"}</strong><b>{formatPriceBdt(zone.deliveryChargeBdt)}</b></span>
-                          <span>{urgent ? "30–60 minutes" : "12 hours–1 day"}</span>
-                          {urgent ? <small>Priority handling · subject to address confirmation</small> : <small>Regular delivery</small>}
+                          <span className="delivery-speed-choice-heading"><strong>{fast ? "Fast" : "Standard"}</strong><b>{formatPriceBdt(zone.deliveryChargeBdt)}</b></span>
+                          <span>{fast ? "1–2 hours" : "12–24 hours"}</span>
+                          {fast ? <small>Priority delivery · subject to address and stock confirmation</small> : <small>Free regular delivery</small>}
                         </button>
                       );
                     })}
