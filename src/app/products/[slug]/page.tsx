@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
-  const imageAttribution = getProductImageAttribution(product.sku);
+  const imageAttribution = getProductImageAttribution(product.sku ?? "");
 
   return (
     <section className="container simple-page product-page">
