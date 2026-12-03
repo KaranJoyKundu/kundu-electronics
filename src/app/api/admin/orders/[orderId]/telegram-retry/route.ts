@@ -44,7 +44,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const now = new Date();
   const staleBefore = new Date(now.getTime() - 5 * 60_000).toISOString();
   const { data: existing, error: lookupError } = await admin.from("order_telegram_notifications")
-    .select("id,status,updated_at").eq("order_id", orderId).maybeSingle();
+    .select("id,status,updated_at,telegram_message_id").eq("order_id", orderId).maybeSingle();
   if (lookupError) return NextResponse.json({ error: "Notification status could not be checked." }, { status: 503 });
 
   let notificationId: string | undefined;
@@ -90,6 +90,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     orderStatus: order.order_status,
     stockStatus: order.stock_status,
     paymentStatus: order.payment_status,
+    fulfilmentStatus: order.fulfilment_status,
     subtotalBdt: Number(order.subtotal_bdt),
     deliveryBdt: Number(order.delivery_charge_bdt),
     totalBdt: Number(order.total_bdt),
@@ -113,10 +114,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     orderNumber: order.order_number,
   }));
   const updatedAt = new Date().toISOString();
+  const delivered = result.ok && typeof result.messageId === "number" && result.messageId > 0;
   const { error: updateError } = await admin.from("order_telegram_notifications").update({
-    status: result.ok ? "sent" : "failed",
-    sent_at: result.ok ? updatedAt : null,
-    failure_code: result.failureCode ?? null,
+    status: delivered ? "sent" : "failed",
+    sent_at: delivered ? updatedAt : null,
+    telegram_message_id: delivered ? result.messageId : null,
+    failure_code: delivered ? null : result.failureCode ?? "telegram-message-id-missing",
     updated_at: updatedAt,
   }).eq("id", notificationId);
 
@@ -124,8 +127,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     console.error("Telegram notification ledger update failed after send.", updateError.code);
     return NextResponse.json({ error: result.ok ? "Telegram received the message, but its status could not be saved. Do not retry yet." : "Telegram delivery failed and its status could not be saved.", failureCode: "ledger-update-failed" }, { status: 503 });
   }
-  if (!result.ok) {
-    return NextResponse.json({ error: "Telegram could not deliver this order notification.", failureCode: result.failureCode ?? "unknown", failureDetail: result.failureDetail }, { status: 502 });
+  if (!delivered) {
+    return NextResponse.json({ error: "Telegram could not deliver this order notification.", failureCode: result.failureCode ?? "telegram-message-id-missing", failureDetail: result.failureDetail }, { status: 502 });
   }
   return NextResponse.json({ ok: true, status: "sent" }, { headers: { "Cache-Control": "no-store" } });
 }
