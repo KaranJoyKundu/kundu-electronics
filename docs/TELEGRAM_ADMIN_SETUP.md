@@ -14,25 +14,7 @@ Keep all three server-only. Never add them to `NEXT_PUBLIC_*`, source code, GitH
 
 ## Register the webhook
 
-After deploying this branch and setting the variables, run this locally in PowerShell (replace the URL and use the same secret stored in Vercel):
-
-```powershell
-$botToken = "YOUR_TELEGRAM_BOT_TOKEN"
-$secret = "YOUR_TELEGRAM_WEBHOOK_SECRET"
-$site = "https://kundu-electronics.vercel.app"
-$body = @{
-  url = "$site/api/telegram/webhook"
-  secret_token = $secret
-  allowed_updates = '["callback_query"]'
-}
-Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$botToken/setWebhook" -Body $body
-```
-
-Telegram should return `ok: true`. Check webhook health with:
-
-```powershell
-Invoke-RestMethod -Uri "https://api.telegram.org/bot$botToken/getWebhookInfo"
-```
+After deployment, sign in at `/admin`, open **Store settings → Telegram order notifications**, and press **Configure order buttons**. The owner-only server endpoint registers the webhook with Telegram using the secret already stored in Vercel. Then press **Send test Telegram message**. The bot token and webhook secret never leave the server.
 
 ## Available order actions
 
