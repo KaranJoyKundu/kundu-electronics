@@ -20,7 +20,7 @@ export default function ReviewsPage() {
       <section className="container notice-panel">
         <h2>Leave a verified review</h2>
         <p>When your order is delivered, open its order-status page in the same browser and use the review link there. This keeps reviews tied to completed orders.</p>
-        <Link href="/account/orders" className="underlined-link">View my orders ↗</Link>
+        <Link href="/account" className="underlined-link">Open my account ↗</Link>
       </section>
     </main>
   );
