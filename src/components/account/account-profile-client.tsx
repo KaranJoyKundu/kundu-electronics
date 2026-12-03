@@ -32,11 +32,11 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     if (!client) return;
     setLoading(true);
     const results = await Promise.all([
-      client.from("customer_profiles").select("user_id,full_name,phone,avatar_path").eq("user_id", userId).maybeSingle(),
-      client.from("customer_addresses").select("id,label,recipient_name,phone,address_line_1,address_line_2,area,city,postal_code,delivery_zone_id,is_default").eq("user_id", userId).order("is_default", { ascending: false }),
-      client.from("delivery_zones").select("id,name").eq("is_enabled", true).order("sort_order"),
-      client.from("orders").select("id,order_number,created_at,total_bdt,order_status,fulfilment_status,payment_status").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(50),
-      client.from("customer_reviews").select("id,rating,review_text,status,created_at").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(20),
+      db.from("customer_profiles").select("user_id,full_name,phone,avatar_path").eq("user_id", userId).maybeSingle(),
+      db.from("customer_addresses").select("id,label,recipient_name,phone,address_line_1,address_line_2,area,city,postal_code,delivery_zone_id,is_default").eq("user_id", userId).order("is_default", { ascending: false }),
+      db.from("delivery_zones").select("id,name").eq("is_enabled", true).order("sort_order"),
+      db.from("orders").select("id,order_number,created_at,total_bdt,order_status,fulfilment_status,payment_status").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(50),
+      db.from("customer_reviews").select("id,rating,review_text,status,created_at").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(20),
     ]);
     const [p, a, z, o, r] = results;
     const failed = results.flatMap((result, index) => result.error ? [[["profile", "saved addresses", "delivery options", "orders", "reviews"][index], result.error.message]] : []);
@@ -54,9 +54,10 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   useEffect(() => { void load(); }, [userId]);
 
   if (!client) return <p className="account-empty-state">Customer account services are unavailable. Please try again later.</p>;
+  const db = client!;
 
   const currentOrders = orders.filter((order) => order.order_status !== "cancelled" && order.fulfilment_status !== "delivered");
-  const avatarUrl = profile?.avatar_path ? client.storage.from("customer-avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
+  const avatarUrl = profile?.avatar_path ? db.storage.from("customer-avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +85,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
         }
         avatarPath = result.path;
       }
-      const { error: saveError } = await client.from("customer_profiles").upsert(
+      const { error: saveError } = await db.from("customer_profiles").upsert(
         { user_id: userId, full_name: name.trim(), phone: phone.trim(), avatar_path: avatarPath },
         { onConflict: "user_id" },
       );
@@ -115,8 +116,8 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
       delivery_zone_id: addr.delivery_zone_id || null,
     };
     const result = editId
-      ? await client.from("customer_addresses").update(data).eq("id", editId)
-      : await client.from("customer_addresses").insert(data);
+      ? await db.from("customer_addresses").update(data).eq("id", editId)
+      : await db.from("customer_addresses").insert(data);
     setBusy(false);
     if (result.error) { setError("Address could not be saved: " + result.error.message); return; }
     setAdding(false);
@@ -127,14 +128,14 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   }
 
   async function setDefault(id: string) {
-    const { error: updateError } = await client.rpc("set_customer_default_address", { p_address_id: id });
+    const { error: updateError } = await db.rpc("set_customer_default_address", { p_address_id: id });
     if (updateError) setError("Could not update the default address: " + updateError.message);
     else { setNotice("Default address updated."); await load(); }
   }
 
   async function deleteAddress(id: string) {
     if (!window.confirm("Delete this saved address?")) return;
-    const { error: deleteError } = await client.from("customer_addresses").delete().eq("id", id);
+    const { error: deleteError } = await db.from("customer_addresses").delete().eq("id", id);
     if (deleteError) setError("Address could not be deleted: " + deleteError.message);
     else { setNotice("Address deleted."); await load(); }
   }
@@ -171,7 +172,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
             <label className="account-file-label">Profile photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => setAvatar(event.target.files?.[0] || null)} /><small>{avatar ? avatar.name : "JPG, PNG, WebP or AVIF · max 2 MB"}</small></label>
             <button className="button button-primary" disabled={busy}>{busy ? "Saving your profile…" : "Save changes"}</button>
           </form>
-          <button type="button" className="account-signout" onClick={() => { void client.auth.signOut().then(() => window.location.assign("/")); }}>Sign out of your account <span>↗</span></button>
+          <button type="button" className="account-signout" onClick={() => { void db.auth.signOut().then(() => window.location.assign("/")); }}>Sign out of your account <span>↗</span></button>
         </section>
         <div className="account-summary-column">
           <section className="account-stat-card"><span className="account-overline">IN PROGRESS</span><strong>{currentOrders.length.toString().padStart(2, "0")}</strong><p>Current orders</p><a href="#account-current-orders">View order status ↗</a></section>
