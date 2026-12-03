@@ -89,12 +89,69 @@ export function formatTelegramOrderMessage(order: TelegramOrderNotification): st
   return message.length <= 3900 ? message : `${[...head.slice(0, 8), "Address: (omitted: message too long)", "", "🧾 <b>Items</b>", "• (details omitted)", ...totals].join("\n")}`;
 }
 
-export async function sendTelegramMessage(token: string, chatId: string, message: string): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
+export interface TelegramInlineKeyboard {
+  inline_keyboard: Array<Array<{ text: string; callback_data: string }>>;
+}
+
+export interface TelegramOrderActionState {
+  id: string;
+  orderStatus: string;
+  stockStatus: string;
+  paymentStatus: string;
+  paymentPreference?: string | null;
+  fulfilmentStatus?: string | null;
+  paymentSubmissionId?: string | null;
+}
+
+export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): TelegramInlineKeyboard | undefined {
+  const rows: TelegramInlineKeyboard["inline_keyboard"] = [];
+  if (order.orderStatus === "pending_stock_confirmation" && order.stockStatus === "pending_confirmation") {
+    rows.push([
+      { text: "✅ Stock confirmed", callback_data: `stk_yes:${order.id}` },
+      { text: "❌ Cannot fulfil", callback_data: `stk_no:${order.id}` },
+    ]);
+  } else if (order.orderStatus === "awaiting_payment" && order.paymentPreference === "cash_on_delivery"
+    && order.paymentStatus === "not_submitted" && ["reserved", "confirmed_untracked"].includes(order.stockStatus)) {
+    rows.push([{ text: "✅ Confirm COD order", callback_data: `cod:${order.id}` }]);
+  } else if (order.orderStatus === "awaiting_payment" && order.paymentStatus === "pending_verification"
+    && order.paymentSubmissionId) {
+    rows.push([
+      { text: "✅ Verify bKash/Nagad", callback_data: `pay_yes:${order.paymentSubmissionId}` },
+      { text: "✖ Reject payment", callback_data: `pay_no:${order.paymentSubmissionId}` },
+    ]);
+  } else if (order.orderStatus === "confirmed") {
+    const next: Record<string, string> = { unfulfilled: "processing", processing: "packed", packed: "shipped", shipped: "delivered" };
+    const nextStatus = order.fulfilmentStatus ? next[order.fulfilmentStatus] : undefined;
+    if (nextStatus) rows.push([{ text: `Update delivery: ${nextStatus}`, callback_data: `ful_${nextStatus}:${order.id}` }]);
+    if (order.paymentPreference === "cash_on_delivery" && order.fulfilmentStatus === "delivered" && order.paymentStatus === "not_submitted") {
+      rows.push([{ text: "💵 Mark COD collected", callback_data: `cod_paid:${order.id}` }]);
+    }
+  }
+  return rows.length ? { inline_keyboard: rows } : undefined;
+}
+
+export function formatTelegramPaymentReviewMessage(input: {
+  orderNumber: string; method: string; senderPhone: string; transactionReference: string; amountBdt: number;
+}): string {
+  return [
+    "💳 <b>PAYMENT REVIEW REQUIRED</b>", "",
+    `📦 <b>Order:</b> ${escapeTelegramHtml(safeText(input.orderNumber, 80))}`,
+    `Method: ${escapeTelegramHtml(input.method.toUpperCase())}`,
+    `Sender: ${escapeTelegramHtml(safeText(input.senderPhone, 60))}`,
+    `Transaction ID: <code>${escapeTelegramHtml(safeText(input.transactionReference, 100))}</code>`,
+    `Amount: <b>${price(input.amountBdt)}</b>`, "",
+    "⚠️ Verify the transaction in the receiving bKash/Nagad account before approving. A submitted reference is not proof of payment.",
+  ].join("\n");
+}
+
+export async function sendTelegramMessage(
+  token: string, chatId: string, message: string, replyMarkup?: TelegramInlineKeyboard,
+): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML", disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML", disable_web_page_preview: true, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
       signal: AbortSignal.timeout(8_000),
     });
     const body = await response.json() as { ok?: boolean; error_code?: number; description?: string };
