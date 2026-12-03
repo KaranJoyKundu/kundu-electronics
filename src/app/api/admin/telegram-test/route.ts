@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Telegram is not configured for this deployment.", failureCode }, { status: 503 });
   }
   const origin = request.nextUrl.origin;
-  const message = "✅ <b>Kundu Electronics · Telegram test</b>\n\nYour Preview deployment successfully reached the Telegram Bot API.\n\nDeployment: " + origin + "\nRequested by: " + (principal.email ?? "Store administrator");
+  const message = "✅ <b>Kundu Electronics · Telegram test</b>\n\nThis deployment successfully reached the Telegram Bot API.\n\nDeployment: " + origin + "\nRequested by: " + (principal.email ?? "Store administrator");
   const result = await sendTelegramMessage(token, chatId, message);
   if (!result.ok) return NextResponse.json({ error: "Telegram did not accept the test message.", failureCode: result.failureCode ?? "unknown" }, { status: 502 });
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
