@@ -76,7 +76,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const order = orderResult.data;
-  const adminUrl = new URL("/admin/orders", request.nextUrl.origin).toString() + `#order-${orderId}`;
+  const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, request.nextUrl.origin).toString();
   const message = formatTelegramOrderMessage({
     orderNumber: order.order_number,
     customerName: order.customer_name,
