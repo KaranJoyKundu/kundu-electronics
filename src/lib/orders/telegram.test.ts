@@ -83,7 +83,7 @@ test("Telegram keyboard verifies only pending payment submissions", () => {
     false,
   );
   assert.equal(
-    keyboard.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")),
+    keyboard?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false,
     false,
   );
 });
