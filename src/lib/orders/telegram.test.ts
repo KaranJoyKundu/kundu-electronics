@@ -122,13 +122,11 @@ test("Telegram order keyboard adds acknowledgement and direct support links", ()
     id, orderStatus: "awaiting_payment", stockStatus: "reserved",
     paymentStatus: "not_submitted", paymentPreference: "cash_on_delivery",
     adminUrl: "https://shop.example/admin/orders#order-555",
-    orderUrl: "https://shop.example/orders/555",
     customerPhone: "+8801712345678",
     orderNumber: "KE-555",
   });
   const buttons = keyboard.inline_keyboard.flat();
   assert.ok(buttons.some((button) => "callback_data" in button && button.callback_data === `ack:${id}`));
   assert.ok(buttons.some((button) => "url" in button && button.url.includes("/admin/orders#order-555")));
-  assert.ok(buttons.some((button) => "url" in button && button.url.includes("/orders/555")));
   assert.ok(buttons.some((button) => "url" in button && button.url.includes("wa.me/8801712345678")));
 });
