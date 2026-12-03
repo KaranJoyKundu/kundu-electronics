@@ -30,14 +30,14 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>Service providers and order notifications</h2>
-      <p>The website is hosted by Vercel and uses Supabase for database, account sign-in and related application services. To manage orders, order details may also be sent to the shop owner's private Telegram notification chat. These services process information on behalf of the shop so the website and order workflow can operate.</p>
+      <p>The website is hosted by Vercel and uses Supabase for database, account sign-in and related application services. To manage orders, order details may also be sent to the shop owner&apos;s private Telegram notification chat. These services process information on behalf of the shop so the website and order workflow can operate.</p>
       <p>We do not ask for or store your bKash/Nagad PIN, wallet password, card number or banking password. Never send those credentials to the shop.</p>
 
       <h2>Cookies and browser storage</h2>
       <p>Sign-in sessions use necessary authentication cookies. The shopping cart may be stored in your browser so it remains available while you use the website. Clearing browser storage or cookies may sign you out or clear the locally stored cart.</p>
 
       <h2>Sharing and protection</h2>
-      <p>We do not sell customer personal information. Access to order and account information is restricted to the shop's owner-controlled administration and the service providers needed to run the website. We use access controls and server-side checks, but no internet service can promise absolute security.</p>
+      <p>We do not sell customer personal information. Access to order and account information is restricted to the shop&apos;s owner-controlled administration and the service providers needed to run the website. We use access controls and server-side checks, but no internet service can promise absolute security.</p>
 
       <h2>Your choices and requests</h2>
       <p>You can browse the catalogue and place a guest order without creating a customer account. You may contact us to request access to or correction of information associated with your order, or to ask a privacy question. We may need to retain transaction and order records for legitimate business, security or legal purposes.</p>
