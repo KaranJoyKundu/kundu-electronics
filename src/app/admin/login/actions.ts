@@ -10,11 +10,6 @@ export interface AdminLoginState {
   submitted: boolean;
 }
 
-export const initialAdminLoginState: AdminLoginState = {
-  message: "",
-  submitted: false,
-};
-
 export async function requestAdminSignIn(
   _previousState: AdminLoginState,
   formData: FormData,
