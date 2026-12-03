@@ -48,7 +48,8 @@ test("Telegram keyboard exposes stock confirmation only while stock is pending",
   const callbackData = keyboard?.inline_keyboard.flat()
     .filter((button): button is { text: string; callback_data: string } => "callback_data" in button)
     .map((button) => button.callback_data) ?? [];
-  assert.equal(keyboard?.inline_keyboard[0][0].callback_data, `ack:${id}`);
+  const firstButton = keyboard?.inline_keyboard[0][0];
+  assert.ok(firstButton && "callback_data" in firstButton && firstButton.callback_data === `ack:${id}`);
   assert.ok(callbackData.includes(`stk_yes:${id}`));
   assert.ok(callbackData.includes(`stk_no:${id}`));
   assert.ok(callbackData.includes(`cancel_prompt:${id}`));
