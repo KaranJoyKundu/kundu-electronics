@@ -18,10 +18,13 @@ After deployment, sign in at `/admin`, open **Store settings → Telegram order 
 
 ## Available order actions
 
+Every new order notification includes **Mark as reviewed**, **Open admin order**, and a WhatsApp **Message customer** shortcut when the phone number is valid. Mark as reviewed removes the acknowledgement button and confirms in Telegram that the owner has seen the notification; it does not alter payment, stock, fulfilment or order status.
+
+The notification also includes the legal state actions for the current order:
 - Confirm physical stock or mark the order unfulfillable.
 - Accept a COD order.
 - Verify or reject a bKash/Nagad payment submission.
-- Advance delivery in order: processing → packed → shipped → delivered.
+- Advance delivery one step at a time: processing → packed → shipped → delivered. Both the Telegram bot and admin console show only the next permitted step.
 - Record COD collection after delivery.
 - Cancel an eligible order only after a second confirmation; cancellation releases reserved stock. Cancellation controls disappear once an order has been confirmed or payment verification has begun.
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createCategory, updateCategory } from "../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Categories · Admin" };
 const statuses = ["draft", "review", "published", "archived"];
@@ -20,7 +21,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
       <label>Status<select name="status" defaultValue="draft">{statuses.map((value) => <option key={value}>{value}</option>)}</select></label>
       <label>Sort order<input type="number" name="sortOrder" defaultValue="0" min="-100000" max="100000" /></label>
       <label>Description<textarea name="description" rows={2} maxLength={1000} /></label>
-      <button className="button button-primary" type="submit">Create category</button>
+      <PendingSubmitButton className="button button-primary" pendingLabel="Creating category…">Create category</PendingSubmitButton>
     </form></details>
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Category</th><th>Parent</th><th>Status</th><th>Sort</th><th>Edit</th></tr></thead><tbody>
       {categories.length === 0 ? <tr><td colSpan={5}>No categories yet.</td></tr> : categories.map((category) => <tr key={category.id}>
@@ -33,7 +34,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
           <label>Status<select name="status" defaultValue={category.status}>{statuses.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Sort order<input name="sortOrder" type="number" defaultValue={category.sort_order} /></label>
           <label>Description<textarea name="description" rows={2} defaultValue={category.description ?? ""} maxLength={1000} /></label>
-          <button className="button button-small" type="submit">Save category</button>
+          <PendingSubmitButton className="button button-small" pendingLabel="Saving category…">Save category</PendingSubmitButton>
         </form></details></td>
       </tr>)}
     </tbody></table></div>

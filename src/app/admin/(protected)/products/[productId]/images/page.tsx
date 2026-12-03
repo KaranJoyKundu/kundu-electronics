@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { deleteProductImage, setPrimaryProductImage, uploadProductImage } from "../../../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Product images · Admin" };
 
@@ -42,7 +43,7 @@ export default async function ProductImagesPage({ params, searchParams }: PagePr
       <label>Alternative text<input name="altText" maxLength={300} required placeholder="Front view of the product" /></label>
       <label>Sort order<input name="sortOrder" type="number" min={-100000} max={100000} step="1" defaultValue="0" /></label>
       <p className="admin-full-field">JPEG, PNG, WebP or AVIF; maximum 8 MiB. Files are stored in a private bucket. Published product images are delivered using short-lived signed URLs.</p>
-      <div className="admin-full-field"><button className="button button-primary" type="submit">Upload image</button></div>
+      <div className="admin-full-field"><PendingSubmitButton className="button button-primary" pendingLabel="Uploading image…">Upload image</PendingSubmitButton></div>
     </form>
     <div className="admin-image-grid">
       {rows.length === 0 ? <div className="empty-catalogue"><h2>No images yet</h2><p>Upload accurate product photographs before publishing this product.</p></div> : rows.map((item) => {
@@ -50,8 +51,8 @@ export default async function ProductImagesPage({ params, searchParams }: PagePr
         return <article className="admin-image-card" key={item.id}>
           {src ? <Image src={src} alt={item.alt_text} width={640} height={480} unoptimized /> : <div className="admin-image-missing">Preview unavailable</div>}
           <div className="admin-image-card-copy"><strong>{item.alt_text}</strong><small>Order {item.sort_order} {item.is_primary ? "· Primary" : ""}</small></div>
-          {!item.is_primary ? <form action={setPrimaryProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><button className="button button-small" type="submit">Make primary</button></form> : <span className="admin-primary-label">Primary image</span>}
-          <form action={deleteProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><button className="text-button" type="submit">Delete image</button></form>
+          {!item.is_primary ? <form action={setPrimaryProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><PendingSubmitButton className="button button-small" pendingLabel="Updating image…">Make primary</PendingSubmitButton></form> : <span className="admin-primary-label">Primary image</span>}
+          <form action={deleteProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><PendingSubmitButton className="text-button" pendingLabel="Deleting image…">Delete image</PendingSubmitButton></form>
         </article>;
       })}
     </div>

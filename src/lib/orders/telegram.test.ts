@@ -45,9 +45,14 @@ test("Telegram keyboard exposes stock confirmation only while stock is pending",
     id, orderStatus: "pending_stock_confirmation", stockStatus: "pending_confirmation",
     paymentStatus: "not_submitted",
   });
-  assert.equal(keyboard?.inline_keyboard[0][0].callback_data, `stk_yes:${id}`);
-  assert.equal(keyboard?.inline_keyboard[0][1].callback_data, `stk_no:${id}`);
-  assert.equal(keyboard?.inline_keyboard.at(-1)?.[0].callback_data, `cancel_prompt:${id}`);
+  const callbackData = keyboard?.inline_keyboard.flat()
+    .filter((button): button is { text: string; callback_data: string } => "callback_data" in button)
+    .map((button) => button.callback_data) ?? [];
+  const firstButton = keyboard?.inline_keyboard[0][0];
+  assert.ok(firstButton && "callback_data" in firstButton && firstButton.callback_data === `ack:${id}`);
+  assert.ok(callbackData.includes(`stk_yes:${id}`));
+  assert.ok(callbackData.includes(`stk_no:${id}`));
+  assert.ok(callbackData.includes(`cancel_prompt:${id}`));
 });
 
 test("Telegram keyboard advances COD and fulfilment actions in order", () => {
@@ -56,13 +61,13 @@ test("Telegram keyboard advances COD and fulfilment actions in order", () => {
     id, orderStatus: "awaiting_payment", stockStatus: "reserved",
     paymentStatus: "not_submitted", paymentPreference: "cash_on_delivery",
   });
-  assert.equal(cod?.inline_keyboard[0][0].callback_data, `cod:${id}`);
+  assert.ok(cod?.inline_keyboard.flat().some((button) => "callback_data" in button && button.callback_data === `cod:${id}`));
 
   const delivery = buildTelegramOrderKeyboard({
     id, orderStatus: "confirmed", stockStatus: "reserved", paymentStatus: "verified",
     paymentPreference: "online_payment", fulfilmentStatus: "packed",
   });
-  assert.equal(delivery?.inline_keyboard[0][0].callback_data, `ful_shipped:${id}`);
+  assert.ok(delivery?.inline_keyboard.flat().some((button) => "callback_data" in button && button.callback_data === `ful_shipped:${id}`));
 });
 
 test("Telegram keyboard verifies only pending payment submissions", () => {
@@ -72,18 +77,18 @@ test("Telegram keyboard verifies only pending payment submissions", () => {
     paymentStatus: "pending_verification", paymentPreference: "online_payment",
     paymentSubmissionId: id,
   });
-  assert.equal(keyboard?.inline_keyboard[0][0].callback_data, `pay_yes:${id}`);
-  assert.equal(keyboard?.inline_keyboard[0][1].callback_data, `pay_no:${id}`);
+  assert.ok(keyboard?.inline_keyboard.flat().some((button) => "callback_data" in button && button.callback_data === `pay_yes:${id}`));
+  assert.ok(keyboard?.inline_keyboard.flat().some((button) => "callback_data" in button && button.callback_data === `pay_no:${id}`));
   const withoutSubmission = buildTelegramOrderKeyboard({
     id, orderStatus: "awaiting_payment", stockStatus: "reserved",
     paymentStatus: "not_submitted", paymentPreference: "online_payment",
   });
   assert.equal(
-    withoutSubmission?.inline_keyboard.flat().some(button => button.callback_data.startsWith("pay_")) ?? false,
+    withoutSubmission?.inline_keyboard.flat().some(button => "callback_data" in button && button.callback_data.startsWith("pay_")) ?? false,
     false,
   );
   assert.equal(
-    keyboard?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false,
+    keyboard?.inline_keyboard.flat().some(button => "callback_data" in button && button.callback_data.startsWith("cancel_")) ?? false,
     false,
   );
 });
@@ -98,8 +103,8 @@ test("Telegram keyboard hides cancellation after shipment or delivery", () => {
     id, orderStatus: "confirmed", stockStatus: "reserved", paymentStatus: "verified",
     fulfilmentStatus: "delivered",
   });
-  assert.equal(shipped?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false, false);
-  assert.equal(delivered?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false, false);
+  assert.equal(shipped?.inline_keyboard.flat().some(button => "callback_data" in button && button.callback_data.startsWith("cancel_")) ?? false, false);
+  assert.equal(delivered?.inline_keyboard.flat().some(button => "callback_data" in button && button.callback_data.startsWith("cancel_")) ?? false, false);
 });
 
 test("Telegram payment review message escapes references and warns to verify the receiving account", () => {
@@ -109,4 +114,19 @@ test("Telegram payment review message escapes references and warns to verify the
   });
   assert.ok(message.includes("&lt;unsafe&amp;ref&gt;"));
   assert.ok(message.includes("receiving bKash/Nagad account"));
+});
+
+test("Telegram order keyboard adds acknowledgement and direct support links", () => {
+  const id = "55555555-5555-4555-8555-555555555555";
+  const keyboard = buildTelegramOrderKeyboard({
+    id, orderStatus: "awaiting_payment", stockStatus: "reserved",
+    paymentStatus: "not_submitted", paymentPreference: "cash_on_delivery",
+    adminUrl: "https://shop.example/admin/orders#order-555",
+    customerPhone: "+8801712345678",
+    orderNumber: "KE-555",
+  });
+  const buttons = keyboard.inline_keyboard.flat();
+  assert.ok(buttons.some((button) => "callback_data" in button && button.callback_data === `ack:${id}`));
+  assert.ok(buttons.some((button) => "url" in button && button.url.includes("/admin/orders#order-555")));
+  assert.ok(buttons.some((button) => "url" in button && button.url.includes("wa.me/8801712345678")));
 });

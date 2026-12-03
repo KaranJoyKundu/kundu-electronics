@@ -6,6 +6,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { setCheckoutEnabled, updateDeliveryZone, updatePaymentSettings } from "../actions";
 import { TelegramTestButton } from "@/components/admin/telegram-test-button";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Store settings · Admin" };
 
@@ -62,7 +63,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         <div><strong>Customer checkout</strong><p>{settings?.checkout_enabled ? "Customers can submit orders using the payment and delivery options below." : "Customers can browse the catalogue, but checkout is currently disabled."}</p></div>
         <form action={setCheckoutEnabled} className="admin-checkout-toggle">
           <label className="admin-check"><input name="enabled" type="checkbox" defaultChecked={settings?.checkout_enabled ?? false} disabled={!checkoutReady && !(settings?.checkout_enabled ?? false)} /> Enable customer checkout</label>
-          <button className="button button-small" type="submit">Save checkout setting</button>
+          <PendingSubmitButton className="button button-small" pendingLabel="Saving checkout…">Save checkout setting</PendingSubmitButton>
         </form>
         {!checkoutReady ? <p className="admin-footnote">Checkout activation is blocked until both server-only environment keys are present. Never paste secrets into this page or the repository.</p> : null}
         <p className="admin-footnote">Reservation expiry: {settings?.reservation_ttl_minutes ? `${settings.reservation_ttl_minutes} minutes` : "Not configured. Reservations are not released on an arbitrary timer."}</p>
@@ -84,7 +85,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             <label>Receiving number<input name="receivingNumber" defaultValue={method.receiving_number ?? ""} maxLength={32} placeholder="Owner-configured number" /></label>
             <label>Customer instructions<textarea name="instructions" defaultValue={method.customer_instructions ?? ""} rows={4} maxLength={500} placeholder="Exact owner-approved Send Money instructions" /></label>
             <label className="admin-check"><input name="enabled" type="checkbox" defaultChecked={method.is_enabled} /> Enable this payment method</label>
-            <button className="button button-small" type="submit">Save {method.method}</button>
+            <PendingSubmitButton className="button button-small" pendingLabel="Saving payment method…">Save {method.method}</PendingSubmitButton>
           </form></details></td>
         </tr>)}</tbody>
       </table></div>
@@ -98,7 +99,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         <label>Delivery charge (BDT)<input name="chargeBdt" type="number" min="0" max="1000000" step="1" required /></label>
         <label>Coverage description<input name="coverage" maxLength={500} placeholder="Areas served and delivery estimate" /></label>
         <label className="admin-check"><input name="enabled" type="checkbox" /> Enable this zone</label>
-        <div className="admin-full-field"><button className="button button-small" type="submit">Create delivery zone</button></div>
+        <div className="admin-full-field"><PendingSubmitButton className="button button-small" pendingLabel="Creating zone…">Create delivery zone</PendingSubmitButton></div>
       </form></details>
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Zone</th><th>Coverage</th><th className="admin-number-cell">Charge</th><th>Status</th><th>Code</th><th>Edit</th></tr></thead>
@@ -115,7 +116,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             <label>Charge (BDT)<input name="chargeBdt" type="number" min="0" max="1000000" step="1" defaultValue={zone.delivery_charge_bdt ?? ""} /></label>
             <label>Coverage<input name="coverage" defaultValue={zone.coverage_description ?? ""} maxLength={500} /></label>
             <label className="admin-check"><input name="enabled" type="checkbox" defaultChecked={zone.is_enabled} /> Enabled</label>
-            <button className="button button-small" type="submit">Save zone</button>
+            <PendingSubmitButton className="button button-small" pendingLabel="Saving zone…">Save zone</PendingSubmitButton>
           </form></details></td>
         </tr>)}</tbody>
       </table></div>

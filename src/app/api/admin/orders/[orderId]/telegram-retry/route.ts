@@ -76,7 +76,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const order = orderResult.data;
-  const adminUrl = new URL("/admin/orders", request.nextUrl.origin).toString() + `#order-${orderId}`;
+  const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, request.nextUrl.origin).toString();
   const message = formatTelegramOrderMessage({
     orderNumber: order.order_number,
     customerName: order.customer_name,
@@ -108,6 +108,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     id: orderId, orderStatus: order.order_status, stockStatus: order.stock_status,
     paymentStatus: order.payment_status, paymentPreference: order.payment_preference,
     fulfilmentStatus: order.fulfilment_status, paymentSubmissionId: paymentResult.data?.id ?? null,
+    adminUrl,
+    customerPhone: order.customer_phone,
+    orderNumber: order.order_number,
   }));
   const updatedAt = new Date().toISOString();
   const { error: updateError } = await admin.from("order_telegram_notifications").update({

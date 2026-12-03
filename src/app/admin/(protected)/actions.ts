@@ -328,8 +328,15 @@ export async function updateFulfilment(form: FormData) {
   const { error } = await supabase.rpc("update_order_fulfilment_status", {
     p_order_id: orderId, p_next_status: status, p_note: note,
   });
-  if (error) finish("/admin/orders", "action-failed");
-  finish("/admin/orders");
+  if (error) {
+    const reason = error.message.toLowerCase();
+    if (reason.includes("invalid fulfilment status transition")) finish("/admin/orders", "invalid-transition");
+    if (reason.includes("only confirmed paid online") || reason.includes("only confirmed")) {
+      finish("/admin/orders", "fulfilment-not-ready");
+    }
+    finish("/admin/orders", "action-failed");
+  }
+  finish("/admin/orders", "saved");
 }
 
 export async function confirmCashOnDeliveryOrder(form: FormData) {

@@ -89,8 +89,12 @@ export function formatTelegramOrderMessage(order: TelegramOrderNotification): st
   return message.length <= 3900 ? message : `${[...head.slice(0, 8), "Address: (omitted: message too long)", "", "🧾 <b>Items</b>", "• (details omitted)", ...totals].join("\n")}`;
 }
 
+export type TelegramInlineKeyboardButton =
+  | { text: string; callback_data: string }
+  | { text: string; url: string };
+
 export interface TelegramInlineKeyboard {
-  inline_keyboard: Array<Array<{ text: string; callback_data: string }>>;
+  inline_keyboard: Array<Array<TelegramInlineKeyboardButton>>;
 }
 
 export interface TelegramOrderActionState {
@@ -101,10 +105,15 @@ export interface TelegramOrderActionState {
   paymentPreference?: string | null;
   fulfilmentStatus?: string | null;
   paymentSubmissionId?: string | null;
+  adminUrl?: string | null;
+  customerPhone?: string | null;
+  orderNumber?: string | null;
 }
 
-export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): TelegramInlineKeyboard | undefined {
-  const rows: TelegramInlineKeyboard["inline_keyboard"] = [];
+export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): TelegramInlineKeyboard {
+  const rows: TelegramInlineKeyboard["inline_keyboard"] = [
+    [{ text: "✅ Mark as reviewed", callback_data: `ack:${order.id}` }],
+  ];
   if (order.orderStatus === "pending_stock_confirmation" && order.stockStatus === "pending_confirmation") {
     rows.push([
       { text: "✅ Stock confirmed", callback_data: `stk_yes:${order.id}` },
@@ -133,7 +142,20 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
   if (canCancel) {
     rows.push([{ text: "Cancel order…", callback_data: `cancel_prompt:${order.id}` }]);
   }
-  return rows.length ? { inline_keyboard: rows } : undefined;
+
+  const quickLinks: TelegramInlineKeyboard["inline_keyboard"][number] = [];
+  if (order.adminUrl) quickLinks.push({ text: "📋 Open admin order", url: order.adminUrl });
+  if (quickLinks.length) rows.push(quickLinks);
+
+  const phoneDigits = (order.customerPhone ?? "").replace(/\D/g, "");
+  const whatsappNumber = phoneDigits.startsWith("0") ? `88${phoneDigits}` : phoneDigits;
+  if (whatsappNumber.length >= 11 && whatsappNumber.length <= 15) {
+    const reference = order.orderNumber ? ` for order ${order.orderNumber}` : "";
+    const message = `Hello, I am contacting you from Kundu Electronics about your order${reference}.`;
+    rows.push([{ text: "💬 Message customer", url: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}` }]);
+  }
+
+  return { inline_keyboard: rows };
 }
 
 export function formatTelegramPaymentReviewMessage(input: {
