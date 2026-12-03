@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { createHash } from "node:crypto";
 import { consumeIdentifierRateLimit } from "@/lib/security/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -23,6 +24,13 @@ export async function requestAdminSignIn(
 
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { message: "Enter a valid email address.", submitted: false };
+  }
+  const ownerEmailHashes = new Set([
+    "1eefea3a5339694dcc9a3f12e6226123c7c21d4c03fe71ba70d3ac72160146be",
+    "0fad0247687a068c393665b53d40ed9a7ce0a9a8162a4a440a6a3911a3580371",
+  ]);
+  if (!ownerEmailHashes.has(createHash("sha256").update(email).digest("hex"))) {
+    return { message: "If this is the store owner's account, a sign-in link will be sent when the account is provisioned.", submitted: true };
   }
 
   const requestHeaders = await headers();
@@ -56,7 +64,7 @@ export async function requestAdminSignIn(
   }
 
   return {
-    message: "If this email belongs to an already-provisioned admin or staff account, a sign-in link has been sent.",
+    message: "If this email belongs to the pre-provisioned store owner account, a sign-in link has been sent.",
     submitted: true,
   };
 }

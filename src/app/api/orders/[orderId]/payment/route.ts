@@ -3,6 +3,7 @@ import { hashGuestOrderAccessToken, isUuid, parseHmacSecret } from "@/lib/checko
 import { parsePaymentSubmissionBody } from "@/lib/checkout/validation";
 import { consumeRequestRateLimit, isAllowedMutationOrigin, jsonError, readJsonBody } from "@/lib/security/request";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { formatTelegramPaymentReviewMessage, sendTelegramMessage } from "@/lib/orders/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,54 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   if (error || !isUuid(submissionId)) {
     return jsonError(422, "The payment reference could not be recorded. Check the order status and reference, then try again.");
+  }
+
+  // Notify the owner once per submission. Telegram failure never blocks the customer's payment submission.
+  const telegramToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (telegramToken && telegramChatId) {
+    const { data: inserted, error: ledgerError } = await admin.from("payment_telegram_notifications")
+      .insert({ submission_id: submissionId, status: "sending" })
+      .select("submission_id").maybeSingle();
+    let claimed = Boolean(inserted);
+    if (!claimed && ledgerError?.code === "23505") {
+      const { data: retry } = await admin.from("payment_telegram_notifications")
+        .update({ status: "sending", failure_code: null, updated_at: new Date().toISOString() })
+        .eq("submission_id", submissionId).eq("status", "failed")
+        .select("submission_id").maybeSingle();
+      claimed = Boolean(retry);
+    }
+    if (claimed) {
+      const [orderDetails, paymentDetails] = await Promise.all([
+        admin.from("orders").select("order_number").eq("id", orderId).maybeSingle(),
+        admin.from("payment_submissions").select("method,sender_phone,transaction_reference,amount_bdt")
+          .eq("id", submissionId).maybeSingle(),
+      ]);
+      if (orderDetails.data && paymentDetails.data) {
+        const message = formatTelegramPaymentReviewMessage({
+          orderNumber: orderDetails.data.order_number,
+          method: paymentDetails.data.method,
+          senderPhone: paymentDetails.data.sender_phone,
+          transactionReference: paymentDetails.data.transaction_reference,
+          amountBdt: Number(paymentDetails.data.amount_bdt),
+        });
+        const result = await sendTelegramMessage(telegramToken, telegramChatId, message, {
+          inline_keyboard: [[
+            { text: "✅ Verify payment", callback_data: `pay_yes:${submissionId}` },
+            { text: "✖ Reject payment", callback_data: `pay_no:${submissionId}` },
+          ]],
+        });
+        await admin.from("payment_telegram_notifications").update({
+          status: result.ok ? "sent" : "failed",
+          failure_code: result.failureCode ?? null,
+          updated_at: new Date().toISOString(),
+        }).eq("submission_id", submissionId);
+      } else {
+        await admin.from("payment_telegram_notifications").update({
+          status: "failed", failure_code: "payment-details-unavailable", updated_at: new Date().toISOString(),
+        }).eq("submission_id", submissionId);
+      }
+    }
   }
 
   return NextResponse.json({

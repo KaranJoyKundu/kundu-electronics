@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getStorePrincipal } from "@/lib/supabase/authz";
+import { formatPriceBdt } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
@@ -14,36 +16,52 @@ export default async function AdminDashboardPage() {
     return <section className="simple-page"><h1>Database not configured</h1><p>Connect Supabase and apply the reviewed migrations to enable store administration.</p></section>;
   }
 
-  const [productsResult, ordersResult, pendingPaymentsResult] = await Promise.all([
+  const [products, orders, stockQueue, paymentQueue, activeOrders, recent] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
-    principal.role === "admin"
-      ? supabase.from("payment_submissions").select("id", { count: "exact", head: true }).eq("status", "pending_verification")
-      : Promise.resolve({ count: null, error: null }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "pending_stock_confirmation"),
+    supabase.from("payment_submissions").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "confirmed"),
+    supabase.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,fulfilment_status,created_at")
+      .order("created_at", { ascending: false }).limit(8),
   ]);
 
-  const tableError = productsResult.error ?? ordersResult.error ?? pendingPaymentsResult.error;
-  if (tableError) {
-    return (
-      <section className="simple-page">
-        <span className="section-kicker">ADMIN DASHBOARD</span>
-        <h1>Store data is not ready</h1>
-        <p>Apply the reviewed Supabase migrations and verify the admin role before using the dashboard. No synthetic dashboard metrics are shown.</p>
-      </section>
-    );
+  const error = products.error ?? orders.error ?? stockQueue.error ?? paymentQueue.error ?? activeOrders.error ?? recent.error;
+  if (error) {
+    return <section className="simple-page">
+      <span className="section-kicker">OWNER DASHBOARD</span>
+      <h1>Store data is not ready</h1>
+      <p>Apply the reviewed Supabase migrations and verify the owner administrator profile. Dashboard values are never fabricated.</p>
+    </section>;
   }
 
-  return (
-    <section className="simple-page">
-      <span className="section-kicker">ADMIN DASHBOARD</span>
-      <h1>Store overview</h1>
-      <p className="simple-lead">Live counts from the connected database. This dashboard does not create sample orders or sales.</p>
-      <div className="support-cards admin-metrics">
-        <article><strong>Products</strong><span>{productsResult.count ?? 0}</span></article>
-        <article><strong>Orders</strong><span>{ordersResult.count ?? 0}</span></article>
-        {principal.role === "admin" ? <article><strong>Payments awaiting review</strong><span>{pendingPaymentsResult.count ?? 0}</span></article> : null}
+  return <section className="admin-page">
+    <div className="admin-page-heading">
+      <div><span className="section-kicker">OWNER CONTROL CENTER</span><h1>Store overview</h1>
+        <p>Live operational data from Supabase. Signed in as {principal.email ?? "the store owner"}.</p>
       </div>
-      <div className="notice-panel"><strong>Store operations</strong><p>Use Products and Categories to manage the catalogue, Images to manage private product assets, Inventory for audited stock adjustments, Orders for fulfilment, and Payment verification for owner-only review.</p></div>
-    </section>
-  );
+    </div>
+    <div className="support-cards admin-metrics">
+      <article><strong>Products</strong><span>{products.count ?? 0}</span><Link href="/admin/products">Manage catalogue →</Link></article>
+      <article><strong>All orders</strong><span>{orders.count ?? 0}</span><Link href="/admin/orders">Open orders →</Link></article>
+      <article><strong>Stock confirmations</strong><span>{stockQueue.count ?? 0}</span><Link href="/admin/orders">Review stock queue →</Link></article>
+      <article><strong>Payments to verify</strong><span>{paymentQueue.count ?? 0}</span><Link href="/admin/payments">Verify payments →</Link></article>
+      <article><strong>Confirmed orders</strong><span>{activeOrders.count ?? 0}</span><Link href="/admin/orders">Manage delivery →</Link></article>
+    </div>
+    <div className="admin-settings-grid">
+      <article className="admin-editor"><h2>Order operations</h2><p>Confirm real stock, accept COD orders, review transfer receipts, move fulfilment through each stage, and record COD collection.</p><Link className="button button-small" href="/admin/orders">Open order controls</Link></article>
+      <article className="admin-editor"><h2>Catalogue and inventory</h2><p>Update products, prices, categories, images, stock tracking, and audited quantity adjustments.</p><div className="admin-inline-form"><Link href="/admin/products">Products</Link><Link href="/admin/inventory">Inventory</Link><Link href="/admin/categories">Categories</Link></div></article>
+      <article className="admin-editor"><h2>Owner settings</h2><p>Manage checkout availability, bKash/Nagad receiving details, delivery zones, and Telegram connectivity.</p><Link className="button button-small" href="/admin/settings">Open settings</Link></article>
+      <article className="admin-editor"><h2>Customer reviews</h2><p>Moderate pending reviews before they appear publicly.</p><Link className="button button-small" href="/admin/reviews">Review queue</Link></article>
+    </div>
+    <div className="admin-page-heading"><div><h2>Recent orders</h2><p>Latest customer activity, newest first.</p></div><Link href="/admin/orders">View all orders →</Link></div>
+    <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Order status</th><th>Payment</th><th>Fulfilment</th></tr></thead><tbody>
+      {(recent.data ?? []).length === 0 ? <tr><td colSpan={6}>No customer orders yet.</td></tr> : (recent.data ?? []).map((order) => <tr key={order.id}>
+        <td><Link href={`/admin/orders#order-${order.id}`}>{order.order_number}</Link><small>{new Date(order.created_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</small></td>
+        <td>{order.customer_name}</td><td>{formatPriceBdt(Number(order.total_bdt))}</td>
+        <td>{order.order_status.replaceAll("_", " ")}</td><td>{order.payment_status.replaceAll("_", " ")}</td><td>{order.fulfilment_status.replaceAll("_", " ")}</td>
+      </tr>)}
+    </tbody></table></div>
+    <p className="admin-footnote">Owner-only console. Stock, payment, and fulfilment actions are validated against current order state and recorded in the existing event/audit history.</p>
+  </section>;
 }

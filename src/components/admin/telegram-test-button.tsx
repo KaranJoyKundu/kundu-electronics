@@ -6,6 +6,9 @@ export function TelegramTestButton() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  const [webhookBusy, setWebhookBusy] = useState(false);
+  const [webhookMessage, setWebhookMessage] = useState("");
+  const [webhookFailed, setWebhookFailed] = useState(false);
 
   async function sendTest() {
     setBusy(true); setMessage(""); setFailed(false);
@@ -24,5 +27,23 @@ export function TelegramTestButton() {
     finally { setBusy(false); }
   }
 
-  return <div className="telegram-test-control"><button type="button" className="button button-small" disabled={busy} onClick={() => void sendTest()}>{busy ? "Sending test…" : "Send test Telegram message"}</button>{message ? <p role="status" className={failed ? "admin-result-error" : "admin-result-success"}>{message}</p> : null}</div>;
+  async function configureWebhook() {
+    setWebhookBusy(true); setWebhookMessage(""); setWebhookFailed(false);
+    try {
+      const response = await fetch("/api/admin/telegram-webhook", { method: "POST", headers: { Accept: "application/json" } });
+      const result = await response.json() as { ok?: boolean; message?: string; error?: string };
+      if (response.ok && result.ok) setWebhookMessage(result.message ?? "Telegram webhook configured.");
+      else { setWebhookMessage(result.error ?? "Telegram webhook could not be configured."); setWebhookFailed(true); }
+    } catch { setWebhookMessage("Could not reach the webhook setup endpoint."); setWebhookFailed(true); }
+    finally { setWebhookBusy(false); }
+  }
+
+  return <div className="telegram-test-control">
+    <div className="admin-inline-form">
+      <button type="button" className="button button-small" disabled={webhookBusy} onClick={() => void configureWebhook()}>{webhookBusy ? "Configuring…" : "Configure order buttons"}</button>
+      <button type="button" className="button button-small button-secondary" disabled={busy} onClick={() => void sendTest()}>{busy ? "Sending test…" : "Send test Telegram message"}</button>
+    </div>
+    {webhookMessage ? <p role="status" className={webhookFailed ? "admin-result-error" : "admin-result-success"}>{webhookMessage}</p> : null}
+    {message ? <p role="status" className={failed ? "admin-result-error" : "admin-result-success"}>{message}</p> : null}
+  </div>;
 }

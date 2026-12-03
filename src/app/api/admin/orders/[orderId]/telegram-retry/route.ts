@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getStorePrincipal } from "@/lib/supabase/authz";
 import { isAllowedMutationOrigin } from "@/lib/security/request";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { formatTelegramOrderMessage, sendTelegramMessage } from "@/lib/orders/telegram";
+import { buildTelegramOrderKeyboard, formatTelegramOrderMessage, sendTelegramMessage } from "@/lib/orders/telegram";
 import { isUuid } from "@/lib/checkout/security";
 
 export const runtime = "nodejs";
@@ -32,9 +32,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "Telegram is not configured for this deployment.", failureCode }, { status: 503 });
   }
 
-  const [orderResult, itemsResult] = await Promise.all([
-    admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,created_at").eq("id", orderId).maybeSingle(),
+  const [orderResult, itemsResult, paymentResult] = await Promise.all([
+    admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
     admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
+    admin.from("payment_submissions").select("id").eq("order_id", orderId).eq("status", "pending_verification").order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (orderResult.error || !orderResult.data || itemsResult.error) {
     return NextResponse.json({ error: "Order details could not be loaded for notification." }, { status: 404 });
@@ -103,7 +104,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     adminUrl,
   });
 
-  const result = await sendTelegramMessage(token, chatId, message);
+  const result = await sendTelegramMessage(token, chatId, message, buildTelegramOrderKeyboard({
+    id: orderId, orderStatus: order.order_status, stockStatus: order.stock_status,
+    paymentStatus: order.payment_status, paymentPreference: order.payment_preference,
+    fulfilmentStatus: order.fulfilment_status, paymentSubmissionId: paymentResult.data?.id ?? null,
+  }));
   const updatedAt = new Date().toISOString();
   const { error: updateError } = await admin.from("order_telegram_notifications").update({
     status: result.ok ? "sent" : "failed",

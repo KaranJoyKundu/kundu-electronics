@@ -30,7 +30,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 - Pre-orders for out-of-stock products and project kits remain saved while waiting for the next stock drop (expected in **7–14 days**). Customers do not need a separate stock or final-price confirmation to place the order. Online payment becomes available when stock arrives and the order is moved to `awaiting_payment`; in-stock-only orders proceed to payment immediately.
 - Cash-on-delivery preference, referral/reference and customer suggestions are saved with the order note. COD does not ask for a transaction ID.
 - A submitted transaction reference creates a `pending_verification` payment submission. It is never treated as proof of payment; only an authorized shop administrator can verify it and mark the payment as verified.
-- Delivery choices: Standard (12 hours–1 day, ৳0) and Urgent (30–60 minutes, ৳50). The shop confirms the address and whether the requested window can be met.
+- Delivery choices: Standard (12 hours–1 day, ৳0) and Urgent (1–2 hours, ৳50). The shop confirms the address and whether the requested window can be met.
 - WhatsApp order messages include one line per cart item in the form: product code - product name - unit price x quantity - line total, followed by delivery and the final Total: line. A click-to-call action is also available.
 - P091 (1kΩ Resistor Box 5000pcs) is the only published resistor product and remains at its existing ৳1 price. The other 12 resistor-named records are archived, not deleted, preserving order history.
 - Nine complete robot-kit bundles are published from the uploaded BOM sheet and can be pre-ordered at the listed website prices. The next stock drop is expected in **7–14 days**. 26 additional published out-of-stock items with a valid selling price can also be pre-ordered; 16 with no published selling price remain unavailable. Bundles: LFR (৳4,999 / ৳7,499 / ৳9,999), Soccer Bot (৳3,999 / ৳9,999 / ৳14,999), RC Speed Battle (৳3,999 / ৳9,999 / ৳16,999). Their full BOMs are on each kit’s product page.
@@ -52,7 +52,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 - Website checkout offers **Cash on delivery** and **Online payment**. Both bKash and Nagad are enabled with the owner-provided number `01735530174`. Prices, delivery charges and stock checks remain server-authoritative.
 - Online payments are manual transfers: customers select bKash/Nagad, send the exact order total, cover any provider charge shown in their app separately, and submit sender number plus TrxID. Submissions remain `pending_verification` until an authorized admin verifies them.
 - Pre-order items can be ordered now; the next stock drop is expected in 7–14 days. Online payment opens when stock arrives; in-stock-only orders can be paid immediately. COD orders do not request a transaction ID; referral/reference and suggestions are saved with the order note.
-- Standard delivery is configured as 12 hours–1 day / ৳0; Urgent is 30–60 minutes / ৳50. The shop confirms the destination and feasibility before promising either window.
+- Standard delivery is configured as 12 hours–1 day / ৳0; Urgent is 1–2 hours / ৳50. The shop confirms the destination and feasibility before promising either window.
 - bKash and Nagad are configured with `01735530174`; no payment gateway/API integration or automatic verification is enabled.
 - Live database counts: zero orders and zero payment submissions.
 
