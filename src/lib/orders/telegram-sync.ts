@@ -17,7 +17,18 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
   const admin = createAdminSupabaseClient();
-  if (!admin || !token || !chatId) return { ok: false, failureCode: "telegram-not-configured" };
+  if (!admin) return { ok: false, failureCode: "server-database-unavailable" };
+
+  const markFailed = async (failureCode: string) => {
+    await admin.from("order_telegram_notifications").upsert({
+      order_id: orderId,
+      status: "failed",
+      failure_code: failureCode,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "order_id" });
+    return { ok: false as const, failureCode };
+  };
+  if (!token || !chatId) return markFailed("telegram-not-configured");
 
   const [orderResult, itemsResult, paymentResult, notificationResult] = await Promise.all([
     admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
@@ -27,7 +38,7 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
   ]);
 
   if (orderResult.error || !orderResult.data || itemsResult.error || notificationResult.error) {
-    return { ok: false, failureCode: "order-snapshot-unavailable" };
+    return markFailed("order-snapshot-unavailable");
   }
 
   const order = orderResult.data;
@@ -91,13 +102,7 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
   if (!messageId) {
     const sent = await sendTelegramMessage(token, chatId, message, keyboard);
     if (!sent.ok || !sent.messageId) {
-      await admin.from("order_telegram_notifications").upsert({
-        order_id: orderId,
-        status: "failed",
-        failure_code: sent.failureCode ?? "telegram-message-id-missing",
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "order_id" });
-      return { ok: false, failureCode: sent.failureCode ?? "telegram-message-id-missing" };
+      return markFailed(sent.failureCode ?? "telegram-message-id-missing");
     }
     messageId = sent.messageId;
   }
