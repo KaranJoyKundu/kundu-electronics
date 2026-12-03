@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 type Profile = { user_id: string; full_name: string; phone: string; avatar_path: string | null };
@@ -12,6 +12,7 @@ const emptyAddress = (name = "", phone = "") => ({ label: "Home", recipient_name
 
 export function AccountProfileClient({ userId, email }: { userId: string; email: string }) {
   const client = createBrowserSupabaseClient();
+  const db = client;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
@@ -28,8 +29,8 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   const [editId, setEditId] = useState<string | null>(null);
   const [addr, setAddr] = useState(emptyAddress());
 
-  async function load() {
-    if (!client) return;
+  const load = useCallback(async () => {
+    if (!db) { setError("Customer account services are unavailable. Please try again later."); setLoading(false); return; }
     setLoading(true);
     const results = await Promise.all([
       db.from("customer_profiles").select("user_id,full_name,phone,avatar_path").eq("user_id", userId).maybeSingle(),
@@ -49,12 +50,15 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     setOrders((o.data || []) as Order[]);
     setReviews((r.data || []) as Review[]);
     setLoading(false);
-  }
+  }, [db, userId]);
 
-  useEffect(() => { void load(); }, [userId]);
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.resolve().then(() => { if (!cancelled) return load(); });
+    return () => { cancelled = true; };
+  }, [load]);
 
-  if (!client) return <p className="account-empty-state">Customer account services are unavailable. Please try again later.</p>;
-  const db = client!;
+  if (!db) return <p className="account-empty-state">Customer account services are unavailable. Please try again later.</p>;
 
   const currentOrders = orders.filter((order) => order.order_status !== "cancelled" && order.fulfilment_status !== "delivered");
   const avatarUrl = profile?.avatar_path ? db.storage.from("customer-avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
