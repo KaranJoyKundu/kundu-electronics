@@ -15,12 +15,12 @@ export function TelegramTestButton() {
       if (response.ok && result.ok) setMessage("Test message sent. Check the configured Telegram chat.");
       else {
         const code = result.failureCode ?? "unknown";
-        const detail = code === "http-401" ? "The bot token was rejected. Check that the Preview TELEGRAM_BOT_TOKEN is current." :
+        const detail = code === "http-401" ? "The bot token was rejected. Check the server-side TELEGRAM_BOT_TOKEN for this deployment." :
           code === "http-400" || code === "telegram-400" ? "Telegram rejected the chat. Check TELEGRAM_CHAT_ID, add the bot to the chat, and send /start to the bot first." :
           code === "network-or-timeout" ? "The server could not reach Telegram before timeout." : code;
         setMessage((result.error ? result.error + " " : "") + detail); setFailed(true);
       }
-    } catch { setMessage("Could not reach the test endpoint. Check the Preview deployment and server logs."); setFailed(true); }
+    } catch { setMessage("Could not reach the test endpoint. Check this deployment and its server logs."); setFailed(true); }
     finally { setBusy(false); }
   }
 
