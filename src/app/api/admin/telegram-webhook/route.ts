@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        url: `${configuredOrigin ?? request.nextUrl.origin}/api/telegram/webhook`,
+        url: `${request.nextUrl.origin}/api/telegram/webhook`,
         secret_token: secret,
         allowed_updates: ["callback_query"],
         drop_pending_updates: false,
