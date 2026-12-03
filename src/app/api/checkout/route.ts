@@ -8,6 +8,7 @@ import { formatTelegramOrderMessage, sendTelegramMessage } from "@/lib/orders/te
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, orderId: string, siteOrigin: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
