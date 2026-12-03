@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createProduct, updateProduct } from "../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Products · Admin" };
 const statuses = ["draft", "review", "published", "archived"];
@@ -37,7 +38,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       <label>Availability<select name="availability" defaultValue="unknown">{availability.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
       <label className="admin-full-field">Description<textarea name="description" rows={3} maxLength={5000} /></label>
       <label className="admin-check"><input name="orderable" type="checkbox" /> Allow ordering at the listed price (including pre-orders)</label>
-      <div className="admin-full-field"><button className="button button-primary" type="submit">Save product</button></div>
+      <div className="admin-full-field"><PendingSubmitButton className="button button-primary" pendingLabel="Saving product…">Save product</PendingSubmitButton></div>
     </form></details>
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Product</th><th>Price</th><th>Availability</th><th>Status</th><th>Edit</th></tr></thead><tbody>
       {products.length === 0 ? <tr><td colSpan={5}>No products yet. Import candidates remain unpublished until reviewed.</td></tr> : products.map((product) => <tr key={product.id}>
@@ -57,7 +58,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           <label>Availability<select name="availability" defaultValue={product.public_availability}>{availability.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
           <label>Description<textarea name="description" defaultValue={product.description ?? ""} rows={3} maxLength={5000} /></label>
           <label className="admin-check"><input name="orderable" type="checkbox" defaultChecked={product.orderable} /> Orderable</label>
-          <button className="button button-small" type="submit">Save changes</button>
+          <PendingSubmitButton className="button button-small" pendingLabel="Saving product…">Save changes</PendingSubmitButton>
         </form></details></td>
       </tr>)}
     </tbody></table></div>
