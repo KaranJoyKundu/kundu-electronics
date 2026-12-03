@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getStorePrincipal } from "@/lib/supabase/authz";
 import { parseHmacSecret } from "@/lib/checkout/security";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -52,6 +53,18 @@ async function requireStaff() {
   const supabase = await createServerSupabaseClient();
   if (!supabase) redirect("/admin/login?reason=not-configured");
   return { principal, supabase };
+}
+
+function scheduleTelegramOrderSync(orderId: string) {
+  after(async () => {
+    const result = await syncTelegramOrderNotification(orderId);
+    if (!result.ok) {
+      console.error("Admin order action saved, but Telegram notification sync failed.", {
+        orderId,
+        failureCode: result.failureCode ?? "unknown",
+      });
+    }
+  });
 }
 
 function finish(path: string, result = "saved"): never {
@@ -315,8 +328,8 @@ export async function confirmOrderStock(form: FormData) {
     ? current.order_status === "awaiting_payment" && ["reserved", "confirmed_untracked"].includes(current.stock_status)
     : current.order_status === "cancelled" && current.stock_status === "unavailable";
   if (alreadyApplied) {
-    const synced = await syncTelegramOrderNotification(orderId);
-    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+    scheduleTelegramOrderSync(orderId);
+    finish("/admin/orders", "saved");
   }
 
   const { error } = await supabase.rpc("confirm_order_stock", {
@@ -329,8 +342,8 @@ export async function confirmOrderStock(form: FormData) {
       : after.order_status === "cancelled" && after.stock_status === "unavailable");
     if (!appliedByAnotherRequest) finish("/admin/orders", "action-failed");
   }
-  const synced = await syncTelegramOrderNotification(orderId);
-  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(orderId);
+  finish("/admin/orders", "saved");
 }
 
 export async function cancelOrder(form: FormData) {
@@ -342,8 +355,8 @@ export async function cancelOrder(form: FormData) {
   const { data: current } = await readState();
   if (!current) finish("/admin/orders", "action-failed");
   if (current.order_status === "cancelled") {
-    const synced = await syncTelegramOrderNotification(orderId);
-    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+    scheduleTelegramOrderSync(orderId);
+    finish("/admin/orders", "saved");
   }
   const { error } = await supabase.rpc("cancel_order_and_release_reservations", {
     p_order_id: orderId, p_reason: reason,
@@ -352,8 +365,8 @@ export async function cancelOrder(form: FormData) {
     const { data: after } = await readState();
     if (after?.order_status !== "cancelled") finish("/admin/orders", "action-failed");
   }
-  const synced = await syncTelegramOrderNotification(orderId);
-  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(orderId);
+  finish("/admin/orders", "saved");
 }
 
 export async function updateFulfilment(form: FormData) {
@@ -370,8 +383,8 @@ export async function updateFulfilment(form: FormData) {
   if (!current) finish("/admin/orders", "action-failed");
 
   if (current.fulfilment_status === status) {
-    const synced = await syncTelegramOrderNotification(orderId);
-    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+    scheduleTelegramOrderSync(orderId);
+    finish("/admin/orders", "saved");
   }
   if (NEXT_FULFILMENT[current.fulfilment_status] !== status) {
     finish("/admin/orders", "invalid-transition");
@@ -395,8 +408,8 @@ export async function updateFulfilment(form: FormData) {
       finish("/admin/orders", "action-failed");
     }
   }
-  const synced = await syncTelegramOrderNotification(orderId);
-  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(orderId);
+  finish("/admin/orders", "saved");
 }
 
 export async function confirmCashOnDeliveryOrder(form: FormData) {
@@ -413,8 +426,8 @@ export async function confirmCashOnDeliveryOrder(form: FormData) {
   const alreadyConfirmed = current.order_status === "confirmed"
     && current.payment_preference === "cash_on_delivery" && current.payment_status === "not_submitted";
   if (alreadyConfirmed) {
-    const synced = await syncTelegramOrderNotification(orderId);
-    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+    scheduleTelegramOrderSync(orderId);
+    finish("/admin/orders", "saved");
   }
   const eligible = current.order_status === "awaiting_payment"
     && current.payment_preference === "cash_on_delivery" && current.payment_status === "not_submitted"
@@ -430,8 +443,8 @@ export async function confirmCashOnDeliveryOrder(form: FormData) {
       && after.payment_preference === "cash_on_delivery" && after.payment_status === "not_submitted";
     if (!appliedByAnotherRequest) finish("/admin/orders", "confirmation-not-ready");
   }
-  const synced = await syncTelegramOrderNotification(orderId);
-  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(orderId);
+  finish("/admin/orders", "saved");
 }
 
 export async function markCashOnDeliveryCollected(form: FormData) {
@@ -457,8 +470,8 @@ export async function markCashOnDeliveryCollected(form: FormData) {
       if (!collectedByAnotherRequest) finish("/admin/orders", "action-failed");
     }
   }
-  const synced = await syncTelegramOrderNotification(orderId);
-  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(orderId);
+  finish("/admin/orders", "saved");
 }
 
 export async function verifyPayment(form: FormData) {
@@ -475,8 +488,8 @@ export async function verifyPayment(form: FormData) {
     .select("order_id,status").eq("id", submissionId).maybeSingle();
   if (!payment) finish("/admin/payments", "action-failed");
   if (payment.status === result) {
-    const synced = await syncTelegramOrderNotification(payment.order_id);
-    finish("/admin/payments", synced.ok ? "saved" : "saved-telegram-sync-warning");
+    scheduleTelegramOrderSync(payment.order_id);
+    finish("/admin/payments", "saved");
   }
   if (payment.status !== "pending_verification") finish("/admin/payments", "payment-state-changed");
 
@@ -488,8 +501,8 @@ export async function verifyPayment(form: FormData) {
       .select("status").eq("id", submissionId).maybeSingle();
     if (after?.status !== result) finish("/admin/payments", "action-failed");
   }
-  const synced = await syncTelegramOrderNotification(payment.order_id);
-  finish("/admin/payments", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  scheduleTelegramOrderSync(payment.order_id);
+  finish("/admin/payments", "saved");
 }
 
 export async function setCheckoutEnabled(form: FormData) {
