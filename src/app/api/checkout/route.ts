@@ -92,6 +92,10 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
     id: orderId, orderStatus: order.order_status, stockStatus: order.stock_status,
     paymentStatus: order.payment_status, paymentPreference: order.payment_preference,
     fulfilmentStatus: order.fulfilment_status, paymentSubmissionId: paymentResult.data?.id ?? null,
+    adminUrl,
+    orderUrl: new URL(`/orders/${orderId}`, siteUrl).toString(),
+    customerPhone: order.customer_phone,
+    orderNumber: order.order_number,
   }));
   await admin.from("order_telegram_notifications").update({
     status: result.ok ? "sent" : "failed",

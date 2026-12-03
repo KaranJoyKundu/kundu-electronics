@@ -12,7 +12,12 @@ type TelegramCallbackUpdate = {
     id?: string;
     data?: string;
     from?: { id?: number };
-    message?: { message_id?: number; text?: string; chat?: { id?: number } };
+    message?: {
+      message_id?: number;
+      text?: string;
+      chat?: { id?: number };
+      reply_markup?: { inline_keyboard?: Array<Array<{ callback_data?: string; text?: string; url?: string }>> };
+    };
   };
 };
 
@@ -68,13 +73,31 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const match = /^(stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
   if (!match) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
     return NextResponse.json({ ok: true });
   }
 
   const [, action, id] = match;
+  if (action === "ack") {
+    const remainingRows = (callback.message?.reply_markup?.inline_keyboard ?? [])
+      .map((row) => row.filter((button) => button.callback_data !== callback.data))
+      .filter((row) => row.length > 0);
+    if (callback.message?.message_id && remainingRows.length) {
+      await telegramCall(token, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: callback.message.message_id,
+        reply_markup: { inline_keyboard: remainingRows },
+      });
+    }
+    await telegramCall(token, "answerCallbackQuery", {
+      callback_query_id: callback.id,
+      text: "Order notification marked as reviewed. Order and payment status are unchanged.",
+      show_alert: true,
+    });
+    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (action === "cancel_prompt") {
     if (callback.message?.message_id) {
       await telegramCall(token, "editMessageReplyMarkup", {
@@ -150,20 +173,34 @@ export async function POST(request: NextRequest) {
 
   const priorText = callback.message?.text ?? "Kundu Electronics order";
   let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard>;
-  let completionText = action === "cancel_no"
-    ? "↩️ <b>Cancellation dismissed.</b> The order remains active."
-    : action === "cancel_yes"
-      ? "🛑 <b>Order cancelled.</b> Reserved stock was released and the customer tracker was updated."
-      : "✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.";
+  const completionMessages: Record<string, string> = {
+    stk_yes: "✅ <b>Stock confirmation saved.</b> The order is ready for its next payment step.",
+    stk_no: "⚠️ <b>Order marked as unfulfillable.</b> The customer order tracker has been updated.",
+    cod: "✅ <b>Cash-on-delivery order accepted.</b> The order is ready for processing.",
+    pay_yes: "✅ <b>Payment verified.</b> You confirmed the transfer in the receiving wallet.",
+    pay_no: "✖ <b>Payment rejected.</b> The submitted reference was not accepted.",
+    ful_processing: "✅ <b>Fulfilment moved to processing.</b>",
+    ful_packed: "✅ <b>Order marked packed.</b>",
+    ful_shipped: "✅ <b>Order marked shipped.</b> The 24-hour auto-delivery window starts from dispatch.",
+    ful_delivered: "🎉 <b>Order marked delivered.</b> The customer can now leave a review.",
+    cod_paid: "💵 <b>Cash-on-delivery collection recorded.</b>",
+    cancel_yes: "🛑 <b>Order cancelled.</b> Reserved stock was released and the customer tracker was updated.",
+    cancel_no: "↩️ <b>Cancellation dismissed.</b> The order remains active.",
+  };
+  let completionText = completionMessages[action] ?? "✅ <b>Action recorded.</b>";
   const orderId = action.startsWith("pay_") ? associatedOrderId : id;
   if (orderId) {
     const { data: currentOrder } = await admin.from("orders")
-      .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
+      .select("order_number,customer_phone,order_status,stock_status,payment_status,payment_preference,fulfilment_status")
       .eq("id", orderId).maybeSingle();
     if (currentOrder) {
       const { data: pendingPayment } = await admin.from("payment_submissions")
         .select("id").eq("order_id", orderId).eq("status", "pending_verification")
         .order("submitted_at", { ascending: false }).limit(1).maybeSingle();
+      let siteOrigin = request.nextUrl.origin;
+      try {
+        if (process.env.NEXT_PUBLIC_SITE_URL) siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL).origin;
+      } catch { /* Keep the verified webhook request origin as a safe fallback. */ }
       replyMarkup = buildTelegramOrderKeyboard({
         id: orderId,
         orderStatus: currentOrder.order_status,
@@ -172,6 +209,10 @@ export async function POST(request: NextRequest) {
         paymentPreference: currentOrder.payment_preference,
         fulfilmentStatus: currentOrder.fulfilment_status,
         paymentSubmissionId: pendingPayment?.id ?? null,
+        adminUrl: new URL(`/admin/orders#order-${orderId}`, siteOrigin).toString(),
+        orderUrl: new URL(`/orders/${orderId}`, siteOrigin).toString(),
+        customerPhone: currentOrder.customer_phone,
+        orderNumber: currentOrder.order_number,
       });
       completionText += `\n\nCurrent status: <b>${currentOrder.order_status.replaceAll("_", " ")}</b> · <b>${currentOrder.fulfilment_status}</b>`;
     }
@@ -184,6 +225,9 @@ export async function POST(request: NextRequest) {
       ...(replyMarkup ? { reply_markup: replyMarkup } : { reply_markup: { inline_keyboard: [] } }),
     });
   }
-  await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Saved. Customer order status updated." });
+  await telegramCall(token, "answerCallbackQuery", {
+    callback_query_id: callback.id,
+    text: action === "cancel_no" ? "Cancellation dismissed. Order remains active." : "Saved. Order status updated.",
+  });
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
