@@ -27,8 +27,8 @@ const orderResultMessages: Record<string, string> = {
   "action-failed": "The update could not be saved. The order was not marked as changed; refresh and check its current state.",
 };
 
-export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
-  const [{ result }, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
+export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ result?: string; order?: string }> }) {
+  const [{ result, order: selectedOrderId }, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
   const admin = createAdminSupabaseClient();
   if (!supabase || !admin) return <section className="simple-page"><h1>Orders</h1><p>Order services are temporarily unavailable. Check the server database configuration.</p></section>;
 
@@ -68,7 +68,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <td><a className="admin-table-action" href={`#order-details-${order.id}`}>Manage ↓</a></td>
             </tr>
             <tr className="admin-detail-row"><td colSpan={7}>
-              <details className="admin-row-details" id={`order-details-${order.id}`}>
+              <details className="admin-row-details" id={`order-details-${order.id}`} open={selectedOrderId === order.id}>
                 <summary>Items, delivery and order controls</summary>
                 <div className="admin-detail-grid">
                   <section className="admin-detail-panel">
