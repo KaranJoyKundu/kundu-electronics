@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { moderateCustomerReview } from "../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Reviews · Admin" };
 
@@ -45,7 +46,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
           <td><strong>{review.reviewer_display_name || "Verified customer"}</strong><small>{order?.order_number ?? "Order record"}</small>{order?.customer_name ? <small>{order.customer_name}</small> : null}</td>
           <td><span className="admin-review-rating" aria-label={`${review.rating} out of 5`}>{ "★".repeat(review.rating) }{ "☆".repeat(5 - review.rating) }</span></td>
           <td><div className="admin-review-quote">{review.review_text || "Star rating only — no written comment."}</div></td>
-          <td><form action={moderateCustomerReview} className="admin-action-buttons"><input type="hidden" name="reviewId" value={review.id} /><button className="button button-small" type="submit" name="status" value="approved">Approve</button><button className="button button-small button-secondary" type="submit" name="status" value="rejected">Reject</button></form></td>
+          <td><form action={moderateCustomerReview} className="admin-action-buttons"><input type="hidden" name="reviewId" value={review.id} /><PendingSubmitButton className="button button-small" name="status" value="approved" pendingLabel="Saving review…">Approve</PendingSubmitButton><PendingSubmitButton className="button button-small button-secondary" name="status" value="rejected" pendingLabel="Saving review…">Reject</PendingSubmitButton></form></td>
         </tr>;
       })}</tbody>
     </table></div>
