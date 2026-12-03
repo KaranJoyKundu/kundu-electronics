@@ -25,6 +25,8 @@ export interface TelegramOrderNotification {
   createdAt: string;
   items: TelegramOrderLine[];
   adminUrl: string;
+  fulfilmentStatus?: string | null;
+  statusNote?: string | null;
 }
 
 export function escapeTelegramHtml(value: string): string {
@@ -73,6 +75,8 @@ export function formatTelegramOrderMessage(order: TelegramOrderNotification): st
     `Order status: ${escapeTelegramHtml(safeText(order.orderStatus.replaceAll("_", " "), 80))}`,
     `Stock status: ${escapeTelegramHtml(safeText(order.stockStatus.replaceAll("_", " "), 80))}`,
     `Payment status: ${escapeTelegramHtml(safeText(order.paymentStatus.replaceAll("_", " "), 80))}`,
+    `Fulfilment status: ${escapeTelegramHtml(safeText((order.fulfilmentStatus ?? "unfulfilled").replaceAll("_", " "), 80))}`,
+    ...(order.statusNote ? ["", escapeTelegramHtml(safeText(order.statusNote, 240))] : []),
     "",
     `🔗 <a href="${escapeTelegramHtml(safeText(order.adminUrl, 400))}">Open admin orders</a>`,
   ];
@@ -172,9 +176,24 @@ export function formatTelegramPaymentReviewMessage(input: {
   ].join("\n");
 }
 
+type TelegramApiResponse = {
+  ok?: boolean;
+  error_code?: number;
+  description?: string;
+  result?: { message_id?: number };
+};
+
+function telegramFailure(responseOk: boolean, body: TelegramApiResponse) {
+  return {
+    ok: responseOk && body.ok === true,
+    failureCode: !responseOk ? `http-${body.error_code ?? "error"}` : body.ok ? undefined : `telegram-${body.error_code ?? "unknown"}`,
+    failureDetail: typeof body.description === "string" ? body.description.slice(0, 180) : undefined,
+  };
+}
+
 export async function sendTelegramMessage(
   token: string, chatId: string, message: string, replyMarkup?: TelegramInlineKeyboard,
-): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
+): Promise<{ ok: boolean; messageId?: number; failureCode?: string; failureDetail?: string }> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
@@ -182,10 +201,61 @@ export async function sendTelegramMessage(
       body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML", disable_web_page_preview: true, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
       signal: AbortSignal.timeout(8_000),
     });
-    const body = await response.json() as { ok?: boolean; error_code?: number; description?: string };
-    const failureDetail = typeof body.description === "string" ? body.description.slice(0, 180) : undefined;
-    if (!response.ok) return { ok: false, failureCode: `http-${response.status}`, failureDetail };
-    return body.ok ? { ok: true } : { ok: false, failureCode: `telegram-${body.error_code ?? "unknown"}`, failureDetail };
+    const body = await response.json() as TelegramApiResponse;
+    const result = telegramFailure(response.ok, body);
+    return result.ok
+      ? { ok: true, messageId: body.result?.message_id }
+      : result;
+  } catch {
+    return { ok: false, failureCode: "network-or-timeout" };
+  }
+}
+
+export async function editTelegramMessage(
+  token: string,
+  chatId: string,
+  messageId: number,
+  message: string,
+  replyMarkup?: TelegramInlineKeyboard,
+): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message_id: messageId,
+        text: message,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+      }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    const body = await response.json() as TelegramApiResponse;
+    if (body.description?.toLowerCase().includes("message is not modified")) return { ok: true };
+    return telegramFailure(response.ok, body);
+  } catch {
+    return { ok: false, failureCode: "network-or-timeout" };
+  }
+}
+
+export async function editTelegramReplyMarkup(
+  token: string,
+  chatId: string,
+  messageId: number,
+  replyMarkup: TelegramInlineKeyboard,
+): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/editMessageReplyMarkup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, message_id: messageId, reply_markup: replyMarkup }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    const body = await response.json() as TelegramApiResponse;
+    if (body.description?.toLowerCase().includes("message is not modified")) return { ok: true };
+    return telegramFailure(response.ok, body);
   } catch {
     return { ok: false, failureCode: "network-or-timeout" };
   }
