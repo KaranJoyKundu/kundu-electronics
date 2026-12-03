@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
       <p className="simple-lead">Owner-only access. Staff and public sign-in are disabled.</p>
       <div className="notice-panel">
         <strong>Store owner account only</strong>
-        <p>Only the owner's pre-provisioned administrator accounts can receive a sign-in link. Staff accounts and public registration cannot access this area.</p>
+        <p>Only the owner&apos;s pre-provisioned administrator accounts can receive a sign-in link. Staff accounts and public registration cannot access this area.</p>
         <AdminLoginForm />
       </div>
       <p><Link href="/">Return to the storefront</Link></p>
