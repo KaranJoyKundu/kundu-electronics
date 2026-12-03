@@ -209,7 +209,7 @@ export async function POST(request: NextRequest) {
         paymentPreference: currentOrder.payment_preference,
         fulfilmentStatus: currentOrder.fulfilment_status,
         paymentSubmissionId: pendingPayment?.id ?? null,
-        adminUrl: new URL(`/admin/orders#order-${orderId}`, siteOrigin).toString(),
+        adminUrl: new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString(),
         orderUrl: new URL(`/orders/${orderId}`, siteOrigin).toString(),
         customerPhone: currentOrder.customer_phone,
         orderNumber: currentOrder.order_number,
