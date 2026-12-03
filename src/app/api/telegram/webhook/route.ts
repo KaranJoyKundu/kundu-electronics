@@ -68,13 +68,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const match = /^(stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  const match = /^(stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
   if (!match) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
     return NextResponse.json({ ok: true });
   }
 
   const [, action, id] = match;
+  if (action === "cancel_prompt") {
+    if (callback.message?.message_id) {
+      await telegramCall(token, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: callback.message.message_id,
+        reply_markup: { inline_keyboard: [[
+          { text: "⚠️ Yes, cancel order", callback_data: `cancel_yes:${id}` },
+          { text: "Keep order", callback_data: `cancel_no:${id}` },
+        ]] },
+      });
+    }
+    await telegramCall(token, "answerCallbackQuery", {
+      callback_query_id: callback.id, text: "Confirm cancellation. Reserved stock will be released.", show_alert: true,
+    });
+    return NextResponse.json({ ok: true });
+  }
   const admin = createAdminSupabaseClient();
   if (!admin) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Order service is unavailable.", show_alert: true });
@@ -117,6 +133,10 @@ export async function POST(request: NextRequest) {
     ({ error } = await admin.rpc("mark_cash_on_delivery_collected", {
       p_order_id: id, p_note: "Cash on delivery collected and recorded by owner via Telegram.",
     }));
+  } else if (action === "cancel_yes") {
+    ({ error } = await admin.rpc("cancel_order_and_release_reservations", {
+      p_order_id: id, p_reason: "Order cancelled by owner via Telegram.",
+    }));
   }
 
   if (error) {
@@ -130,7 +150,11 @@ export async function POST(request: NextRequest) {
 
   const priorText = callback.message?.text ?? "Kundu Electronics order";
   let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard>;
-  let completionText = "✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.";
+  let completionText = action === "cancel_no"
+    ? "↩️ <b>Cancellation dismissed.</b> The order remains active."
+    : action === "cancel_yes"
+      ? "🛑 <b>Order cancelled.</b> Reserved stock was released and the customer tracker was updated."
+      : "✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.";
   const orderId = action.startsWith("pay_") ? associatedOrderId : id;
   if (orderId) {
     const { data: currentOrder } = await admin.from("orders")
