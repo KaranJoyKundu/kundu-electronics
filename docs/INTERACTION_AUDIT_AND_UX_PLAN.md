@@ -17,7 +17,7 @@
 ## Route and control inventory
 
 ### Public storefront
-- `/` — hero links to Projects and Support; project showcase; rotating catalogue picks; catalogue, project, contact and review links. The project showcase should be user-scrollable with no pause/play/previous/next controls.
+- `/` — hero links to Projects and Support; a five-project showcase that auto-advances every four seconds and remains user-scrollable; rotating catalogue picks; catalogue, project, contact and review links.
 - `/shop` — search, category/availability/price filters, sorting, pagination, product links and add-to-cart actions. Each add/update should expose cart feedback.
 - `/products/[slug]` — product/variant selection, quantity and add-to-cart. Invalid or unavailable options must be explained; successful add must confirm the item and quantity.
 - `/projects` — project detail cards, kit tier links, product add-to-cart controls and the Bee Biped bill of materials. Cards and nested media must stay within the mobile viewport.
@@ -65,7 +65,7 @@ Every submitted order notification should include:
 
 - The admin fulfilment form exposed all four statuses regardless of the current status. Resolved: the page now offers only the next legal step and gives a specific stale/not-ready result; database sequencing remains unchanged.
 - Both the Gmail owner account and the KUET student email hash were in the original allowlist. Resolved: app login/server principal checks and the live database `has_store_role()` helper now allow only the owner Gmail hash (migration `20261203100552_restrict_store_admin_to_owner_gmail` applied and verified).
-- The homepage showcase auto-advanced and rendered controls. Resolved: it is now a native horizontal scroll/swipe region with scroll snapping and no pause/play/previous/next/dot controls.
+- The homepage showcase displayed unnecessary scroll/swipe instruction text and did not auto-advance. Resolved in this update: the instruction text is removed and the native scroll-snap strip advances every four seconds, pauses during hover/focus/touch, and respects reduced-motion preferences.
 - The last overriding `.footer-brand span` rule used dark ink on the dark footer. Resolved: the footer wordmark now uses a light high-contrast colour.
 - Project cards already switched to one column, but project sub-content also needed defensive sizing. Resolved in this branch: card/detail/kit/BOM containers receive `min-width:0` and max-width constraints, and wide BOM content scrolls inside its own wrapper.
 
@@ -76,7 +76,7 @@ Every submitted order notification should include:
 - [x] Implement single-account owner authorization and accurate fulfilment next-step controls.
 - [x] Add Telegram review acknowledgement and one-tap order/customer shortcuts, preserving secure callback checks.
 - [x] Add pending labels to admin order transitions and specific success/error feedback for stale or blocked fulfilment actions; retain existing account, checkout, feedback and admin save confirmations.
-- [x] Replace the homepage carousel controls/autoplay with natural horizontal scrolling.
+- [x] Remove the homepage scroll/swipe prompt and add four-second auto-advance to the scrollable project strip.
 - [x] Harden project page mobile sizing/overflow and correct the footer wordmark contrast.
 - [x] Run typecheck, lint, tests and production build through CI; inspect preview/production deployment status.
 - [x] Record exact changed routes, verification results and any environment-only manual checks below.
@@ -89,7 +89,8 @@ Every submitted order notification should include:
 - **Fulfilment:** `src/app/admin/(protected)/orders/page.tsx` shows the next legal step, not an unrestricted status selector. `src/app/admin/(protected)/actions.ts` maps out-of-order and readiness errors to distinct messages. The database's one-step sequence remains authoritative.
 - **Telegram:** `src/lib/orders/telegram.ts`, `src/app/api/telegram/webhook/route.ts`, `src/app/api/checkout/route.ts`, and `src/app/api/admin/orders/[orderId]/telegram-retry/route.ts` add Mark as reviewed, a deep link to the exact admin order/details panel, and a WhatsApp customer shortcut when the phone number is valid. Acknowledging does not alter order state. Existing contextual stock/payment/COD/cancel/delivery controls remain state-aware and return actual post-action state. A customer tracker link is intentionally omitted because guest tracker access is browser-token bound and the owner’s Telegram session cannot impersonate the customer.
 - **Action feedback:** `src/components/forms/pending-submit-button.tsx` supplies pending/disabled feedback to server-action forms for orders, payments, inventory, products, categories, images, variants, reviews, feedback and settings. Existing result panels report the saved/error outcome. Customer checkout/account/product/feedback forms already had result states and retain those flows.
-- **Storefront and brand:** `src/components/home-project-showcase.tsx` is now a swipe/scroll-snap project strip, without auto-advance controls. `src/app/globals.css` adds responsive Projects/BOM overflow containment, clear result-panel styles and the light footer wordmark. `src/components/project-artwork.tsx` removes visible “reference photo”/“photo reference” wording while retaining the images.
+- **Storefront and brand:** `src/components/home-project-showcase.tsx` is a swipe/scroll-snap project strip that auto-advances every four seconds, pausing during hover, focus and touch, and respecting reduced-motion preferences. The scroll/swipe instruction text is removed. `src/app/globals.css` adds responsive Projects/BOM overflow containment, clear result-panel styles and the light footer wordmark. `src/components/project-artwork.tsx` removes visible “reference photo”/“photo reference” wording while retaining the images.
+- **Soccer Bot artwork:** `src/lib/project-photo-sources.ts` defines the owner-selected AIUB competition photo (`https://www.aiub.edu/Files/Uploads/webp/botcompetition06.webp`) once. `src/components/project-artwork.tsx` uses it for project-artwork locations, and `src/components/product-photo.tsx` forces it for `SB-T1`, `SB-T2` and `SB-T3`, including product detail pages and catalogue cards.
 
 ### Automated verification
 
