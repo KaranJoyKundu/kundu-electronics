@@ -42,13 +42,7 @@ security definer
 set search_path = ''
 as $$
   select (select auth.role()) = 'service_role'
-    or (
-      lower(coalesce((select auth.jwt() ->> 'email'), '')) in (
-        'kundu2409056@stud.kuet.ac.bd',
-        'kjkundu2006@gmail.com'
-      )
-      and public.has_store_role(array['admin']::public.admin_role[])
-    );
+    or public.has_store_role(array['admin']::public.admin_role[]);
 $$;
 
 revoke all on function public.has_store_role(public.admin_role[]) from public;
