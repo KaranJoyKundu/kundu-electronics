@@ -43,8 +43,20 @@ export function isAllowedMutationOrigin(request: NextRequest): boolean {
   if (!requestOrigin) return false;
 
   try {
-    const incomingOrigin = new URL(requestOrigin).origin;
+    const incomingUrl = new URL(requestOrigin);
+    const incomingOrigin = incomingUrl.origin;
     if (configuredOrigin && incomingOrigin === new URL(configuredOrigin).origin) return true;
+
+    // Vercel's immutable deployment URL is a legitimate same-deployment origin,
+    // including for deployments explicitly targeted to Production. VERCEL_URL is
+    // supplied by the trusted Vercel runtime and contains only the deployment host.
+    const vercelDeploymentHost = process.env.VERCEL_URL;
+    if (
+      vercelDeploymentHost
+      && incomingUrl.protocol === "https:"
+      && incomingUrl.hostname === vercelDeploymentHost.toLowerCase()
+      && incomingUrl.hostname.endsWith(".vercel.app")
+    ) return true;
 
     // Vercel Preview deployments are also served from their immutable deployment
     // URL and branch aliases. NEXT_PUBLIC_SITE_URL intentionally remains the
