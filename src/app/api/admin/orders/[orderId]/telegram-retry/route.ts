@@ -14,8 +14,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const principal = await getStorePrincipal();
-  if (!principal || principal.role !== "admin") {
-    return NextResponse.json({ error: "Administrator access is required." }, { status: 403 });
+  if (!principal) {
+    return NextResponse.json({ error: "Staff access is required." }, { status: 403 });
   }
 
   const { orderId } = await params;
