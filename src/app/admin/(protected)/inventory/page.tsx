@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { adjustInventory, configureInventory } from "../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Inventory · Admin" };
 
@@ -30,13 +31,13 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
               <label>Actual on-hand quantity<input name="quantityOnHand" type="number" min="0" max="1000000000" defaultValue={stock?.tracking_mode === "tracked" ? stock.quantity_on_hand : ""} /></label>
               <label>Low-stock threshold<input name="lowStockThreshold" type="number" min="0" max="1000000000" defaultValue={stock?.low_stock_threshold ?? ""} /></label>
               <label>Reason / source<input name="reason" required minLength={3} maxLength={500} placeholder="Physical count on 13 Nov" /></label>
-              <button className="button button-small" type="submit">Save tracking state</button>
+              <PendingSubmitButton className="button button-small" pendingLabel="Saving tracking…">Save tracking state</PendingSubmitButton>
             </form>
             {stock?.tracking_mode === "tracked" ? <form action={adjustInventory} className="admin-inline-form">
               <input type="hidden" name="productId" value={product.id} />
               <label>Quantity delta (+/-)<input name="quantityDelta" type="number" required min="-1000000000" max="1000000000" step="1" /></label>
               <label>Reason<input name="reason" required minLength={3} maxLength={500} /></label>
-              <button className="button button-small" type="submit">Record adjustment</button>
+              <PendingSubmitButton className="button button-small" pendingLabel="Recording adjustment…">Record adjustment</PendingSubmitButton>
             </form> : null}
           </details></td>
         </tr>;
