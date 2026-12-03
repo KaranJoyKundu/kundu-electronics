@@ -21,7 +21,7 @@ export const business = {
     publicEmail: "kjkundu2006@gmail.com",
     publicAddress: "Pocket Gate, KUET, Fulbarigate, Khulna, Bangladesh, 9202",
     facebookUrl: "https://www.facebook.com/KunduElectronicsBD/",
-    openingHours: null as string | null,
+    openingHours: "Open 24/7",
   },
   payments: {
     bkash: {
