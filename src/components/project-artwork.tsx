@@ -1,4 +1,5 @@
 import { ProductPhoto } from "@/components/product-photo";
+import { PROJECT_PHOTO_SOURCES } from "@/lib/project-photo-sources";
 
 export type ProjectKind = "bee" | "lfr" | "soccerbot" | "rc" | "drone";
 
@@ -30,8 +31,8 @@ export function ProjectArtwork({ kind }: { kind: ProjectKind }) {
   }
   if (kind === "soccerbot") {
     return (
-      <div className="project-artwork project-artwork-real-photo" role="img" aria-label="Photograph of a four-wheel Arduino soccer robot">
-        <img src="https://static-01.daraz.com.bd/p/cd19eaa8b5d313b4bfe772c83a433ca9.png" alt="Four-wheel Arduino soccer robot beside a football on artificial turf" loading="lazy" />
+      <div className="project-artwork project-artwork-real-photo" role="img" aria-label="Soccer bot competition photo">
+        <img src={PROJECT_PHOTO_SOURCES.soccerbot} alt="Soccer bot at a robot competition" loading="lazy" />
         <span className="project-artwork-caption">SOCCER BOT</span>
       </div>
     );

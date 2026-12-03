@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 
 const projects: Array<{ kind: ProjectKind; title: string; label: string; detail: string; href: string }> = [
@@ -10,13 +13,69 @@ const projects: Array<{ kind: ProjectKind; title: string; label: string; detail:
 ];
 
 export function HomeProjectShowcase() {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const pointerInsideRef = useRef(false);
+  const focusInsideRef = useRef(false);
+  const touchActiveRef = useRef(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const advance = () => {
+      if (document.hidden || pointerInsideRef.current || focusInsideRef.current || touchActiveRef.current) return;
+
+      const slides = Array.from(viewport.querySelectorAll<HTMLElement>(".project-showcase-slide"));
+      if (slides.length < 2) return;
+
+      const viewportLeft = viewport.getBoundingClientRect().left;
+      let activeIndex = 0;
+      let closestDistance = Number.POSITIVE_INFINITY;
+
+      slides.forEach((slide, index) => {
+        const distance = Math.abs(slide.getBoundingClientRect().left - viewportLeft);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          activeIndex = index;
+        }
+      });
+
+      const nextSlide = slides[(activeIndex + 1) % slides.length];
+      const nextLeft = viewport.scrollLeft
+        + nextSlide.getBoundingClientRect().left
+        - viewportLeft;
+
+      viewport.scrollTo({ left: nextLeft, behavior: "smooth" });
+    };
+
+    const intervalId = window.setInterval(advance, 4_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   return (
     <section className="home-project-showcase" aria-label="Featured projects">
       <div className="project-showcase-topline">
         <span>PROJECTS / LIVE BUILDS</span>
-        <span>SCROLL OR SWIPE TO EXPLORE</span>
       </div>
-      <div className="project-showcase-viewport" role="region" aria-label="Scrollable featured projects" tabIndex={0}>
+      <div
+        ref={viewportRef}
+        className="project-showcase-viewport"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured projects"
+        tabIndex={0}
+        onMouseEnter={() => { pointerInsideRef.current = true; }}
+        onMouseLeave={() => { pointerInsideRef.current = false; }}
+        onFocusCapture={() => { focusInsideRef.current = true; }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            focusInsideRef.current = false;
+          }
+        }}
+        onTouchStart={() => { touchActiveRef.current = true; }}
+        onTouchEnd={() => { touchActiveRef.current = false; }}
+        onTouchCancel={() => { touchActiveRef.current = false; }}
+      >
         <div className="project-showcase-track">
           {projects.map((project) => (
             <article className="project-showcase-slide" key={project.kind}>

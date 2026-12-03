@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ProductArtwork } from "@/components/product-artwork";
 import { PRODUCT_IMAGE_PATHS } from "@/lib/product-image-paths";
+import { PROJECT_PHOTO_SOURCES } from "@/lib/project-photo-sources";
 
 type ProductPhotoProps = { sku?: string | null; name: string; category?: string | null; imageSrc?: string | null };
 
@@ -12,7 +13,7 @@ const PROJECT_LIVE_BUILD_PHOTOS: Record<string, { src: string; alt: string }> = 
     alt: "Line follower robot photo used in Projects / Live Builds",
   },
   soccerbot: {
-    src: "https://static-01.daraz.com.bd/p/cd19eaa8b5d313b4bfe772c83a433ca9.png",
+    src: PROJECT_PHOTO_SOURCES.soccerbot,
     alt: "Soccer bot photo used in Projects / Live Builds",
   },
   rc: {
@@ -38,6 +39,10 @@ function LiveProjectPhoto({ projectKey, productName }: { projectKey: keyof typeo
 }
 
 export function ProductPhoto({ sku, name, category, imageSrc }: ProductPhotoProps) {
+  const projectKey = sku ? projectPhotoByKitSku[sku] : undefined;
+  // The owner-selected Soccer Bot competition image must be consistent across all three kit tiers and every product-photo placement.
+  if (projectKey === "soccerbot") return <LiveProjectPhoto projectKey={projectKey} productName={name} />;
+
   const originalImage = imageSrc || (sku ? PRODUCT_IMAGE_PATHS[sku] : undefined);
   if (originalImage) {
     return (
@@ -54,7 +59,6 @@ export function ProductPhoto({ sku, name, category, imageSrc }: ProductPhotoProp
     );
   }
 
-  const projectKey = sku ? projectPhotoByKitSku[sku] : undefined;
   if (projectKey) return <LiveProjectPhoto projectKey={projectKey} productName={name} />;
 
   return <ProductArtwork name={name} sku={sku} category={category} />;
