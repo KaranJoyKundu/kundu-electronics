@@ -128,8 +128,7 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
     }
   }
   const canCancel = order.orderStatus === "pending_stock_confirmation"
-    || order.orderStatus === "awaiting_payment"
-    || (order.orderStatus === "confirmed" && ["unfulfilled", "processing", "packed"].includes(order.fulfilmentStatus ?? ""));
+    || order.orderStatus === "awaiting_payment";
   if (canCancel) {
     rows.push([{ text: "Cancel order…", callback_data: `cancel_prompt:${order.id}` }]);
   }
