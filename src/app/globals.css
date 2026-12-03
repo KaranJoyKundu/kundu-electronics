@@ -1074,7 +1074,7 @@ button { cursor: pointer; }
 .admin-shell-account { display:flex; align-items:center; gap:16px; min-width:0; }
 .admin-account-identity { display:inline-flex; align-items:center; gap:9px; min-width:0; color:#d6e2db; font-size:11px; overflow-wrap:anywhere; }
 .admin-account-identity b { padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; font-size:9px; letter-spacing:.08em; text-transform:uppercase; }
-.admin-signout-button { border:1px solid rgba(255,255,255,.28); border-radius:8px; padding:8px 12px; background:transparent; color:#fff; font:700 11px inherit; cursor:pointer; }
+.admin-signout-button { border:1px solid rgba(255,255,255,.28); border-radius:8px; padding:8px 12px; background:transparent; color:#fff; font:700 11px Arial,sans-serif; cursor:pointer; }
 .admin-signout-button:hover { background:rgba(255,255,255,.1); }
 .admin-nav { display:flex; align-items:center; gap:4px; min-height:50px; overflow-x:auto; scrollbar-width:thin; border-top:1px solid rgba(255,255,255,.12); }
 .admin-nav a { flex:0 0 auto; display:inline-flex; align-items:center; min-height:38px; padding:0 12px; border-radius:7px 7px 0 0; color:#d4e1da; font-size:11px; font-weight:700; text-decoration:none; white-space:nowrap; transition:background .15s,color .15s; }
@@ -1148,7 +1148,7 @@ button { cursor: pointer; }
 .admin-order-actions-clean { display:flex; align-items:flex-start; flex-wrap:wrap; gap:12px; padding-top:13px; border-top:1px solid #e8eee8; }
 .admin-action-form { display:grid; align-content:start; gap:8px; min-width:min(100%,220px); padding:12px; border:1px solid #e1e8e1; border-radius:9px; background:#fff; }
 .admin-action-form label { display:grid; gap:5px; color:#506158; font-size:10px; font-weight:700; }
-.admin-action-form input,.admin-action-form select,.admin-action-form textarea,.admin-feedback-status-form select { width:100%; min-width:0; min-height:36px; padding:8px 9px; border:1px solid #d9e2da; border-radius:7px; background:#fff; color:#293b32; font:11px inherit; }
+.admin-action-form input,.admin-action-form select,.admin-action-form textarea,.admin-feedback-status-form select { width:100%; min-width:0; min-height:36px; padding:8px 9px; border:1px solid #d9e2da; border-radius:7px; background:#fff; color:#293b32; font:11px Arial,sans-serif; }
 .admin-action-form textarea { min-height:82px; resize:vertical; }
 .admin-action-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
 .admin-review-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:700px; }
@@ -1161,7 +1161,7 @@ button { cursor: pointer; }
 .admin-shell .admin-footnote { margin:0; color:#78857e; font-size:10px; line-height:1.65; }
 .admin-shell .admin-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
 .admin-shell .admin-form-grid > label,.admin-shell .admin-inline-form > label { display:grid; gap:6px; min-width:0; color:#53635a; font-size:10px; font-weight:750; }
-.admin-shell .admin-form-grid input:not([type="checkbox"]),.admin-shell .admin-form-grid select,.admin-shell .admin-form-grid textarea,.admin-shell .admin-inline-form input:not([type="hidden"]),.admin-shell .admin-inline-form select,.admin-shell .admin-inline-form textarea { width:100%; min-width:0; min-height:38px; border:1px solid #dbe3dc; border-radius:7px; padding:8px 10px; background:#fff; color:#293b33; font:11px inherit; }
+.admin-shell .admin-form-grid input:not([type="checkbox"]),.admin-shell .admin-form-grid select,.admin-shell .admin-form-grid textarea,.admin-shell .admin-inline-form input:not([type="hidden"]),.admin-shell .admin-inline-form select,.admin-shell .admin-inline-form textarea { width:100%; min-width:0; min-height:38px; border:1px solid #dbe3dc; border-radius:7px; padding:8px 10px; background:#fff; color:#293b33; font:11px Arial,sans-serif; }
 .admin-shell .admin-form-grid textarea,.admin-shell .admin-inline-form textarea { min-height:86px; resize:vertical; }
 .admin-shell .admin-full-field { grid-column:1/-1; }
 .admin-shell .admin-inline-form { display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px; }
