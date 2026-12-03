@@ -4,6 +4,7 @@ import { getStorePrincipal } from "@/lib/supabase/authz";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { verifyPayment } from "../actions";
 import { formatPriceBdt } from "@/lib/format";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Payment verification · Admin" };
 
@@ -36,8 +37,8 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
             <td><code>{payment.transaction_reference}</code></td>
             <td className="admin-number-cell"><strong>{formatPriceBdt(Number(payment.amount_bdt))}</strong></td>
             <td><details className="admin-row-details"><summary>Verify / reject</summary><div className="admin-review-actions">
-              <form action={verifyPayment} className="admin-action-form"><input type="hidden" name="submissionId" value={payment.id} /><label>Internal verification note<input name="note" maxLength={500} placeholder="Checked in the bKash/Nagad receiving wallet" /></label><button name="result" value="verified" type="submit" className="button button-small">Verify payment</button></form>
-              <form action={verifyPayment} className="admin-action-form"><input type="hidden" name="submissionId" value={payment.id} /><input type="hidden" name="result" value="rejected" /><label>Rejection reason<input name="rejectionReason" required minLength={3} maxLength={500} /></label><button type="submit" className="button button-small button-secondary">Reject submission</button></form>
+              <form action={verifyPayment} className="admin-action-form"><input type="hidden" name="submissionId" value={payment.id} /><label>Internal verification note<input name="note" maxLength={500} placeholder="Checked in the bKash/Nagad receiving wallet" /></label><PendingSubmitButton name="result" value="verified" className="button button-small" pendingLabel="Verifying payment…">Verify payment</PendingSubmitButton></form>
+              <form action={verifyPayment} className="admin-action-form"><input type="hidden" name="submissionId" value={payment.id} /><input type="hidden" name="result" value="rejected" /><label>Rejection reason<input name="rejectionReason" required minLength={3} maxLength={500} /></label><PendingSubmitButton className="button button-small button-secondary" pendingLabel="Rejecting payment…">Reject submission</PendingSubmitButton></form>
             </div></details></td>
           </tr>)}
         </tbody>
