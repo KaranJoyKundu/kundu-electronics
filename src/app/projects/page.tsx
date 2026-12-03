@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 import { ProductPurchaseControl } from "@/components/cart/product-purchase-control";
 import { ProductPhoto } from "@/components/product-photo";
-import { getPublicCheckoutConfig, getStorefrontCatalogue } from "@/data/storefront";
+import { getPublicCheckoutConfig, getStorefrontProductsBySkus } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { business } from "@/config/business";
 

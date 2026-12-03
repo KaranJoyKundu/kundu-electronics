@@ -11,7 +11,7 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   setError("");setMessage("");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){setError("Enter a valid email address.");return}
   const supabase=createBrowserSupabaseClient();if(!supabase){setError("Customer sign-in is not configured yet.");return}
-  setBusy(true);const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true}});setBusy(false);
+  const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true}});setBusy(false);
   if(sendError){setError("We could not send a code. Please wait a moment and try again.");return}
   setEmail(normalized);setStep("otp");setCooldown(60);setMessage("A six-digit sign-in code was sent.");
  }
@@ -37,7 +37,7 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
  <label>Email address<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
  {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-success" role="status">{message}</p>}
  <button className="button button-primary" type="submit" disabled={busy}>{busy?"Sending code…":"Send email code"}</button></form>
- :<form className="account-form" onSubmit={verifyCode}><label>Six-digit code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="000000"/></label><p className="account-login-email">{email}</p>
+ :<form className="account-form" onSubmit={verifyCode}><label>Eight-digit code<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,8))} placeholder="000000"/></label><p className="account-login-email">{email}</p>
  {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-success" role="status">{message}</p>}
  <button className="button button-primary" type="submit" disabled={busy}>{busy?"Verifying…":"Verify code"}</button><button className="button button-secondary" type="button" disabled={busy||cooldown>0} onClick={()=>void sendCode()}>{cooldown>0?`Resend in ${cooldown}s`:"Resend code"}</button><button className="account-back-link" type="button" disabled={busy} onClick={()=>{setStep("email");setCode("");setError("");setMessage("")}}>Change email</button></form>}
  </section>;
