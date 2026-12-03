@@ -81,6 +81,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  let associatedOrderId: string | null = null;
+  if (action === "pay_yes" || action === "pay_no") {
+    const { data: paymentSubmission } = await admin.from("payment_submissions")
+      .select("order_id").eq("id", id).maybeSingle();
+    associatedOrderId = paymentSubmission?.order_id ?? null;
+  }
+
   let error: { message?: string } | null = null;
   if (action === "stk_yes" || action === "stk_no") {
     ({ error } = await admin.rpc("confirm_order_stock", {
@@ -124,7 +131,7 @@ export async function POST(request: NextRequest) {
   const priorText = callback.message?.text ?? "Kundu Electronics order";
   let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard>;
   let completionText = "✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.";
-  const orderId = action.startsWith("pay_") ? null : id;
+  const orderId = action.startsWith("pay_") ? associatedOrderId : id;
   if (orderId) {
     const { data: currentOrder } = await admin.from("orders")
       .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
@@ -144,8 +151,6 @@ export async function POST(request: NextRequest) {
       });
       completionText += `\n\nCurrent status: <b>${currentOrder.order_status.replaceAll("_", " ")}</b> · <b>${currentOrder.fulfilment_status}</b>`;
     }
-  } else {
-    completionText = "✅ <b>Payment decision recorded.</b> The customer order tracker has been updated.";
   }
   const updatedText = `${priorText.slice(0, 3500)}\n\n${completionText}`;
   if (callback.message?.message_id) {
