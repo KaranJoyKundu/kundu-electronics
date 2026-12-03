@@ -117,7 +117,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: result.ok ? "Telegram received the message, but its status could not be saved. Do not retry yet." : "Telegram delivery failed and its status could not be saved.", failureCode: "ledger-update-failed" }, { status: 503 });
   }
   if (!result.ok) {
-    return NextResponse.json({ error: "Telegram could not deliver this order notification.", failureCode: result.failureCode ?? "unknown" }, { status: 502 });
+    return NextResponse.json({ error: "Telegram could not deliver this order notification.", failureCode: result.failureCode ?? "unknown", failureDetail: result.failureDetail }, { status: 502 });
   }
   return NextResponse.json({ ok: true, status: "sent" }, { headers: { "Cache-Control": "no-store" } });
 }
