@@ -15,6 +15,7 @@ function explainFailure(code?: string | null): string {
   if (code === "missing-bot-token") return "The Telegram bot token is missing from this deployment.";
   if (code === "missing-chat-id") return "The Telegram chat ID is missing from this deployment.";
   if (code === "http-401" || code === "telegram-401") return "Telegram rejected the bot token. Update the server-side token in Vercel.";
+  if (code === "http-403") return "Telegram rejected the destination: the configured chat ID is another bot. Use your personal Telegram chat ID or a group ID where this bot has been added.";
   if (code === "http-400" || code === "telegram-400") return "Telegram rejected the chat. Check the chat ID and make sure the bot has been started or added to the group.";
   if (code === "network-or-timeout") return "The server could not reach Telegram before the request timed out.";
   return `Telegram delivery failed (${code}). Retry or check the bot configuration.`;
