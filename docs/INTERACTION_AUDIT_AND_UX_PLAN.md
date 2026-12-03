@@ -61,13 +61,13 @@ Every submitted order notification should include:
 - Only the contextual state actions that are legal for the current record: stock confirmation/unfulfillable, COD acceptance, payment verify/reject, one-step fulfilment progression, COD collection after delivery, and a confirm-before-cancel path.
 - After a state action, update the Telegram message with the actual current order state and fresh legal controls. A failed/stale action must not look successful.
 
-## Known issues found during the first audit
+## Findings from the first audit (resolved in this branch)
 
-- The admin fulfilment form currently exposes all four statuses regardless of the current status. The database RPC enforces a one-step progression, so selecting a later state (for example, Delivered before Shipped) fails with only a generic message.
-- Both the Gmail owner account and the KUET student email hash are currently allowed to request admin sign-in and pass the server principal check. The owner explicitly wants only `kjkundu2006@gmail.com`.
-- The homepage showcase currently auto-advances and renders Previous, Next, Pause/Play and dot controls instead of allowing natural horizontal scroll/swipe.
-- The last overriding `.footer-brand span` rule uses the dark ink text colour on the dark footer background, making the Kundu Electronics wordmark inconsistent/low-contrast.
-- Project cards already switch to one column at the mobile breakpoint, but the complete project page still needs defensive min-width/overflow rules around cards, kit grids, images and the bill-of-materials table to prevent clipping.
+- The admin fulfilment form exposed all four statuses regardless of the current status. Resolved: the page now offers only the next legal step and gives a specific stale/not-ready result; database sequencing remains unchanged.
+- Both the Gmail owner account and the KUET student email hash were in the original allowlist. Resolved: app login/server principal checks and the live database `has_store_role()` helper now allow only the owner Gmail hash (migration `20261203100552_restrict_store_admin_to_owner_gmail` applied and verified).
+- The homepage showcase auto-advanced and rendered controls. Resolved: it is now a native horizontal scroll/swipe region with scroll snapping and no pause/play/previous/next/dot controls.
+- The last overriding `.footer-brand span` rule used dark ink on the dark footer. Resolved: the footer wordmark now uses a light high-contrast colour.
+- Project cards already switched to one column, but project sub-content also needed defensive sizing. Resolved in this branch: card/detail/kit/BOM containers receive `min-width:0` and max-width constraints, and wide BOM content scrolls inside its own wrapper.
 
 ## Implementation sequence
 
@@ -78,9 +78,36 @@ Every submitted order notification should include:
 - [x] Add pending labels to admin order transitions and specific success/error feedback for stale or blocked fulfilment actions; retain existing account, checkout, feedback and admin save confirmations.
 - [x] Replace the homepage carousel controls/autoplay with natural horizontal scrolling.
 - [x] Harden project page mobile sizing/overflow and correct the footer wordmark contrast.
-- [ ] Run typecheck, lint, tests and production build through CI; inspect preview/production deployment status.
-- [ ] Record exact changed routes, verification results and any environment-only manual checks below.
+- [x] Run typecheck, lint, tests and production build through CI; inspect preview/production deployment status.
+- [x] Record exact changed routes, verification results and any environment-only manual checks below.
 
 ## Verification record
 
-This section is updated with the final PR, CI and deployment results. External side effects that require the owner’s real Telegram chat, customer session or live wallet are not described as tested unless actually exercised.
+### Delivered implementation
+
+- **Owner authorization:** `src/lib/supabase/authz.ts`, `src/app/admin/login/actions.ts`, and live DB helper `public.has_store_role()` now allow only the SHA-256 allowlist entry for `kjkundu2006@gmail.com`. The Gmail owner profile must still have the `admin` role. The live Supabase migration `20261203100552_restrict_store_admin_to_owner_gmail` is applied; the deployed helper definition was queried and verified to contain only the Gmail hash.
+- **Fulfilment:** `src/app/admin/(protected)/orders/page.tsx` shows the next legal step, not an unrestricted status selector. `src/app/admin/(protected)/actions.ts` maps out-of-order and readiness errors to distinct messages. The database's one-step sequence remains authoritative.
+- **Telegram:** `src/lib/orders/telegram.ts`, `src/app/api/telegram/webhook/route.ts`, `src/app/api/checkout/route.ts`, and `src/app/api/admin/orders/[orderId]/telegram-retry/route.ts` add Mark as reviewed, a deep link to the exact admin order/details panel, and a WhatsApp customer shortcut when the phone number is valid. Acknowledging does not alter order state. Existing contextual stock/payment/COD/cancel/delivery controls remain state-aware and return actual post-action state. A customer tracker link is intentionally omitted because guest tracker access is browser-token bound and the owner’s Telegram session cannot impersonate the customer.
+- **Action feedback:** `src/components/forms/pending-submit-button.tsx` supplies pending/disabled feedback to server-action forms for orders, payments, inventory, products, categories, images, variants, reviews, feedback and settings. Existing result panels report the saved/error outcome. Customer checkout/account/product/feedback forms already had result states and retain those flows.
+- **Storefront and brand:** `src/components/home-project-showcase.tsx` is now a swipe/scroll-snap project strip, without auto-advance controls. `src/app/globals.css` adds responsive Projects/BOM overflow containment, clear result-panel styles and the light footer wordmark. `src/components/project-artwork.tsx` removes visible “reference photo”/“photo reference” wording while retaining the images.
+
+### Automated verification
+
+- GitHub Actions Windows CI run [#47083144358](https://github.com/KaranJoyKundu/kundu-electronics/actions/runs/47083144358) passed:
+  - TypeScript typecheck
+  - ESLint
+  - Test suite (including Telegram quick-action and shortcut tests)
+  - Production build
+  - Full dependency audit
+  - Production dependency audit
+  - npm audit fix dry-run investigation
+- The build checks validate compile and unit tests; they do not constitute a real authenticated owner login or a click in the live Telegram chat.
+
+### Deployment and manual verification
+
+- Pull request [#24](https://github.com/KaranJoyKundu/kundu-electronics/pull/24) contains the branch changes. At the time of this record, the feature branch is CI-green.
+- Vercel is rejecting new preview/production deployments with its Free-plan daily deployment-rate limit (`api-deployments-free-per-day`). The current production deployment therefore remains on the previous release until Vercel's quota resets or the project plan is changed. No quota bypass was attempted.
+- After the code deployment becomes available, the owner should sign in using only `kjkundu2006@gmail.com`, then test a harmless admin action and one Telegram order notification in the real private Telegram chat. Do not use a real payment verification unless the transfer has been confirmed in the receiving wallet.
+- No customer order was created or changed during this implementation.
+
+The audit and implementation are complete; the code rollout is waiting on the hosting provider's deployment quota. External side effects that require the owner’s real Telegram chat, customer session or live wallet are not described as tested unless actually exercised.
