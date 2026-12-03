@@ -74,10 +74,18 @@ test("Telegram keyboard verifies only pending payment submissions", () => {
   });
   assert.equal(keyboard?.inline_keyboard[0][0].callback_data, `pay_yes:${id}`);
   assert.equal(keyboard?.inline_keyboard[0][1].callback_data, `pay_no:${id}`);
-  assert.equal(buildTelegramOrderKeyboard({
+  const withoutSubmission = buildTelegramOrderKeyboard({
     id, orderStatus: "awaiting_payment", stockStatus: "reserved",
     paymentStatus: "not_submitted", paymentPreference: "online_payment",
-  }), undefined);
+  });
+  assert.equal(
+    withoutSubmission?.inline_keyboard.flat().some(button => button.callback_data.startsWith("pay_")) ?? false,
+    false,
+  );
+  assert.equal(
+    keyboard.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")),
+    false,
+  );
 });
 
 test("Telegram keyboard hides cancellation after shipment or delivery", () => {
@@ -90,8 +98,8 @@ test("Telegram keyboard hides cancellation after shipment or delivery", () => {
     id, orderStatus: "confirmed", stockStatus: "reserved", paymentStatus: "verified",
     fulfilmentStatus: "delivered",
   });
-  assert.equal(shipped?.inline_keyboard.some(row => row.some(button => button.callback_data.startsWith("cancel_"))), false);
-  assert.equal(delivered?.inline_keyboard.some(row => row.some(button => button.callback_data.startsWith("cancel_"))), false);
+  assert.equal(shipped?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false, false);
+  assert.equal(delivered?.inline_keyboard.flat().some(button => button.callback_data.startsWith("cancel_")) ?? false, false);
 });
 
 test("Telegram payment review message escapes references and warns to verify the receiving account", () => {
