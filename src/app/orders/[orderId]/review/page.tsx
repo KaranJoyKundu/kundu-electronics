@@ -11,7 +11,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ orderId
       <p>Leave a rating or optional feedback. Reviews are moderated before appearing publicly.</p>
       <OrderReviewClient orderId={orderId} customerName="Customer" />
       <section className="notice-panel">
-        <p>Review us on the <Link href="/#customer-reviews">website</Link> or on <a href="https://www.facebook.com/KunduElectronicsBD" target="_blank" rel="noopener noreferrer">Facebook</a>.</p>
+        <p><Link href="/reviews">See customer reviews on our website</Link>, or <a href="https://www.facebook.com/KunduElectronicsBD" target="_blank" rel="noopener noreferrer">visit our Facebook page</a>.</p>
         <Link href="/">Return to shop</Link>
       </section>
     </main>
