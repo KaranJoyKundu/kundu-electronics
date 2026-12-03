@@ -68,5 +68,5 @@ export async function GET(request: NextRequest) {
 
   return result.ok
     ? NextResponse.json({ ok: true, status: "sent" }, { headers: { "Cache-Control": "no-store" } })
-    : NextResponse.json({ ok: false, status: "failed", failureCode: result.failureCode }, { status: 502 });
+    : NextResponse.json({ ok: false, status: "failed", failureCode: result.failureCode, failureDetail: result.failureDetail }, { status: 502 });
 }
