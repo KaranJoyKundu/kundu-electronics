@@ -2,50 +2,78 @@
 
 import { headers } from "next/headers";
 import { createHash } from "node:crypto";
+import { redirect } from "next/navigation";
 import { consumeIdentifierRateLimit } from "@/lib/security/request";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export interface AdminLoginState {
   message: string;
   submitted: boolean;
+  email?: string;
+}
+
+const OWNER_EMAIL_HASHES = new Set([
+  "1eefea3a5339694dcc9a3f12e6226123c7c21d4c03fe71ba70d3ac72160146be",
+  "0fad0247687a068c393665b53d40ed9a7ce0a9a8162a4a440a6a3911a3580371",
+]);
+
+function isProvisionedOwnerEmail(email: string): boolean {
+  return OWNER_EMAIL_HASHES.has(createHash("sha256").update(email).digest("hex"));
+}
+
+function readEmail(formData: FormData): string {
+  const rawEmail = formData.get("email");
+  return typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+}
+
+async function checkRateLimits(email: string, action: "request" | "verify") {
+  const requestHeaders = await headers();
+  const address = requestHeaders.get("x-real-ip")?.trim()
+    ?? (process.env.NODE_ENV === "development" ? "local-development" : "");
+
+  const [emailLimit, addressLimit] = await Promise.all([
+    consumeIdentifierRateLimit(`admin-login-${action}-email`, email, 900, action === "request" ? 5 : 10),
+    consumeIdentifierRateLimit(`admin-login-${action}-ip`, address, 900, action === "request" ? 20 : 30),
+  ]);
+
+  if (emailLimit === "limited" || addressLimit === "limited") {
+    return "limited" as const;
+  }
+  if (emailLimit === "unavailable" || addressLimit === "unavailable") {
+    return "unavailable" as const;
+  }
+  return "allowed" as const;
 }
 
 export async function requestAdminSignIn(
   _previousState: AdminLoginState,
   formData: FormData,
 ): Promise<AdminLoginState> {
-  const rawEmail = formData.get("email");
-  const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+  const email = readEmail(formData);
 
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { message: "Enter a valid email address.", submitted: false };
   }
-  const ownerEmailHashes = new Set([
-    "1eefea3a5339694dcc9a3f12e6226123c7c21d4c03fe71ba70d3ac72160146be",
-    "0fad0247687a068c393665b53d40ed9a7ce0a9a8162a4a440a6a3911a3580371",
-  ]);
-  if (!ownerEmailHashes.has(createHash("sha256").update(email).digest("hex"))) {
-    return { message: "If this is the store owner's account, a sign-in link will be sent when the account is provisioned.", submitted: true };
+
+  if (!isProvisionedOwnerEmail(email)) {
+    return {
+      message: "If this is the pre-provisioned store owner account, a sign-in email will be sent.",
+      submitted: false,
+    };
   }
 
-  const requestHeaders = await headers();
-  const address = requestHeaders.get("x-real-ip")?.trim()
-    ?? (process.env.NODE_ENV === "development" ? "local-development" : "");
-  const [emailLimit, addressLimit] = await Promise.all([
-    consumeIdentifierRateLimit("admin-login-email", email, 900, 5),
-    consumeIdentifierRateLimit("admin-login-ip", address, 900, 20),
-  ]);
-  if (emailLimit === "limited" || addressLimit === "limited") {
+  const limit = await checkRateLimits(email, "request");
+  if (limit === "limited") {
     return { message: "Too many sign-in attempts. Please try again later.", submitted: false };
   }
-  if (emailLimit === "unavailable" || addressLimit === "unavailable") {
-    return { message: "Admin sign-in is temporarily unavailable.", submitted: false };
+  if (limit === "unavailable") {
+    return { message: "Admin sign-in is temporarily unavailable. Please try again later.", submitted: false };
   }
 
   const supabase = await createServerSupabaseClient();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!supabase || !siteUrl) {
-    return { message: "Admin sign-in is not configured yet. Add the Supabase public environment values first.", submitted: false };
+    return { message: "Admin sign-in is not configured yet. Check the Supabase public environment values.", submitted: false };
   }
 
   const redirectTo = new URL("/auth/callback?next=%2Fadmin", siteUrl).toString();
@@ -55,11 +83,81 @@ export async function requestAdminSignIn(
   });
 
   if (error) {
-    return { message: "A sign-in link could not be sent. Check the Supabase Auth email configuration and try again.", submitted: false };
+    return { message: "A sign-in email could not be sent. Check the Supabase Auth email configuration and try again.", submitted: false };
   }
 
   return {
-    message: "If this email belongs to the pre-provisioned store owner account, a sign-in link has been sent.",
+    message: "A sign-in email has been sent. Enter its one-time code below, or click the sign-in link if your email contains one.",
     submitted: true,
+    email,
   };
+}
+
+export async function verifyAdminSignIn(
+  _previousState: AdminLoginState,
+  formData: FormData,
+): Promise<AdminLoginState> {
+  const email = readEmail(formData);
+  const rawToken = formData.get("token");
+  const token = typeof rawToken === "string" ? rawToken.trim() : "";
+
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    || !isProvisionedOwnerEmail(email)) {
+    return { message: "This email is not provisioned for owner administrator access.", submitted: false };
+  }
+
+  // The current project sends an eight-digit code. Keep this check server-side;
+  // the hidden email and code fields are untrusted client input.
+  if (!/^\d{8}$/.test(token)) {
+    return {
+      message: "Enter the eight-digit code from the latest Kundu Electronics sign-in email.",
+      submitted: true,
+      email,
+    };
+  }
+
+  const limit = await checkRateLimits(email, "verify");
+  if (limit === "limited") {
+    return { message: "Too many code attempts. Request a new sign-in email later.", submitted: true, email };
+  }
+  if (limit === "unavailable") {
+    return { message: "Code verification is temporarily unavailable. Please try again.", submitted: true, email };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return { message: "Admin sign-in is temporarily unavailable. Please try again.", submitted: true, email };
+  }
+
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "email",
+  });
+
+  if (error || !data.user || data.user.email?.trim().toLowerCase() !== email) {
+    return {
+      message: "That code is invalid, expired, or already used. Request a fresh sign-in email and try again.",
+      submitted: true,
+      email,
+    };
+  }
+
+  // A valid Supabase account is not sufficient: the user must still have the
+  // owner's administrator profile before the admin console session is accepted.
+  const { data: profile, error: profileError } = await supabase
+    .from("admin_profiles")
+    .select("role")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (profileError || profile?.role !== "admin") {
+    await supabase.auth.signOut();
+    return {
+      message: "This account is not provisioned as the store owner administrator.",
+      submitted: false,
+    };
+  }
+
+  redirect("/admin");
 }
