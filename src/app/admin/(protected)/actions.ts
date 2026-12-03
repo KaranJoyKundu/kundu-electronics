@@ -500,7 +500,7 @@ export async function updateCustomerFeedbackStatus(form: FormData) {
   const feedbackId = text(form, "feedbackId", 36);
   const status = text(form, "status", 20);
   if (!feedbackId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(feedbackId)
-    || !["new", "in_progress", "closed"].includes(status ?? "")) {
+    || !status || !["new", "in_progress", "closed"].includes(status)) {
     finish("/admin/feedback", "invalid");
   }
 
