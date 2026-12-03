@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { updateCustomerFeedbackStatus } from "../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Customer feedback · Admin" };
 
@@ -38,7 +39,7 @@ export default async function AdminFeedbackPage({ searchParams }: { searchParams
         <td><span className="admin-method-tag">{labels[item.category] ?? item.category}</span><small>{item.order_number ? `Order ${item.order_number}` : "No order number"}</small></td>
         <td><div className="admin-feedback-message">{item.message}</div></td>
         <td><span className={`admin-status-pill ${item.status === "new" ? "admin-status-pending" : item.status === "closed" ? "admin-status-confirmed" : "admin-status-in_progress"}`}>{item.status.replaceAll("_", " ")}</span></td>
-        <td><form action={updateCustomerFeedbackStatus} className="admin-feedback-status-form"><input type="hidden" name="feedbackId" value={item.id} /><select name="status" defaultValue={item.status} aria-label={`Status for feedback from ${item.display_name || "customer"}`}><option value="new">New</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select><button className="button button-small" type="submit">Save</button></form></td>
+        <td><form action={updateCustomerFeedbackStatus} className="admin-feedback-status-form"><input type="hidden" name="feedbackId" value={item.id} /><select name="status" defaultValue={item.status} aria-label={`Status for feedback from ${item.display_name || "customer"}`}><option value="new">New</option><option value="in_progress">In progress</option><option value="closed">Closed</option></select><PendingSubmitButton className="button button-small" pendingLabel="Updating status…">Save</PendingSubmitButton></form></td>
       </tr>)}</tbody>
     </table></div>
   </section>;
