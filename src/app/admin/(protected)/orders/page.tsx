@@ -4,12 +4,28 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { TelegramOrderRetry } from "@/components/admin/telegram-order-retry";
 import { cancelOrder, confirmOrderStock, confirmCashOnDeliveryOrder, markCashOnDeliveryCollected, updateFulfilment } from "../actions";
 import { formatPriceBdt } from "@/lib/format";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Orders · Admin" };
 
 function statusLabel(value: string) {
   return value === "pending_stock_confirmation" ? "Awaiting stock" : value.replaceAll("_", " ");
 }
+
+const nextFulfilmentStatus: Record<string, "processing" | "packed" | "shipped" | "delivered"> = {
+  unfulfilled: "processing",
+  processing: "packed",
+  packed: "shipped",
+  shipped: "delivered",
+};
+
+const orderResultMessages: Record<string, string> = {
+  saved: "Order updated successfully. The current order details and customer tracker are refreshed.",
+  invalid: "The order update was not valid. Check the required fields and try again.",
+  "invalid-transition": "This order has moved on or the requested step is out of sequence. Refresh the page; only the next delivery step can be applied.",
+  "fulfilment-not-ready": "This order cannot enter delivery yet. Confirm stock and payment or accept the COD order first.",
+  "action-failed": "The update could not be saved. The order was not marked as changed; refresh and check its current state.",
+};
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
@@ -34,7 +50,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <div><span className="section-kicker">STORE OPERATIONS</span><h1>Orders</h1><p>Review each order, confirm stock and payment, then update fulfilment. All decisions remain in the order audit history.</p></div>
       <span className="admin-page-count">{orders.length} recent orders</span>
     </div>
-    {result ? <p className={result === "saved" ? "admin-result-success" : "admin-result-error"} role="status">{result === "saved" ? "Order updated." : "The order action failed. Refresh and check the current order state."}</p> : null}
+    {result ? <p className={result === "saved" ? "admin-result-success" : "admin-result-error"} role={result === "saved" ? "status" : "alert"}>{orderResultMessages[result] ?? "The order action could not be completed. Refresh and check its current state."}</p> : null}
     <div className="admin-table-wrap">
       <table className="admin-table">
         <thead><tr><th>Order</th><th>Customer</th><th>Order status</th><th>Payment</th><th>Fulfilment</th><th className="admin-number-cell">Total</th><th>Details</th></tr></thead>
@@ -72,11 +88,11 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   </section>
                 </div>
                 <div className="admin-order-actions admin-order-actions-clean">
-                  {order.order_status === "awaiting_payment" && order.payment_preference === "cash_on_delivery" && order.payment_status === "not_submitted" && ["reserved", "confirmed_untracked"].includes(order.stock_status) ? <form action={confirmCashOnDeliveryOrder} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><button className="button button-small" type="submit">Confirm COD order</button></form> : null}
-                  {order.order_status === "pending_stock_confirmation" ? <form action={confirmOrderStock} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><label>Stock drop note<input name="note" required minLength={3} maxLength={500} placeholder="Confirm actual stock received" /></label><div className="admin-action-buttons"><button name="available" value="yes" className="button button-small" type="submit">Stock arrived · enable payment</button><button name="available" value="no" className="button button-small button-secondary" type="submit">Cannot fulfil / cancel</button></div></form> : null}
-                  {order.order_status !== "cancelled" && order.order_status !== "confirmed" ? <form action={cancelOrder} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><label>Cancellation reason<input name="reason" required minLength={3} maxLength={500} /></label><button className="button button-small button-secondary" type="submit">Cancel order</button></form> : null}
-                  {order.order_status === "confirmed" && (order.payment_status === "verified" || (order.payment_preference === "cash_on_delivery" && order.payment_status === "not_submitted")) ? <form action={updateFulfilment} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><label>Move fulfilment to<select name="status"><option value="processing">Processing</option><option value="packed">Packed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option></select></label><label>Note (optional)<input name="note" maxLength={500} /></label><button className="button button-small" type="submit">Update fulfilment</button></form> : null}
-                  {order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery" && order.fulfilment_status === "delivered" && order.payment_status === "not_submitted" ? <form action={markCashOnDeliveryCollected} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><button className="button button-small" type="submit">Mark COD collected</button></form> : null}
+                  {order.order_status === "awaiting_payment" && order.payment_preference === "cash_on_delivery" && order.payment_status === "not_submitted" && ["reserved", "confirmed_untracked"].includes(order.stock_status) ? <form action={confirmCashOnDeliveryOrder} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><PendingSubmitButton className="button button-small" pendingLabel="Confirming order…">Confirm COD order</PendingSubmitButton></form> : null}
+                  {order.order_status === "pending_stock_confirmation" ? <form action={confirmOrderStock} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><label>Stock drop note<input name="note" required minLength={3} maxLength={500} placeholder="Confirm actual stock received" /></label><div className="admin-action-buttons"><PendingSubmitButton name="available" value="yes" className="button button-small" pendingLabel="Saving stock…">Stock arrived · enable payment</PendingSubmitButton><PendingSubmitButton name="available" value="no" className="button button-small button-secondary" pendingLabel="Updating order…">Cannot fulfil / cancel</PendingSubmitButton></div></form> : null}
+                  {order.order_status !== "cancelled" && order.order_status !== "confirmed" ? <form action={cancelOrder} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><label>Cancellation reason<input name="reason" required minLength={3} maxLength={500} /></label><PendingSubmitButton className="button button-small button-secondary" pendingLabel="Cancelling…">Cancel order</PendingSubmitButton></form> : null}
+                  {order.order_status === "confirmed" && (order.payment_status === "verified" || (order.payment_preference === "cash_on_delivery" && order.payment_status === "not_submitted")) && nextFulfilmentStatus[order.fulfilment_status] ? <form action={updateFulfilment} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="status" value={nextFulfilmentStatus[order.fulfilment_status]} /><p className="admin-action-guidance">Current step: <strong>{statusLabel(order.fulfilment_status)}</strong>. The next step is <strong>{statusLabel(nextFulfilmentStatus[order.fulfilment_status])}</strong>.</p><label>Note (optional)<input name="note" maxLength={500} placeholder="Optional delivery note" /></label><PendingSubmitButton className="button button-small" pendingLabel="Updating delivery…">Mark {statusLabel(nextFulfilmentStatus[order.fulfilment_status])}</PendingSubmitButton></form> : null}
+                  {order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery" && order.fulfilment_status === "delivered" && order.payment_status === "not_submitted" ? <form action={markCashOnDeliveryCollected} className="admin-action-form"><input type="hidden" name="orderId" value={order.id} /><PendingSubmitButton className="button button-small" pendingLabel="Recording payment…">Mark COD collected</PendingSubmitButton></form> : null}
                 </div>
               </details>
             </td></tr>
