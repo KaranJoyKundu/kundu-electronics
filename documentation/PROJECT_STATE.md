@@ -62,7 +62,7 @@ The 199 published original products plus 12 archived source SKUs reconcile to th
 ## Current live checkout configuration
 
 - Supabase `checkout_enabled=true`; website order requests are active.
-- Standard delivery: 12 hours–1 day, ৳0. Urgent: 30–60 minutes, ৳50.
+- Standard delivery: 12 hours–1 day, ৳0. Urgent: 1–2 hours, ৳50.
 - The shop confirms the exact address and whether a delivery window can be met.
 - bKash and Nagad are enabled in `payment_method_settings`, both using the owner-provided receiving number `01735530174`. Public checkout configuration exposes these settings through the existing `get_public_checkout_config()` RPC.
 - Checkout offers Cash on delivery and Online payment. Online customers select bKash or Nagad, send the exact server-calculated order total, cover any applicable wallet/service charge displayed by the provider, and submit sender number plus TrxID.
