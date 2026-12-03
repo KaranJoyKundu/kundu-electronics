@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { compressAvatarImage } from "@/lib/account/compress-avatar";
 
 type Profile = { user_id: string; full_name: string; phone: string; avatar_path: string | null };
 type Address = { id: string; label: string; recipient_name: string; phone: string; address_line_1: string; address_line_2: string | null; area: string | null; city: string; postal_code: string | null; delivery_zone_id: string | null; is_default: boolean };
@@ -32,6 +33,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   const load = useCallback(async () => {
     if (!db) { setError("Customer account services are unavailable. Please try again later."); setLoading(false); return; }
     setLoading(true);
+    const claimResult = await db.rpc("claim_orders_for_verified_email");
     const results = await Promise.all([
       db.from("customer_profiles").select("user_id,full_name,phone,avatar_path").eq("user_id", userId).maybeSingle(),
       db.from("customer_addresses").select("id,label,recipient_name,phone,address_line_1,address_line_2,area,city,postal_code,delivery_zone_id,is_default").eq("user_id", userId).order("is_default", { ascending: false }),
@@ -41,6 +43,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     ]);
     const [p, a, z, o, r] = results;
     const failed = results.flatMap((result, index) => result.error ? [[["profile", "saved addresses", "delivery options", "orders", "reviews"][index], result.error.message]] : []);
+    if (claimResult.error) failed.push(["order linking", claimResult.error.message]);
     setError(failed.length ? failed.map(([section, message]) => section + ": " + message).join(" · ") : "");
     setProfile(p.data as Profile | null);
     const { data: authData } = await db.auth.getUser();
@@ -101,7 +104,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
         setError("Profile could not be saved: " + saveError.message);
         return;
       }
-      setNotice("Your profile has been saved.");
+      setNotice(avatar ? "Your profile has been saved. The photo was compressed before upload." : "Your profile has been saved.");
       setAvatar(null);
       await load();
     } catch (cause) {
@@ -180,7 +183,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
           <form className="account-form" onSubmit={saveProfile}>
             <label>Full name<input required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} placeholder="Your full name" /></label>
             <label>Phone number<input required maxLength={30} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+880 1XXXXXXXXX" /></label>
-            <label className="account-file-label">Profile photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => setAvatar(event.target.files?.[0] || null)} /><small>{avatar ? avatar.name : "JPG, PNG, WebP or AVIF · max 2 MB"}</small></label>
+            <label className="account-file-label">Profile photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => setAvatar(event.target.files?.[0] || null)} /><small>{avatar ? `${avatar.name} · ${(avatar.size / (1024 * 1024)).toFixed(1)} MB · will be compressed` : "JPG, PNG, WebP or AVIF · large photos are compressed before upload"}</small></label>
             <button className="button button-primary" disabled={busy}>{busy ? "Saving your profile…" : "Save changes"}</button>
           </form>
           <button type="button" className="account-signout" onClick={() => { void db.auth.signOut().then(() => window.location.assign("/")); }}>Sign out of your account <span>↗</span></button>
