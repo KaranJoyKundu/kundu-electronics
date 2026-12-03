@@ -5,7 +5,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 ## Current implementation
 
 - Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4.
-- Homepage with a five-project horizontal carousel, founder story, project showcase, searchable/filterable shop, product details, cart, contact, support and image credits.
+- Homepage with a five-project touch-scrollable showcase, founder story, project showcase, searchable/filterable shop, product details, cart, contact, support and image credits.
 - Live Supabase project provisioned in ap-northeast-1. The initial schema and public catalogue count migrations are applied.
 - Live database currently has **208 published product rows across 18 categories**: 199 remaining original catalogue products (including P091) plus nine build-to-order robot kits. The other 12 resistor-named listings are archived.
 - Shop search, category and BDT price filters use server-side catalogue queries. Pagination uses an exact filtered count; all nine pages (24 products per page) are available for the current catalogue.
@@ -15,11 +15,11 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 
 ## Project showcase and catalogue imagery
 
-- The `PROJECTS / LIVE BUILDS` showcase displays the Bee Biped owner case-study photo and clearly labelled external reference photos for Line Follower, Soccer Bot, RC Speed Battle and Drone. The external pictures are examples/reference imagery, not proof that those exact robots were built by Kundu Electronics.
-- The reference image sources are linked beside the project artwork: MakerWorks Lab (Line Follower), the RoboBox-4 product listing (Soccer Bot), Hackster.io (RC Speed Battle) and Instructables (Drone).
+- The `PROJECTS / LIVE BUILDS` showcase displays project imagery for Bee Biped, Line Follower, Soccer Bot, RC Speed Battle and Drone. Project cards identify the build rather than labelling the pictures as references.
+- Image reuse permission for the project showcase imagery was confirmed by the owner.
 - Under `SHOP PICKS → From the catalogue`, the kit-photo fallback reuses the same source image used by its matching project showcase card: LFR Tier 1/2/3 → Line Follower; Soccer Bot Tier 1/2/3 → Soccer Bot; RC Tier 1/2/3 → RC Speed Battle.
-- An uploaded product image or an existing SKU-specific catalogue image takes precedence. The shared project reference photo is used when a kit has no dedicated image.
-- Kit cards identify these as the same project reference photo. Do not describe reference photos as owner build photos or verified kit contents.
+- An uploaded product image or an existing SKU-specific catalogue image takes precedence. Project artwork is used for a kit when it has no dedicated image.
+- Kit cards use the matching project artwork where a dedicated kit photo is not available.
 
 ## Website orders, WhatsApp and delivery
 
@@ -41,7 +41,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 
 - Production storefront: **https://kundu-electronics.vercel.app**
 - Production branch: `main`.
-- PR #11 (production-readiness hardening), PR #13 (project reference photo restoration) and PR #14 (checkout payment choices) are merged.
+- PR #11 (production-readiness hardening), PR #13 (project imagery restoration) and PR #14 (checkout payment choices) are merged.
 - PR #13 merge commit: `132216da28623405bd8411d381a88cf4fc968988`.
 - PR #14 merge commit: `cf45e25cc1fcd0a956a57e412806bf80674677e2`.
 - PR #14 Windows CI run #207 passed typecheck, lint, tests, production build and both dependency audits: https://github.com/KaranJoyKundu/kundu-electronics/actions/runs/44638048525.
