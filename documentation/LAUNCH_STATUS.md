@@ -8,7 +8,7 @@
 - Supabase project: `tcapxmiroikbsozvucmt`, ap-northeast-1.
 - Release PR: [#19 — Owner-only admin console and Telegram order controls](https://github.com/KaranJoyKundu/kundu-electronics/pull/19).
 - Release branch: `feat/owner-only-admin-telegram-order-controls`.
-- Do not merge until the latest Windows CI and Vercel preview are READY.
+- PR #19 was merged on 3 December 2026 as `20bc07ccb930104ae9249ee4d467ff94030c22aa`. The verified release is live at the canonical domain.
 
 ## Verified production data and configuration
 
@@ -60,10 +60,9 @@ The Supabase Site URL and production/preview callback URLs were configured earli
 
 ## Verification completed
 
-- Vercel preview build reached READY for the owner-only admin/Telegram feature before the final privacy and delivery-policy refinements.
-- The latest refinement preview build and CI must be rechecked before merge.
-- TypeScript passed on the current refinement commit at the time of this update; lint, tests and production build are running in CI.
-- Full and production dependency audits passed on the current refinement commit.
+- The ready Vercel deployment `dpl_HZV6R2LitpoUZ9vxSDUgtYbfN9uM` was assigned to `kundu-electronics.vercel.app` after the production deployment API hit Vercel's Free-plan limit of 100 deployments per day (retry after 24 hours). The public domain was fetched successfully after the alias change.
+- GitHub Actions on the merged commit passed TypeScript, lint, all tests, production build, full dependency audit and production dependency audit.
+- Vercel's production-deployment record still points at the previous `main` build; the live domain is currently aliased to the ready release deployment. After the Vercel deployment quota resets or the plan is upgraded, create a normal production-target deployment from `main` to restore the standard Vercel production deployment record.
 - Public smoke fetches verified the homepage, shop, projects, cart shell, support, shipping/returns, customer login, admin login, privacy notice, robots.txt and sitemap.
 - Unauthenticated `/admin` and `/admin/settings` requests are redirected to sign-in.
 - Sitemap lists the privacy notice and published product pages; robots disallows admin, API, cart and order URLs.
