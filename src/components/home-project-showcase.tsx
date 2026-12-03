@@ -1,10 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 
-const slides: Array<{ kind: ProjectKind; title: string; label: string; detail: string; href: string; external?: boolean }> = [
+const projects: Array<{ kind: ProjectKind; title: string; label: string; detail: string; href: string }> = [
   { kind: "bee", title: "Bee Biped Robot", label: "COMPLETED BUILD", detail: "A Bluetooth-controlled, 3D-printed walking robot built around an Arduino Nano, six servos and an LED-matrix face.", href: "/projects/bee-biped" },
   { kind: "lfr", title: "Line Following Robot", label: "THREE KIT TIERS", detail: "Start with an entry build, move up to a competitive sensor array, or choose the encoder-based elite kit.", href: "/projects/line-follower" },
   { kind: "soccerbot", title: "Soccer Bot", label: "THREE KIT TIERS", detail: "Three complete packages for a student soccer robot, from the Budget Scrapper to the Optimized Juggernaut.", href: "/projects/soccer-bot" },
@@ -13,40 +10,27 @@ const slides: Array<{ kind: ProjectKind; title: string; label: string; detail: s
 ];
 
 export function HomeProjectShowcase() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % slides.length), 3000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
-  const slide = slides[active];
   return (
     <section className="home-project-showcase" aria-label="Featured projects">
-      <div className="project-showcase-topline"><span>PROJECTS / LIVE BUILDS</span><span>{String(active + 1).padStart(2, "0")} / 05</span></div>
-      <div className="project-showcase-viewport">
-        <div className="project-showcase-track" style={{ transform: "translateX(-" + (active * 20) + "%)" }}>
-          {slides.map((item) => <div className="project-showcase-slide" key={item.kind}><Link className="project-showcase-art-link" href={item.href} aria-label={"Open " + item.title + " project details"}><ProjectArtwork kind={item.kind} /></Link></div>)}
-        </div>
+      <div className="project-showcase-topline">
+        <span>PROJECTS / LIVE BUILDS</span>
+        <span>SCROLL OR SWIPE TO EXPLORE</span>
       </div>
-      <div className="project-showcase-copy" aria-live="polite">
-        <span className="project-showcase-label">{slide.label}</span>
-        <h2><Link href={slide.href}>{slide.title}</Link></h2>
-        <p>{slide.detail}</p>
-        {slide.external
-          ? <a className="underlined-link" href={slide.href} target="_blank" rel="noreferrer">View the build on GitHub ↗</a>
-          : <Link className="underlined-link" href={slide.href}>Explore this project →</Link>}
-      </div>
-      <div className="project-showcase-controls">
-        <div className="project-showcase-dots" aria-label="Choose project">
-          {slides.map((item, index) => <button type="button" key={item.kind} className={index === active ? "is-active" : ""} aria-label={"Show " + item.title} aria-current={index === active ? "true" : undefined} onClick={() => setActive(index)} />)}
-        </div>
-        <div className="project-showcase-buttons">
-          <button type="button" onClick={() => setActive((active + slides.length - 1) % slides.length)} aria-label="Previous project">←</button>
-          <button type="button" onClick={() => setActive((active + 1) % slides.length)} aria-label="Next project">→</button>
-          <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Resume automatic project slides" : "Pause automatic project slides"}>{paused ? "Play" : "Pause"}</button>
+      <div className="project-showcase-viewport" role="region" aria-label="Scrollable featured projects" tabIndex={0}>
+        <div className="project-showcase-track">
+          {projects.map((project) => (
+            <article className="project-showcase-slide" key={project.kind}>
+              <Link className="project-showcase-art-link" href={project.href} aria-label={`Open ${project.title} project details`}>
+                <ProjectArtwork kind={project.kind} />
+              </Link>
+              <div className="project-showcase-copy">
+                <span className="project-showcase-label">{project.label}</span>
+                <h2><Link href={project.href}>{project.title}</Link></h2>
+                <p>{project.detail}</p>
+                <Link className="underlined-link" href={project.href}>Explore this project →</Link>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -73,11 +73,11 @@ Every submitted order notification should include:
 
 - [x] Inventory App Router pages, API routes, shared components and the relevant order/Telegram/auth paths.
 - [x] Identify the delivered-transition failure and the two-address admin allowlist.
-- [ ] Implement single-account owner authorization and accurate fulfilment next-step controls.
-- [ ] Add Telegram review acknowledgement and one-tap order/customer shortcuts, preserving secure callback checks.
-- [ ] Standardize visible pending/success/error feedback for common account, checkout and admin mutations.
-- [ ] Replace the homepage carousel controls/autoplay with natural horizontal scrolling.
-- [ ] Harden project page mobile sizing/overflow and correct the footer wordmark contrast.
+- [x] Implement single-account owner authorization and accurate fulfilment next-step controls.
+- [x] Add Telegram review acknowledgement and one-tap order/customer shortcuts, preserving secure callback checks.
+- [x] Add pending labels to admin order transitions and specific success/error feedback for stale or blocked fulfilment actions; retain existing account, checkout, feedback and admin save confirmations.
+- [x] Replace the homepage carousel controls/autoplay with natural horizontal scrolling.
+- [x] Harden project page mobile sizing/overflow and correct the footer wordmark contrast.
 - [ ] Run typecheck, lint, tests and production build through CI; inspect preview/production deployment status.
 - [ ] Record exact changed routes, verification results and any environment-only manual checks below.
 
