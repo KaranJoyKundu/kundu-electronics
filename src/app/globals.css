@@ -1208,3 +1208,53 @@ button { cursor: pointer; }
   .admin-checkout-toggle { min-width:100%; }
   .admin-feedback-status-form { min-width:120px; }
 }
+
+
+/* Customer feedback page and form. */
+.feedback-page { width:min(100% - 40px,1180px); margin:0 auto; padding:60px 0 84px; }
+.feedback-page-heading { max-width:760px; margin:0 auto 34px; text-align:center; }
+.feedback-page-heading h1 { margin:12px 0 13px; color:#1c332d; font:500 clamp(38px,6vw,64px)/1.02 Georgia,serif; letter-spacing:-.045em; }
+.feedback-page-heading p { max-width:640px; margin:0 auto; color:#64756b; font-size:14px; line-height:1.8; }
+.feedback-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr); align-items:start; gap:22px; }
+.feedback-form { min-width:0; padding:clamp(20px,4vw,36px); border:1px solid #e0e7df; border-radius:15px; background:#fff; box-shadow:0 12px 36px rgba(29,55,43,.06); }
+.feedback-form-intro { margin-bottom:20px; }
+.feedback-form-intro h2 { margin:9px 0 7px; color:#1e382e; font:500 30px/1.15 Georgia,serif; letter-spacing:-.03em; }
+.feedback-form-intro p { max-width:65ch; margin:0; color:#69786f; font-size:11px; line-height:1.7; }
+.feedback-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.feedback-fields > label { display:grid; align-content:start; gap:7px; min-width:0; color:#354b40; font-size:11px; font-weight:800; }
+.feedback-fields > label > span { display:inline; color:#839087; font-size:9px; font-weight:500; }
+.feedback-fields input,.feedback-fields select,.feedback-fields textarea { width:100%; min-width:0; min-height:43px; border:1px solid #dce4dc; border-radius:8px; padding:10px 12px; background:#fbfcfa; color:#243a30; font:12px Arial,sans-serif; transition:border .15s,box-shadow .15s,background .15s; }
+.feedback-fields textarea { min-height:154px; resize:vertical; line-height:1.7; }
+.feedback-fields input:focus,.feedback-fields select:focus,.feedback-fields textarea:focus { border-color:#52856b; outline:none; background:#fff; box-shadow:0 0 0 3px rgba(63,121,85,.12); }
+.feedback-message-field { grid-column:1/-1; }
+.feedback-message-field small { justify-self:end; color:#7f8a82; font-size:9px; font-weight:500; }
+.feedback-honeypot { position:absolute!important; left:-10000px!important; width:1px!important; height:1px!important; overflow:hidden!important; }
+.feedback-submit-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-top:19px; padding-top:16px; border-top:1px solid #edf0ec; }
+.feedback-submit-row p { max-width:48ch; margin:0; color:#7a877f; font-size:10px; line-height:1.55; }
+.feedback-submit-row .button { min-width:150px; }
+.feedback-submit-row .button:disabled { opacity:.5; cursor:not-allowed; }
+.feedback-success { margin:0 0 16px; padding:13px 15px; border:1px solid #cde3d2; border-radius:9px; background:#f0f8f2; color:#2e6445; }
+.feedback-success strong { display:block; font-size:11px; }
+.feedback-success p { margin:4px 0 0; font-size:11px; line-height:1.6; }
+.feedback-error { margin:0 0 16px; padding:11px 13px; border:1px solid #ecd5d1; border-radius:8px; background:#fff4f1; color:#924b42; font-size:11px; line-height:1.6; }
+.feedback-aside { display:grid; gap:11px; }
+.feedback-aside > div { padding:19px; border:1px solid #e0e7df; border-radius:12px; background:#f8faf7; }
+.feedback-aside > div > span { display:inline-grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#e6efe8; color:#38624a; font:700 10px Arial,sans-serif; }
+.feedback-aside h2 { margin:12px 0 6px; color:#294236; font:500 19px Georgia,serif; }
+.feedback-aside p { margin:0; color:#69786f; font-size:10px; line-height:1.7; }
+.feedback-aside a { display:inline-block; margin-top:9px; color:#286447; font-size:10px; font-weight:800; text-decoration:none; }
+.feedback-aside a:hover { text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:760px) {
+  .feedback-page { width:calc(100% - 28px); padding:38px 0 56px; }
+  .feedback-layout { grid-template-columns:1fr; }
+  .feedback-aside { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .feedback-aside > div:last-child { grid-column:1/-1; }
+}
+@media(max-width:520px) {
+  .feedback-fields { grid-template-columns:1fr; }
+  .feedback-message-field { grid-column:auto; }
+  .feedback-aside { grid-template-columns:1fr; }
+  .feedback-aside > div:last-child { grid-column:auto; }
+  .feedback-submit-row { align-items:stretch; flex-direction:column; }
+  .feedback-submit-row .button { width:100%; }
+}
