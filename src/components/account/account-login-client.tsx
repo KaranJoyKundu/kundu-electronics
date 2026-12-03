@@ -19,9 +19,10 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
     setError(result?.suggestion?`Did you mean ${result.suggestion}?`:result?.message??"We could not verify this email domain. Check the spelling and try again.");
     return;
    }
-   const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true}});
+   const redirectTo = new URL(`/auth/callback?next=${encodeURIComponent(safeNext)}`, window.location.origin).toString();
+   const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true,emailRedirectTo:redirectTo}});
    if(sendError){setError("We could not send a code. Please wait a moment and try again.");return}
-   setEmail(normalized);setCode("");setStep("otp");setCooldown(60);setMessage("An eight-digit sign-in code was sent.");
+   setEmail(normalized);setCode("");setStep("otp");setCooldown(60);setMessage("Check your inbox. Enter the eight-digit code if shown, or open the sign-in link to finish signing in.");
   } catch {
    setError("We could not verify this email right now. Please try again.");
   } finally { setBusy(false); }
@@ -37,7 +38,7 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   if(orderId) await fetch(`/api/orders/${orderId}/claim`,{method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}}).catch(()=>null);
   window.location.assign(safeNext);
  }
- return <section className="account-login-card"><span className="section-kicker">CUSTOMER ACCOUNT</span><h2>{step==="email"?"Sign in or create an account":"Check your inbox"}</h2><p>Use your email and a one-time code. Guests can still checkout without an account.</p>
+ return <section className="account-login-card"><span className="section-kicker">CUSTOMER ACCOUNT</span><h2>{step==="email"?"Sign in or create an account":"Check your inbox"}</h2><p>Use your email and the code or sign-in link we send. Guests can still checkout without an account.</p>
  {step==="email"?<form className="account-form" onSubmit={e=>{e.preventDefault();void sendCode()}}>
  <label>Email address<input type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
  {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-success" role="status">{message}</p>}
