@@ -1,84 +1,91 @@
-# Launch status — 20 November 2026
+# Launch status — 3 December 2026
 
-## Production deployment
+## Release target
 
-- Storefront: **https://kundu-electronics.vercel.app**
-- Production branch: `main`.
-- Latest production commit: `4dc2862d2fe21bcaf89cc0ce9cb7daed5b4653a9`.
-- Vercel deployment: `dpl_7fbo8M32JhQnum6eyuwo2doLGiY5`, state **READY**, canonical alias verified.
-- PR #11 hardening, PR #13 photo restoration, PR #14 checkout/payment and PR #15 pre-orders are merged: https://github.com/KaranJoyKundu/kundu-electronics/pull/15.
-- Windows CI run #207 passed for the PR #14 payment release. PR #15 had no GitHub Actions status checks; its Vercel production build completed successfully, including TypeScript checks.
-- Production `/cart`, `/shop`, `/products/yellow-bo-motor-good-p009` and `/products/lfr-competitive-kit` returned HTTP 200 after the pre-order release.
+- Storefront: https://kundu-electronics.vercel.app
+- Hosting: Vercel, Next.js production branch `main`.
+- Canonical Vercel domain: `kundu-electronics.vercel.app` (verified).
+- Supabase project: `tcapxmiroikbsozvucmt`, ap-northeast-1.
+- Release PR: [#19 — Owner-only admin console and Telegram order controls](https://github.com/KaranJoyKundu/kundu-electronics/pull/19).
+- Release branch: `feat/owner-only-admin-telegram-order-controls`.
+- Do not merge until the latest Windows CI and Vercel preview are READY.
 
-## Live catalogue facts from Supabase
+## Verified production data and configuration
 
+- Checkout is enabled.
 - 208 published products across 18 published categories.
-- 199 published original SKU rows plus nine project-kit rows.
-- 12 original resistor-named rows are archived and retained.
-- 220 product rows total.
-- 49 published products have no confirmed selling price.
-- Availability: 117 in stock, 34 low stock, 42 out of stock, nine build-to-order and six unknown.
-- No stock counts are shown publicly. No missing selling prices are inferred.
+- 49 published products have no confirmed selling price; none is orderable.
+- Six published products have unknown availability; none is orderable.
+- 155 published products are both priced and orderable.
+- All 18 categories are published.
+- bKash and Nagad are enabled and have customer instructions and the owner-configured receiving number.
+- Payment remains manual: submitted transaction references are not proof of payment and are not auto-verified.
+- Delivery options are now aligned in the checkout database and public policy:
+  - Standard: 12–24 hours, ৳0.
+  - Fast: 1–2 hours, ৳50.
+  - Both estimates are subject to address, stock and shop confirmation; pre-orders follow the 7–14 day stock-drop estimate.
+- Return policy asks customers to inspect before accepting delivery; change-of-mind returns/exchanges are not accepted after acceptance, without limiting rights that cannot legally be excluded.
+- Live database currently contains six orders: three awaiting payment, two confirmed with verified payment, and one awaiting stock confirmation. Do not create test orders or alter these records during launch.
+- Six existing order Telegram notifications are recorded as sent.
+- One owner admin profile exists; no staff profiles exist. The owner-only admin migration is applied.
+- The current database migrations include the customer account, order, payment, owner-only admin and Telegram callback changes.
 
-## Orders, delivery and payment
+## Release changes in PR #19
 
-- Supabase `store_settings.checkout_enabled=true`.
-- Website checkout is enabled. In-stock-only orders can proceed directly to payment; priced out-of-stock products and project kits can be pre-ordered now for the next stock drop, expected in 7–14 days. Online payment unlocks when the stock arrives and tracked quantities are reserved.
-- Server/database calculates item pricing, delivery, stock status and totals; idempotency and stock reservation logic remain server-side.
-- Standard delivery: 12 hours–1 day / ৳0. Urgent: 1–2 hours / ৳50. The shop confirms destination and feasibility before promising a window.
-- bKash and Nagad are enabled in `payment_method_settings`; both use the owner-provided receiving number **01735530174** and shared customer instructions retrieved through `get_public_checkout_config()`.
-- Checkout UI changes from PR #14 are merged and deployed: Cash on delivery vs Online payment, bKash/Nagad selection, sender number and TrxID submission, plus referral/reference and suggestions.
-- Online payment is manual transfer only. A submitted TrxID remains `pending_verification`; only an authorized administrator can verify it. No gateway or automatic payment verification is enabled.
-- Project kits and 26 out-of-stock products with published selling prices can be pre-ordered now. The next stock drop is expected in 7–14 days; online payment unlocks when stock arrives and tracked quantities are reserved. The 16 out-of-stock products with no published price remain unavailable. In-stock-only orders can be paid immediately.
-- Live database count: **1 pending LFR-T2 pre-order, 0 payment submissions**.
+- Owner-only administrator sign-in; public/staff users cannot enter the admin console.
+- Admin dashboard and operational controls for catalogue, inventory, orders, payments, reviews, categories and settings.
+- Telegram inline order actions for stock, COD, manual payment review, fulfilment, delivery and cancellation.
+- Telegram callback route validates Telegram's webhook secret and restricts actions to the configured owner chat.
+- Payment-review notifications and a notification ledger.
+- Privacy notice added and linked from the footer and sitemap.
+- Support page now accurately reflects the configured delivery and return policies.
+- Checkout delivery-zone records updated to the owner-approved 1–2 hour fast delivery window.
 
-## Security and dependency verification
+## Hosting and environment audit
 
-Windows CI run #188 on 19 November 2026:
-- Clean `npm ci`: success.
-- TypeScript typecheck: success.
-- ESLint: success.
-- Node test suite: **44 passed, 0 failed**.
-- Production build: success.
-- Full `npm audit --json`: **0 total** (0 critical, 0 high, 0 moderate, 0 low).
-- Production-only `npm audit --omit=dev --json`: **0 total** (0 critical, 0 high, 0 moderate, 0 low).
+The Vercel project contains the required production/preview configuration entries:
 
-The former picomatch GHSA-fc5q-39xc-vjpf / CVE-2026-112366 advisory was withdrawn by GitHub on 18 November 2026: https://github.com/advisories/GHSA-fc5q-39xc-vjpf. The current lockfile audit is clean; the workflow now fails on any future finding in either development or production dependencies.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY` (server-only)
+- `APP_HMAC_SECRET` (server-only)
+- `NEXT_PUBLIC_SITE_URL`
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+- `TELEGRAM_WEBHOOK_SECRET` (rotated to a fresh random 256-bit value; server-only)
 
-Live Supabase hardening applied by migration `20261119094342_security_and_fk_index_hardening`:
-- 11 foreign-key indexes added.
-- Anonymous execution removed from internal role-helper functions.
-- Direct helper execution grants retained only for authenticated users where RLS policies require them.
-- `rate_limit_windows` remains intentionally private with no direct client policies/grants.
+Sensitive Vercel environment values are redacted by the platform API and must never be copied into source control or exposed in the browser. New deployments are required to pick up environment changes.
 
-Supabase Auth leaked-password protection is still disabled. The owner must enable it in Auth settings if their plan includes the feature; the current Supabase docs say this HaveIBeenPwned-backed option is Pro and above.
+The Supabase Site URL and production/preview callback URLs were configured earlier. The canonical production origin is `https://kundu-electronics.vercel.app`.
 
-Supabase advisors still surface generic notices for intended SECURITY DEFINER public read helpers, role-protected authenticated functions, the private rate-limit table and multiple permissive policies. The function grants and role checks were reviewed, but these advisor notices are not represented as all cleared. Review them with workload-specific context before any policy consolidation.
+## Verification completed
 
-## Production smoke verification
+- Vercel preview build reached READY for the owner-only admin/Telegram feature before the final privacy and delivery-policy refinements.
+- The latest refinement preview build and CI must be rechecked before merge.
+- TypeScript passed on the current refinement commit at the time of this update; lint, tests and production build are running in CI.
+- Full and production dependency audits passed on the current refinement commit.
+- Public smoke fetches verified the homepage, shop, projects, cart shell, support, shipping/returns, customer login, admin login, privacy notice, robots.txt and sitemap.
+- Unauthenticated `/admin` and `/admin/settings` requests are redirected to sign-in.
+- Sitemap lists the privacy notice and published product pages; robots disallows admin, API, cart and order URLs.
+- This is not a complete interactive Playwright or mobile visual audit. A non-destructive browser checkout walkthrough has not been completed.
 
-The canonical production domain returned HTTP 200 for the homepage, shop, projects, LFR, Soccer Bot, RC Speed Battle, Drone, image credits, `/robots.txt`, and `/sitemap.xml`.
+## Owner actions still required for a fully operational launch
 
-Verified:
-- Security response headers: nosniff, frame denial, strict-origin Referrer-Policy, restrictive Permissions-Policy and HSTS.
-- Search `b` returns P079 and P080 Breadboard suggestions first.
-- Search `breadboard` returns the two Breadboard products.
-- Price-filter API `min=0&max=200` returns matching products.
-- Product and Bee optimized image URLs return image/jpeg or image/png responses.
-- Individual LFR, Soccer and RC kit product detail routes return HTTP 200.
-- Drone artwork contains an original concept illustration and does not claim a verified BOM/build photograph.
+1. **Custom SMTP for customer email sign-in.** Supabase's built-in SMTP is intended for testing and only delivers to pre-authorized organization addresses. To send customer magic links/OTPs to arbitrary customer email addresses, create a transactional SMTP account (for example Resend, Brevo, Postmark or AWS SES), verify an allowed sender/domain, then enter its host, port, username, password and sender address in Supabase Dashboard → Authentication → SMTP Settings. Never put SMTP credentials in the browser or Git. Guest checkout remains available, but customer email sign-in/order-history access is not fully production-ready until SMTP delivery to an external address is tested.
+2. **Register Telegram callbacks after production deployment.** Sign in as the owner, open Admin → Settings → Telegram order notifications, press **Configure order buttons**, then **Send test Telegram message**. This registers the production webhook. Confirm the message arrives in the configured owner chat. The bot token, chat ID and webhook secret must remain server-side.
+3. **Verify owner sign-in in a normal browser.** Open `/admin/login`, request the owner magic link and confirm the protected dashboard, orders, payments and settings pages load. The owner profile is provisioned; this browser session has not been verified in this audit.
+4. **Physically verify six unknown-stock items** and reconfirm current stock/low-stock counts. Keep unknown records unavailable until confirmed.
+5. **Review 49 missing selling prices.** Do not invent prices; leave them unavailable until the owner approves customer-facing amounts.
+6. **Confirm operating hours and warranty terms.** They are intentionally not invented or published. Contact the shop before visiting or asking about warranty coverage.
+7. **Complete interactive desktop/mobile QA.** Test search, product detail, add-to-cart, cart, checkout, delivery selection, COD, manual payment submission, customer sign-in and order tracking without creating additional real orders.
+8. **Optional account hardening:** Supabase Auth leaked-password protection is not available on this project's Free plan; enabling it requires a plan that includes the feature.
+9. **Repository visibility:** the GitHub repository is currently public. If the owner still wants source-code privacy, change it in GitHub → Settings → General → Danger Zone → Change repository visibility → Make private. This does not affect the Vercel-hosted website.
 
-This is HTTP/SSR/network smoke verification, not a full interactive Playwright or manual mobile visual review.
+## Operational safety
 
-## Owner verification still required
-
-1. Open `/admin/login` with the owner's email magic link and verify all protected admin pages in a browser.
-2. Physically verify six unknown stock records and reconfirm current in-stock/low-stock states.
-3. Confirm the 49 missing customer selling prices.
-4. Re-confirm that 01735530174 is still the correct business receiving number before accepting real customer transfers; do not ask customers to pay for untracked kits until stock is confirmed.
-5. Confirm delivery feasibility for each address before promising a delivery window.
-6. Enable Supabase leaked-password protection in Auth settings if the plan includes it.
-7. Complete interactive desktop/tablet/mobile browser QA, accessibility audit and Lighthouse measurements. The current checks do not prove every interactive state at each requested viewport.
-8. Review the remaining Supabase advisor notices around overlapping policies and real index usage.
-
-Do not claim absolute zero possible vulnerabilities. The current npm audit has no known findings; Auth hardening and the owner/browser tasks above remain outstanding.
+- Never expose `SUPABASE_SECRET_KEY`, `APP_HMAC_SECRET`, `TELEGRAM_BOT_TOKEN` or `TELEGRAM_WEBHOOK_SECRET`.
+- Never publish purchase costs, margins, suppliers, private stock notes or source workbooks.
+- Never mark a manual bKash/Nagad transfer verified without checking the actual receiving wallet.
+- Do not modify existing orders, payment submissions or inventory to simulate a test.
+- Do not promise delivery outside the configured estimates or confirmed address/stock availability.
+- No known dependency vulnerabilities were reported by the passing npm audits; that does not prove there are no unknown vulnerabilities.
