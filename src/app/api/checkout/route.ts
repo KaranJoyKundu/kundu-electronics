@@ -61,7 +61,7 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
   const order = orderResult.data;
   const siteUrl = siteOrigin;
   let adminUrl = "";
-  try { adminUrl = new URL("/admin/orders", siteUrl).toString() + `#order-${orderId}`; } catch { /* site origin is misconfigured */ }
+  try { adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteUrl).toString(); } catch { /* site origin is misconfigured */ }
   const message = formatTelegramOrderMessage({
     orderNumber: order.order_number,
     customerName: order.customer_name,
