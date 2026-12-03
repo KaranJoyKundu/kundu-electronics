@@ -110,6 +110,35 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
   return { products, categories, connected: true, totalCount: countResult.count ?? 0 };
 }
 
+
+/** Fetch a small, explicit SKU set without depending on the general catalogue page window. */
+export async function getStorefrontProductsBySkus(skus: readonly string[]): Promise<Product[]> {
+  const wanted = [...new Set(skus.map((sku) => sku.trim()).filter(Boolean))];
+  if (wanted.length === 0) return [];
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return getPublishedProducts().filter((product) => wanted.includes(product.sku ?? ""));
+  const [productResult, categoryResult] = await Promise.all([
+    supabase.from("catalog_products")
+      .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,public_availability,orderable,published_at")
+      .in("sku", wanted),
+    supabase.from("catalog_categories").select("id,slug"),
+  ]);
+  if (productResult.error || categoryResult.error) return [];
+  const categories = new Map((categoryResult.data ?? []).map((row) => [row.id, row.slug]));
+  return (productResult.data ?? []).flatMap((row) => {
+    const categorySlug = categories.get(row.category_id);
+    const priceBdt = row.price_bdt === null ? null : Number(row.price_bdt);
+    if (!categorySlug || (priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0))) return [];
+    return [{
+      id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
+      brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
+      description: row.description ?? undefined, priceBdt, categorySlug,
+      availability: safeAvailability(row.public_availability), images: [],
+      published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
+    }];
+  }).sort((a,b) => wanted.indexOf(a.sku ?? "") - wanted.indexOf(b.sku ?? ""));
+}
+
 export async function getStorefrontCategories(): Promise<Category[]> {
   const supabase = createPublicSupabaseClient();
   if (!supabase) return getPublishedCategories();

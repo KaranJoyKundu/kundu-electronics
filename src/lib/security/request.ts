@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { hmacSha256Hex, parseHmacSecret } from "@/lib/checkout/security";
 
 export async function readJsonBody(request: NextRequest, maxBytes = 16_384): Promise<unknown | null> {
@@ -39,9 +40,30 @@ export async function readJsonBody(request: NextRequest, maxBytes = 16_384): Pro
 export function isAllowedMutationOrigin(request: NextRequest): boolean {
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL;
   const requestOrigin = request.headers.get("origin");
-  if (!configuredOrigin || !requestOrigin) return false;
+  if (!requestOrigin) return false;
+
   try {
-    return new URL(configuredOrigin).origin === new URL(requestOrigin).origin;
+    const incomingOrigin = new URL(requestOrigin).origin;
+    if (configuredOrigin && incomingOrigin === new URL(configuredOrigin).origin) return true;
+
+    // Vercel Preview deployments are also served from their immutable deployment
+    // URL and branch aliases. NEXT_PUBLIC_SITE_URL intentionally remains the
+    // production canonical URL, so requiring it here rejects legitimate Preview
+    // checkout/admin POSTs with "Request origin is not allowed".
+    if (process.env.VERCEL_ENV === "preview") {
+      const deploymentOrigin = request.nextUrl.origin;
+      const incomingUrl = new URL(incomingOrigin);
+      const deploymentUrl = new URL(deploymentOrigin);
+      const productionHostname = configuredOrigin ? new URL(configuredOrigin).hostname : null;
+
+      return incomingOrigin === deploymentOrigin
+        && incomingUrl.protocol === "https:"
+        && incomingUrl.hostname.endsWith(".vercel.app")
+        && incomingUrl.hostname !== productionHostname
+        && deploymentUrl.hostname === incomingUrl.hostname;
+    }
+
+    return false;
   } catch {
     return false;
   }
@@ -49,6 +71,30 @@ export function isAllowedMutationOrigin(request: NextRequest): boolean {
 
 export function jsonError(status: number, error: string) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Avatar uploads are rate-limited by the authenticated account, not by proxy IP.
+ * The database function derives auth.uid() itself, so callers cannot choose another
+ * user's bucket or submit arbitrary rate-limit identifiers. This avoids depending
+ * on the privileged service-role key just to consume the rate limit.
+ */
+export async function consumeCustomerAvatarRateLimit(
+  windowSeconds: number,
+  maxRequests: number,
+): Promise<"allowed" | "limited" | "unavailable"> {
+  const client = await createServerSupabaseClient();
+  if (!client) return "unavailable";
+
+  const { data: { user }, error: authError } = await client.auth.getUser();
+  if (authError || !user) return "unavailable";
+
+  const { data, error } = await client.rpc("consume_customer_avatar_rate_limit", {
+    p_window_seconds: windowSeconds,
+    p_max_requests: maxRequests,
+  });
+  if (error || typeof data !== "boolean") return "unavailable";
+  return data ? "allowed" : "limited";
 }
 
 /** Rate limiting fails closed if the DB or HMAC secret is unavailable. */
@@ -80,10 +126,18 @@ export async function consumeRequestRateLimit(
   windowSeconds: number,
   maxRequests: number,
 ): Promise<"allowed" | "limited" | "unavailable"> {
-  const address = request.headers.get("x-real-ip")?.trim();
-  const trustedAddress = address && address.length <= 64
-    ? address
-    : (process.env.NODE_ENV === "development" ? "local-development" : null);
+  // Vercel supplies x-real-ip on most requests. Some proxy paths expose only
+  // x-forwarded-for; use its final hop (the address appended by the trusted edge),
+  // not the first client-controlled value. Never accept an arbitrary forwarded
+  // string or an unbounded identifier as the rate-limit key.
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  const forwarded = request.headers.get("x-forwarded-for");
+  const forwardedLastHop = forwarded?.split(",").map((part) => part.trim()).filter(Boolean).at(-1);
+  const candidate = realIp || forwardedLastHop || (process.env.NODE_ENV === "development" ? "local-development" : null);
+  const trustedAddress = candidate && candidate.length <= 64
+    && /^[0-9a-fA-F:.]+$/.test(candidate)
+    ? candidate.toLowerCase()
+    : null;
   if (!trustedAddress) return "unavailable";
   return consumeIdentifierRateLimit(scope, trustedAddress, windowSeconds, maxRequests);
 }

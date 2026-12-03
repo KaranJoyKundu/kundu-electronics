@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getPublicCheckoutConfig, getStorefrontProduct, getStorefrontProductDetails } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
+import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
 
 const availabilityLabels: Record<string, string> = {
   unknown: "Availability not confirmed",
@@ -46,6 +47,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
+  const imageAttribution = getProductImageAttribution(product.sku ?? "");
 
   return (
     <section className="container simple-page product-page">
@@ -53,6 +55,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="product-detail-grid">
         <div className="product-gallery">
           <div className="product-detail-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div>
+          {imageAttribution ? <details className="product-image-attribution"><summary>Photo attribution</summary><p>{imageAttribution.name}. Photo by {imageAttribution.author}, {imageAttribution.license}. <a href={imageAttribution.source} target="_blank" rel="noopener noreferrer">Source</a>{imageAttribution.licenseUrl ? <> · <a href={imageAttribution.licenseUrl} target="_blank" rel="noopener noreferrer">Licence</a></> : null}. Cropped from the original image.</p></details> : null}
         </div>
         <div className="product-information">
           <span className="section-kicker">{product.categorySlug.replaceAll("-", " ")}</span>

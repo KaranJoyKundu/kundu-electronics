@@ -6,7 +6,7 @@ import "./gallery.css";
 
 export const metadata: Metadata = {
   title: "Product photo gallery",
-  description: "Browse product photographs from owner-provided and reuse-permitted sources, with links to Kundu Electronics listings.",
+  description: "Browse the Kundu Electronics product photo gallery and open matching catalogue listings.",
 };
 
 export default async function GalleryPage() {
@@ -20,7 +20,6 @@ export default async function GalleryPage() {
           <span className="section-kicker">KUNDU ELECTRONICS / PRODUCT PREVIEWS</span>
           <h1>Parts for your <em>next build.</em></h1>
           <p>Browse every published catalogue product with its individually matched photograph. The complete product set contains 211 items across 17 categories.</p>
-          <p><Link className="underlined-link" href="/image-credits">View photo sources and credits →</Link></p>
           <div className="owner-gallery-notice"><strong>Stock can change</strong><span>Stock indicators come from the shop inventory workbook. Please message us to reconfirm availability before travelling or ordering.</span></div>
         </header>
         <OwnerProductGallery products={products} />
