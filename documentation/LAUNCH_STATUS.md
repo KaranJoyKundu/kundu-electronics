@@ -25,7 +25,7 @@
 - Supabase `store_settings.checkout_enabled=true`.
 - Website checkout is enabled. In-stock-only orders can proceed directly to payment; priced out-of-stock products and project kits can be pre-ordered now for the next stock drop, expected in 7–14 days. Online payment unlocks when the stock arrives and tracked quantities are reserved.
 - Server/database calculates item pricing, delivery, stock status and totals; idempotency and stock reservation logic remain server-side.
-- Standard delivery: 12 hours–1 day / ৳0. Urgent: 30–60 minutes / ৳50. The shop confirms destination and feasibility before promising a window.
+- Standard delivery: 12 hours–1 day / ৳0. Urgent: 1–2 hours / ৳50. The shop confirms destination and feasibility before promising a window.
 - bKash and Nagad are enabled in `payment_method_settings`; both use the owner-provided receiving number **01735530174** and shared customer instructions retrieved through `get_public_checkout_config()`.
 - Checkout UI changes from PR #14 are merged and deployed: Cash on delivery vs Online payment, bKash/Nagad selection, sender number and TrxID submission, plus referral/reference and suggestions.
 - Online payment is manual transfer only. A submitted TrxID remains `pending_verification`; only an authorized administrator can verify it. No gateway or automatic payment verification is enabled.
