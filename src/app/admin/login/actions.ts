@@ -10,11 +10,6 @@ export interface AdminLoginState {
   submitted: boolean;
 }
 
-export const initialAdminLoginState: AdminLoginState = {
-  message: "",
-  submitted: false,
-};
-
 export async function requestAdminSignIn(
   _previousState: AdminLoginState,
   formData: FormData,
@@ -22,7 +17,7 @@ export async function requestAdminSignIn(
   const rawEmail = formData.get("email");
   const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
 
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
     return { message: "Enter a valid email address.", submitted: false };
   }
   const ownerEmailHashes = new Set([
