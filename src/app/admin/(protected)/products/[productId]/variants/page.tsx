@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createProductVariant, updateProductVariant } from "../../../actions";
+import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Product options · Admin" };
 type Props = { params: Promise<{ productId: string }>; searchParams: Promise<{ result?: string }> };
@@ -31,7 +32,7 @@ export default async function ProductVariantsPage({ params, searchParams }: Prop
       <label>Sort order<input name="sortOrder" type="number" defaultValue="0" min="-100000" max="100000" /></label>
       <label className="admin-full-field">Option values (JSON object)<textarea name="optionValues" rows={4} defaultValue={optionTemplate} required maxLength={2000} /></label>
       <label className="admin-check"><input name="isActive" type="checkbox" /> Publish this option to customers</label>
-      <div className="admin-full-field"><button className="button button-primary" type="submit">Create option</button></div>
+      <div className="admin-full-field"><PendingSubmitButton className="button button-primary" pendingLabel="Creating option…">Create option</PendingSubmitButton></div>
     </form></details>
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Option</th><th>Option price</th><th>Visibility</th><th>Update</th></tr></thead><tbody>
       {variants.length === 0 ? <tr><td colSpan={4}>No options configured. A product without options uses its base price.</td></tr> : variants.map((variant) => <tr key={variant.id}>
@@ -46,7 +47,7 @@ export default async function ProductVariantsPage({ params, searchParams }: Prop
           <label>Sort order<input name="sortOrder" type="number" defaultValue={variant.sort_order} min="-100000" max="100000" /></label>
           <label>Option values (JSON)<textarea name="optionValues" rows={4} defaultValue={JSON.stringify(variant.option_values, null, 2)} required maxLength={2000} /></label>
           <label className="admin-check"><input name="isActive" type="checkbox" defaultChecked={variant.is_active} /> Published</label>
-          <button className="button button-small" type="submit">Save option</button>
+          <PendingSubmitButton className="button button-small" pendingLabel="Saving option…">Save option</PendingSubmitButton>
         </form></details></td>
       </tr>)}
     </tbody></table></div>
