@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const expectedOrigin = siteUrl ? new URL(siteUrl).origin : null;
+  const configuredOrigin = siteUrl ? new URL(siteUrl).origin : null;
   const requestOrigin = request.headers.get("origin");
-  if (!expectedOrigin || requestOrigin !== expectedOrigin) {
+  const allowedOrigins = new Set([request.nextUrl.origin, configuredOrigin].filter((value): value is string => Boolean(value)));
+  if (!requestOrigin || !allowedOrigins.has(requestOrigin)) {
     return NextResponse.json({ error: "Request origin rejected." }, { status: 403 });
   }
 
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        url: `${expectedOrigin}/api/telegram/webhook`,
+        url: `${configuredOrigin ?? request.nextUrl.origin}/api/telegram/webhook`,
         secret_token: secret,
         allowed_updates: ["callback_query"],
         drop_pending_updates: false,
