@@ -9,10 +9,10 @@ export default function AdminLoginPage() {
     <section className="container simple-page admin-auth-page">
       <span className="section-kicker">STORE ADMINISTRATION</span>
       <h1>Admin sign in</h1>
-      <p className="simple-lead">Access is limited to accounts provisioned by the store owner. Public registration is disabled.</p>
+      <p className="simple-lead">Owner-only access. Staff and public sign-in are disabled.</p>
       <div className="notice-panel">
-        <strong>Existing admin/staff account required</strong>
-        <p>Enter the email address of an account already created and assigned a role in Supabase. This form cannot create an account or grant permissions.</p>
+        <strong>Store owner account only</strong>
+        <p>Only the owner's pre-provisioned administrator accounts can receive a sign-in link. Staff accounts and public registration cannot access this area.</p>
         <AdminLoginForm />
       </div>
       <p><Link href="/">Return to the storefront</Link></p>
