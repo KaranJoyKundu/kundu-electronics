@@ -8,6 +8,7 @@ import { parseHmacSecret } from "@/lib/checkout/security";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { verifiedProductImageExtension } from "@/lib/security/image-signature";
+import { syncTelegramOrderNotification } from "@/lib/orders/telegram-sync";
 
 const CATALOGUE_STATUSES = new Set(["draft", "review", "published", "archived"]);
 const AVAILABILITY = new Set([
@@ -16,6 +17,12 @@ const AVAILABILITY = new Set([
 ]);
 const TRACKING_MODES = new Set(["unknown", "tracked", "untracked"]);
 const FULFILMENT = new Set(["processing", "packed", "shipped", "delivered"]);
+const NEXT_FULFILMENT: Record<string, string> = {
+  unfulfilled: "processing",
+  processing: "packed",
+  packed: "shipped",
+  shipped: "delivered",
+};
 
 function text(form: FormData, key: string, max: number): string | null {
   const raw = form.get(key);
@@ -300,11 +307,30 @@ export async function confirmOrderStock(form: FormData) {
   const available = form.get("available") === "yes";
   const note = text(form, "note", 500);
   if (!orderId || !note || note.length < 3) finish("/admin/orders", "invalid");
+
+  const readState = () => supabase.from("orders").select("order_status,stock_status").eq("id", orderId).maybeSingle();
+  const { data: current } = await readState();
+  if (!current) finish("/admin/orders", "action-failed");
+  const alreadyApplied = available
+    ? current.order_status === "awaiting_payment" && ["reserved", "confirmed_untracked"].includes(current.stock_status)
+    : current.order_status === "cancelled" && current.stock_status === "unavailable";
+  if (alreadyApplied) {
+    const synced = await syncTelegramOrderNotification(orderId);
+    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  }
+
   const { error } = await supabase.rpc("confirm_order_stock", {
     p_order_id: orderId, p_available: available, p_note: note,
   });
-  if (error) finish("/admin/orders", "action-failed");
-  finish("/admin/orders");
+  if (error) {
+    const { data: after } = await readState();
+    const appliedByAnotherRequest = after && (available
+      ? after.order_status === "awaiting_payment" && ["reserved", "confirmed_untracked"].includes(after.stock_status)
+      : after.order_status === "cancelled" && after.stock_status === "unavailable");
+    if (!appliedByAnotherRequest) finish("/admin/orders", "action-failed");
+  }
+  const synced = await syncTelegramOrderNotification(orderId);
+  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function cancelOrder(form: FormData) {
@@ -312,11 +338,22 @@ export async function cancelOrder(form: FormData) {
   const orderId = text(form, "orderId", 36);
   const reason = text(form, "reason", 500);
   if (!orderId || !reason || reason.length < 3) finish("/admin/orders", "invalid");
+  const readState = () => supabase.from("orders").select("order_status").eq("id", orderId).maybeSingle();
+  const { data: current } = await readState();
+  if (!current) finish("/admin/orders", "action-failed");
+  if (current.order_status === "cancelled") {
+    const synced = await syncTelegramOrderNotification(orderId);
+    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  }
   const { error } = await supabase.rpc("cancel_order_and_release_reservations", {
     p_order_id: orderId, p_reason: reason,
   });
-  if (error) finish("/admin/orders", "action-failed");
-  finish("/admin/orders");
+  if (error) {
+    const { data: after } = await readState();
+    if (after?.order_status !== "cancelled") finish("/admin/orders", "action-failed");
+  }
+  const synced = await syncTelegramOrderNotification(orderId);
+  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function updateFulfilment(form: FormData) {
@@ -325,18 +362,41 @@ export async function updateFulfilment(form: FormData) {
   const status = text(form, "status", 20);
   const note = optionalText(form, "note", 500);
   if (!orderId || !status || !FULFILMENT.has(status) || note === undefined) finish("/admin/orders", "invalid");
+
+  const readState = () => supabase.from("orders")
+    .select("order_status,payment_status,payment_preference,fulfilment_status")
+    .eq("id", orderId).maybeSingle();
+  const { data: current } = await readState();
+  if (!current) finish("/admin/orders", "action-failed");
+
+  if (current.fulfilment_status === status) {
+    const synced = await syncTelegramOrderNotification(orderId);
+    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  }
+  if (NEXT_FULFILMENT[current.fulfilment_status] !== status) {
+    finish("/admin/orders", "invalid-transition");
+  }
+  const canProgress = current.order_status === "confirmed"
+    && (current.payment_status === "verified"
+      || (current.payment_preference === "cash_on_delivery" && current.payment_status === "not_submitted"));
+  if (!canProgress) finish("/admin/orders", "fulfilment-not-ready");
+
   const { error } = await supabase.rpc("update_order_fulfilment_status", {
     p_order_id: orderId, p_next_status: status, p_note: note,
   });
   if (error) {
-    const reason = error.message.toLowerCase();
-    if (reason.includes("invalid fulfilment status transition")) finish("/admin/orders", "invalid-transition");
-    if (reason.includes("only confirmed paid online") || reason.includes("only confirmed")) {
-      finish("/admin/orders", "fulfilment-not-ready");
+    const { data: after } = await readState();
+    if (after?.fulfilment_status !== status) {
+      const reason = error.message.toLowerCase();
+      if (reason.includes("invalid fulfilment status transition")) finish("/admin/orders", "invalid-transition");
+      if (reason.includes("only confirmed paid online") || reason.includes("only confirmed")) {
+        finish("/admin/orders", "fulfilment-not-ready");
+      }
+      finish("/admin/orders", "action-failed");
     }
-    finish("/admin/orders", "action-failed");
   }
-  finish("/admin/orders", "saved");
+  const synced = await syncTelegramOrderNotification(orderId);
+  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function confirmCashOnDeliveryOrder(form: FormData) {
@@ -344,11 +404,34 @@ export async function confirmCashOnDeliveryOrder(form: FormData) {
   const orderId = text(form, "orderId", 36);
   const note = optionalText(form, "note", 500);
   if (!orderId || note === undefined) finish("/admin/orders", "invalid");
+
+  const readState = () => supabase.from("orders")
+    .select("order_status,payment_status,payment_preference,stock_status")
+    .eq("id", orderId).maybeSingle();
+  const { data: current } = await readState();
+  if (!current) finish("/admin/orders", "action-failed");
+  const alreadyConfirmed = current.order_status === "confirmed"
+    && current.payment_preference === "cash_on_delivery" && current.payment_status === "not_submitted";
+  if (alreadyConfirmed) {
+    const synced = await syncTelegramOrderNotification(orderId);
+    finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  }
+  const eligible = current.order_status === "awaiting_payment"
+    && current.payment_preference === "cash_on_delivery" && current.payment_status === "not_submitted"
+    && ["reserved", "confirmed_untracked"].includes(current.stock_status);
+  if (!eligible) finish("/admin/orders", "confirmation-not-ready");
+
   const { error } = await supabase.rpc("confirm_cash_on_delivery_order", {
     p_order_id: orderId, p_note: note,
   });
-  if (error) finish("/admin/orders", "action-failed");
-  finish("/admin/orders");
+  if (error) {
+    const { data: after } = await readState();
+    const appliedByAnotherRequest = after?.order_status === "confirmed"
+      && after.payment_preference === "cash_on_delivery" && after.payment_status === "not_submitted";
+    if (!appliedByAnotherRequest) finish("/admin/orders", "confirmation-not-ready");
+  }
+  const synced = await syncTelegramOrderNotification(orderId);
+  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function markCashOnDeliveryCollected(form: FormData) {
@@ -356,11 +439,26 @@ export async function markCashOnDeliveryCollected(form: FormData) {
   const orderId = text(form, "orderId", 36);
   const note = optionalText(form, "note", 500);
   if (!orderId || note === undefined) finish("/admin/orders", "invalid");
-  const { error } = await supabase.rpc("mark_cash_on_delivery_collected", {
-    p_order_id: orderId, p_note: note,
-  });
-  if (error) finish("/admin/orders", "action-failed");
-  finish("/admin/orders");
+  const readState = () => supabase.from("orders")
+    .select("order_status,payment_status,payment_preference,fulfilment_status")
+    .eq("id", orderId).maybeSingle();
+  const { data: current } = await readState();
+  if (!current) finish("/admin/orders", "action-failed");
+  const alreadyCollected = current.order_status === "confirmed" && current.fulfilment_status === "delivered"
+    && current.payment_preference === "cash_on_delivery" && current.payment_status === "verified";
+  if (!alreadyCollected) {
+    const { error } = await supabase.rpc("mark_cash_on_delivery_collected", {
+      p_order_id: orderId, p_note: note,
+    });
+    if (error) {
+      const { data: after } = await readState();
+      const collectedByAnotherRequest = after?.order_status === "confirmed" && after.fulfilment_status === "delivered"
+        && after.payment_preference === "cash_on_delivery" && after.payment_status === "verified";
+      if (!collectedByAnotherRequest) finish("/admin/orders", "action-failed");
+    }
+  }
+  const synced = await syncTelegramOrderNotification(orderId);
+  finish("/admin/orders", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function verifyPayment(form: FormData) {
@@ -372,11 +470,26 @@ export async function verifyPayment(form: FormData) {
   const note = optionalText(form, "note", 500);
   if (!submissionId || (result !== "verified" && result !== "rejected") || reason === undefined || note === undefined
     || (result === "rejected" && (!reason || reason.length < 3))) finish("/admin/payments", "invalid");
+
+  const { data: payment } = await supabase.from("payment_submissions")
+    .select("order_id,status").eq("id", submissionId).maybeSingle();
+  if (!payment) finish("/admin/payments", "action-failed");
+  if (payment.status === result) {
+    const synced = await syncTelegramOrderNotification(payment.order_id);
+    finish("/admin/payments", synced.ok ? "saved" : "saved-telegram-sync-warning");
+  }
+  if (payment.status !== "pending_verification") finish("/admin/payments", "payment-state-changed");
+
   const { error } = await supabase.rpc("verify_manual_payment", {
     p_submission_id: submissionId, p_result: result, p_rejection_reason: reason, p_note: note,
   });
-  if (error) finish("/admin/payments", "action-failed");
-  finish("/admin/payments");
+  if (error) {
+    const { data: after } = await supabase.from("payment_submissions")
+      .select("status").eq("id", submissionId).maybeSingle();
+    if (after?.status !== result) finish("/admin/payments", "action-failed");
+  }
+  const synced = await syncTelegramOrderNotification(payment.order_id);
+  finish("/admin/payments", synced.ok ? "saved" : "saved-telegram-sync-warning");
 }
 
 export async function setCheckoutEnabled(form: FormData) {
