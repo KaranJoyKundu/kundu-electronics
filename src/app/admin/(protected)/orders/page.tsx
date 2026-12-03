@@ -21,6 +21,9 @@ const nextFulfilmentStatus: Record<string, "processing" | "packed" | "shipped" |
 
 const orderResultMessages: Record<string, string> = {
   saved: "Order updated successfully. The current order details and customer tracker are refreshed.",
+  "saved-telegram-sync-warning": "The order was saved, but Telegram could not be refreshed. Check the Telegram configuration and retry the notification.",
+  "confirmation-not-ready": "This COD order has already changed or is not eligible for confirmation. The latest order state is shown below.",
+
   invalid: "The order update was not valid. Check the required fields and try again.",
   "invalid-transition": "This order has moved on or the requested step is out of sequence. Refresh the page; only the next delivery step can be applied.",
   "fulfilment-not-ready": "This order cannot enter delivery yet. Confirm stock and payment or accept the COD order first.",
