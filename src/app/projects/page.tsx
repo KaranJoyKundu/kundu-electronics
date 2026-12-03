@@ -28,8 +28,9 @@ const kitGroups = [
 ];
 
 export default async function ProjectsPage() {
-  const [catalogue, checkout] = await Promise.all([getStorefrontCatalogue(250, 1), getPublicCheckoutConfig()]);
-  const bySku = new Map(catalogue.products.map((product) => [product.sku, product]));
+  const kitSkus = kitGroups.flatMap((group) => group.skus);
+  const [kitProducts, checkout] = await Promise.all([getStorefrontProductsBySkus([...kitSkus, "P021", "P037", "P031", "P175", "P036", "P181"]), getPublicCheckoutConfig()]);
+  const bySku = new Map(kitProducts.map((product) => [product.sku, product]));
   const beeParts = [
     { sku: "P021", name: "Arduino Nano", quantity: 1, role: "Main controller" },
     { sku: "P037", name: "SG90 micro servo", quantity: 6, role: "Legs, feet and arms" },
