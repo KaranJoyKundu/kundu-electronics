@@ -89,7 +89,7 @@ export function formatTelegramOrderMessage(order: TelegramOrderNotification): st
   return message.length <= 3900 ? message : `${[...head.slice(0, 8), "Address: (omitted: message too long)", "", "🧾 <b>Items</b>", "• (details omitted)", ...totals].join("\n")}`;
 }
 
-export async function sendTelegramMessage(token: string, chatId: string, message: string): Promise<{ ok: boolean; failureCode?: string }> {
+export async function sendTelegramMessage(token: string, chatId: string, message: string): Promise<{ ok: boolean; failureCode?: string; failureDetail?: string }> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
@@ -97,9 +97,10 @@ export async function sendTelegramMessage(token: string, chatId: string, message
       body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: "HTML", disable_web_page_preview: true }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (!response.ok) return { ok: false, failureCode: `http-${response.status}` };
-    const body = await response.json() as { ok?: boolean; error_code?: number };
-    return body.ok ? { ok: true } : { ok: false, failureCode: `telegram-${body.error_code ?? "unknown"}` };
+    const body = await response.json() as { ok?: boolean; error_code?: number; description?: string };
+    const failureDetail = typeof body.description === "string" ? body.description.slice(0, 180) : undefined;
+    if (!response.ok) return { ok: false, failureCode: `http-${response.status}`, failureDetail };
+    return body.ok ? { ok: true } : { ok: false, failureCode: `telegram-${body.error_code ?? "unknown"}`, failureDetail };
   } catch {
     return { ok: false, failureCode: "network-or-timeout" };
   }
