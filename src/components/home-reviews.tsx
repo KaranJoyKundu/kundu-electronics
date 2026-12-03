@@ -42,6 +42,6 @@ export async function HomeReviews() {
       <div className="customer-review-meta"><strong>{review.reviewer_display_name || "Verified customer"}</strong><span>{new Date(review.created_at).toLocaleDateString("en-BD", { month: "short", year: "numeric" })}</span></div>
       <span className="review-verified-label">Verified delivered order</span>
     </article>)}</div> : reviews ? <div className="notice-panel customer-reviews-empty"><strong>No published reviews yet</strong><p>Completed customer feedback will appear here after moderation.</p></div> : <p className="customer-reviews-unavailable">Customer reviews are temporarily unavailable.</p>}
-    <div className="review-external-links"><Link href="/contact" className="underlined-link">Share feedback with the shop</Link><a href="https://www.facebook.com/KunduBrothersElectronics/" target="_blank" rel="noreferrer">Kundu Electronics on Facebook ↗</a></div>
+    <div className="review-external-links"><Link href="/contact" className="underlined-link">Share feedback with the shop</Link><a href="https://www.facebook.com/KunduElectronicsBD" target="_blank" rel="noopener noreferrer">Kundu Electronics on Facebook ↗</a></div>
   </section>;
 }
