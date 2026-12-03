@@ -7,6 +7,7 @@ import { formatPriceBdt } from "@/lib/format";
 import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Payment verification · Admin" };
+export const maxDuration = 30;
 
 export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, principal, supabase] = await Promise.all([searchParams, getStorePrincipal(), createServerSupabaseClient()]);
