@@ -106,7 +106,6 @@ export interface TelegramOrderActionState {
   fulfilmentStatus?: string | null;
   paymentSubmissionId?: string | null;
   adminUrl?: string | null;
-  orderUrl?: string | null;
   customerPhone?: string | null;
   orderNumber?: string | null;
 }
@@ -146,7 +145,6 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
 
   const quickLinks: TelegramInlineKeyboard["inline_keyboard"][number] = [];
   if (order.adminUrl) quickLinks.push({ text: "📋 Open admin order", url: order.adminUrl });
-  if (order.orderUrl) quickLinks.push({ text: "🔎 Customer tracker", url: order.orderUrl });
   if (quickLinks.length) rows.push(quickLinks);
 
   const phoneDigits = (order.customerPhone ?? "").replace(/\D/g, "");
