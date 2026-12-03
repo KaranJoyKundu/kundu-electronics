@@ -1,5 +1,26 @@
 -- Owner-only administration and secure Telegram order controls.
--- Only the repository owner's existing email accounts can use the interactive admin role.
+-- Keep the owner's email allowlist hashed so it is not published in this repository.
+create extension if not exists pgcrypto with schema extensions;
+
+create or replace function public.has_store_role(p_roles public.admin_role[])
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.admin_profiles ap
+    where ap.user_id = (select auth.uid())
+      and ap.role = any (p_roles)
+      and encode(extensions.digest(convert_to(lower(coalesce((select auth.jwt() ->> 'email'), '')), 'UTF8'), 'sha256'), 'hex') in (
+        '1eefea3a5339694dcc9a3f12e6226123c7c21d4c03fe71ba70d3ac72160146be',
+        '0fad0247687a068c393665b53d40ed9a7ce0a9a8162a4a440a6a3911a3580371'
+      )
+  );
+$;
+
 create or replace function public.is_store_staff()
 returns boolean
 language sql
@@ -9,11 +30,7 @@ set search_path = ''
 as $$
   select (select auth.role()) = 'service_role'
     or (
-      lower(coalesce((select auth.jwt() ->> 'email'), '')) in (
-        'kundu2409056@stud.kuet.ac.bd',
-        'kjkundu2006@gmail.com'
-      )
-      and public.has_store_role(array['admin']::public.admin_role[])
+      public.has_store_role(array['admin']::public.admin_role[])
     );
 $$;
 
@@ -33,6 +50,9 @@ as $$
       and public.has_store_role(array['admin']::public.admin_role[])
     );
 $$;
+
+revoke all on function public.has_store_role(public.admin_role[]) from public;
+grant execute on function public.has_store_role(public.admin_role[]) to anon, authenticated, service_role;
 
 revoke all on function public.is_store_staff() from public;
 revoke all on function public.is_store_admin() from public;
