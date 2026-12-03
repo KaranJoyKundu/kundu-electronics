@@ -64,7 +64,7 @@ export async function requestAdminSignIn(
   }
 
   return {
-    message: "If this email belongs to an already-provisioned admin or staff account, a sign-in link has been sent.",
+    message: "If this email belongs to the pre-provisioned store owner account, a sign-in link has been sent.",
     submitted: true,
   };
 }
