@@ -108,6 +108,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     id: orderId, orderStatus: order.order_status, stockStatus: order.stock_status,
     paymentStatus: order.payment_status, paymentPreference: order.payment_preference,
     fulfilmentStatus: order.fulfilment_status, paymentSubmissionId: paymentResult.data?.id ?? null,
+    adminUrl,
+    orderUrl: new URL(`/orders/${orderId}`, request.nextUrl.origin).toString(),
+    customerPhone: order.customer_phone,
+    orderNumber: order.order_number,
   }));
   const updatedAt = new Date().toISOString();
   const { error: updateError } = await admin.from("order_telegram_notifications").update({
