@@ -34,14 +34,14 @@ export function TelegramOrderRetry({ orderId, status: initialStatus, failureCode
         method: "POST",
         headers: { Accept: "application/json" },
       });
-      const result = await response.json() as { ok?: boolean; status?: string; error?: string; failureCode?: string };
+      const result = await response.json() as { ok?: boolean; status?: string; error?: string; failureCode?: string; failureDetail?: string };
       if (response.ok && result.ok) {
         setStatus("sent");
         setMessage("Delivered to Telegram.");
         router.refresh();
       } else {
         setStatus(result.status === "sending" ? "sending" : "failed");
-        setMessage(result.failureCode ? explainFailure(result.failureCode) : result.error ?? "Notification could not be sent.");
+        setMessage(result.failureDetail ? `${explainFailure(result.failureCode)} ${result.failureDetail}` : result.failureCode ? explainFailure(result.failureCode) : result.error ?? "Notification could not be sent.");
         router.refresh();
       }
     } catch {
