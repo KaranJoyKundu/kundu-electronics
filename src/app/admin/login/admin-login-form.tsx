@@ -8,7 +8,7 @@ export function AdminLoginForm() {
 
   return (
     <form action={formAction} className="admin-login-form">
-      <label htmlFor="admin-email">Provisioned admin or staff email</label>
+      <label htmlFor="admin-email">Owner email address</label>
       <input id="admin-email" name="email" type="email" autoComplete="email" required maxLength={254} />
       <button className="button button-primary" type="submit" disabled={isPending}>
         {isPending ? "Sending link…" : "Send sign-in link"}
