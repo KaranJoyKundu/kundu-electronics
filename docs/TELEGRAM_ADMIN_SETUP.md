@@ -23,6 +23,7 @@ After deployment, sign in at `/admin`, open **Store settings → Telegram order 
 - Verify or reject a bKash/Nagad payment submission.
 - Advance delivery in order: processing → packed → shipped → delivered.
 - Record COD collection after delivery.
+- Cancel an eligible order only after a second confirmation; cancellation releases reserved stock. Cancellation controls disappear once an order is shipped or delivered.
 
 Payment verification must only be pressed after checking the actual receiving bKash/Nagad account. A customer-provided transaction ID is not proof by itself. Every callback is checked against the configured Telegram secret, sender ID, private chat ID, and the existing database transition rules. The service-role key and bot token remain server-only.
 
