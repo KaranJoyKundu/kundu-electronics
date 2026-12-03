@@ -18,7 +18,7 @@ After deployment, sign in at `/admin`, open **Store settings → Telegram order 
 
 ## Available order actions
 
-Every new order notification includes **Mark as reviewed**, **Open admin order**, **Customer tracker**, and a WhatsApp **Message customer** shortcut when the phone number is valid. Mark as reviewed removes the acknowledgement button and confirms in Telegram that the owner has seen the notification; it does not alter payment, stock, fulfilment or order status.
+Every new order notification includes **Mark as reviewed**, **Open admin order**, and a WhatsApp **Message customer** shortcut when the phone number is valid. Mark as reviewed removes the acknowledgement button and confirms in Telegram that the owner has seen the notification; it does not alter payment, stock, fulfilment or order status.
 
 The notification also includes the legal state actions for the current order:
 - Confirm physical stock or mark the order unfulfillable.
