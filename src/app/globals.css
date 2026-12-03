@@ -1045,3 +1045,19 @@ button { cursor: pointer; }
 .account-alert button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;flex:0 0 auto}
 .account-notice{margin:0;border:1px solid #cfe0d3;background:#f1f7f1;color:#386c48;border-radius:9px;padding:11px 14px;font-size:12px}
 @media(max-width:760px){.account-page{width:min(calc(100% - 32px),var(--max-width))}.account-dashboard-intro{align-items:flex-start;flex-direction:column}.account-profile-grid{grid-template-columns:1fr}.account-summary-column{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.account-help-card{grid-column:1/-1}.account-address-grid,.account-bottom-grid{grid-template-columns:1fr}.account-form-grid{grid-template-columns:1fr}.account-member-chip{border-radius:9px}}
+
+
+/* Telegram order delivery controls */
+.admin-order-telegram{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px solid var(--line,#e4e7e1);border-radius:12px;background:var(--surface-soft,#f7f8f5)}
+.telegram-order-control{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:min(100%,280px);flex-wrap:wrap}
+.telegram-order-state{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.telegram-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.telegram-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.telegram-status-sent{color:#22633f;background:#e8f5ec}
+.telegram-status-pending{color:#8a641c;background:#fff4d8}
+.telegram-status-failed{color:#9a3f35;background:#fff0ed}
+.telegram-order-failure{font-size:11px;line-height:1.5;color:#8b4339;overflow-wrap:anywhere}
+.telegram-order-feedback{font-size:11px;color:#286b45}
+.admin-order-telegram-sent{font-size:10px;color:var(--muted,#68736c)}
+.telegram-order-control .button{white-space:nowrap}
+@media(max-width:640px){.admin-order-telegram{align-items:flex-start}.telegram-order-control{align-items:flex-start;flex-direction:column}.telegram-order-control .button{width:100%}}
