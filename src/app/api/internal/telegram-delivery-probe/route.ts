@@ -14,6 +14,34 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
 
+  if (request.nextUrl.searchParams.get("action") === "inspect") {
+    const [webhookResponse, updatesResponse, meResponse] = await Promise.all([
+      fetch(`https://api.telegram.org/bot${expected ? process.env.TELEGRAM_BOT_TOKEN?.trim() : ""}/getWebhookInfo`, { signal: AbortSignal.timeout(8_000) }),
+      fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN?.trim()}/getUpdates?limit=100&timeout=0`, { signal: AbortSignal.timeout(8_000) }),
+      fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN?.trim()}/getMe`, { signal: AbortSignal.timeout(8_000) }),
+    ]);
+    const [webhook, updates, me] = await Promise.all([
+      webhookResponse.json() as Promise<{ ok?: boolean; result?: { url?: string; pending_update_count?: number } }>,
+      updatesResponse.json() as Promise<{ ok?: boolean; description?: string; result?: Array<{ update_id?: number; message?: { chat?: { id?: number; type?: string; title?: string; username?: string; first_name?: string }; from?: { username?: string; is_bot?: boolean } } }> }>,
+      meResponse.json() as Promise<{ ok?: boolean; result?: { username?: string; id?: number } }>,
+    ]);
+    return NextResponse.json({
+      bot: me.ok ? { username: me.result?.username, id: me.result?.id } : null,
+      webhook: webhook.ok ? { configured: Boolean(webhook.result?.url), pendingUpdates: webhook.result?.pending_update_count ?? 0 } : { error: "webhook-info-failed" },
+      updates: updates.ok ? (updates.result ?? []).map((entry) => ({
+        updateId: entry.update_id,
+        chatId: entry.message?.chat?.id,
+        chatType: entry.message?.chat?.type,
+        chatTitle: entry.message?.chat?.title,
+        chatUsername: entry.message?.chat?.username,
+        chatFirstName: entry.message?.chat?.first_name,
+        senderUsername: entry.message?.from?.username,
+        senderIsBot: entry.message?.from?.is_bot ?? false,
+      })) : { error: updates.description ?? "get-updates-failed" },
+      currentChatIdMatchesBot: String(me.result?.id ?? "") === process.env.TELEGRAM_CHAT_ID?.trim(),
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   const orderId = request.nextUrl.searchParams.get("orderId");
   if (!orderId || !/^[0-9a-f-]{36}$/i.test(orderId)) {
     return NextResponse.json({ error: "Invalid order identifier." }, { status: 400 });
