@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { hmacSha256Hex, parseHmacSecret } from "@/lib/checkout/security";
 
 export async function readJsonBody(request: NextRequest, maxBytes = 16_384): Promise<unknown | null> {
@@ -70,6 +71,30 @@ export function isAllowedMutationOrigin(request: NextRequest): boolean {
 
 export function jsonError(status: number, error: string) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Avatar uploads are rate-limited by the authenticated account, not by proxy IP.
+ * The database function derives auth.uid() itself, so callers cannot choose another
+ * user's bucket or submit arbitrary rate-limit identifiers. This avoids depending
+ * on the privileged service-role key just to consume the rate limit.
+ */
+export async function consumeCustomerAvatarRateLimit(
+  windowSeconds: number,
+  maxRequests: number,
+): Promise<"allowed" | "limited" | "unavailable"> {
+  const client = await createServerSupabaseClient();
+  if (!client) return "unavailable";
+
+  const { data: { user }, error: authError } = await client.auth.getUser();
+  if (authError || !user) return "unavailable";
+
+  const { data, error } = await client.rpc("consume_customer_avatar_rate_limit", {
+    p_window_seconds: windowSeconds,
+    p_max_requests: maxRequests,
+  });
+  if (error || typeof data !== "boolean") return "unavailable";
+  return data ? "allowed" : "limited";
 }
 
 /** Rate limiting fails closed if the DB or HMAC secret is unavailable. */
