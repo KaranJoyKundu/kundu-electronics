@@ -20,7 +20,7 @@ export const business = {
     whatsappUrl: "https://wa.me/8801570263442",
     publicEmail: "kjkundu2006@gmail.com",
     publicAddress: "Pocket Gate, KUET, Fulbarigate, Khulna, Bangladesh, 9202",
-    facebookUrl: "https://www.facebook.com/KunduElectronicsBD/",
+    facebookUrl: "https://www.facebook.com/KunduElectronicsBD",
     openingHours: "Open 24/7",
   },
   payments: {
