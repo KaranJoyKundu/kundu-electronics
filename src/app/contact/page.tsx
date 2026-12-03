@@ -30,7 +30,7 @@ export default function ContactPage() {
       <div className="notice-panel">
         <strong>Business location</strong>
         <p>{business.contact.publicAddress}</p>
-        <p>{business.consultationLabel}. Opening hours have not been confirmed, so please contact the shop before visiting.</p>
+        <p>{business.consultationLabel}. Opening hours: {business.contact.openingHours ?? "Contact the shop to confirm"}.</p>
       </div>
     </section>
   );
