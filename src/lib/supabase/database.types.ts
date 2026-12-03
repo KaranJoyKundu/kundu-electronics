@@ -122,6 +122,51 @@ export type Database = {
         Update: { address_line_1?: string; address_line_2?: string | null; area?: string | null; city?: string; created_at?: string; delivery_zone_id?: string | null; id?: string; is_default?: boolean; label?: string; phone?: string; postal_code?: string | null; recipient_name?: string; updated_at?: string; user_id?: string }
         Relationships: [{ foreignKeyName: "customer_addresses_delivery_zone_id_fkey"; columns: ["delivery_zone_id"]; isOneToOne: false; referencedRelation: "delivery_zones"; referencedColumns: ["id"] }]
       }
+      customer_feedback: {
+        Row: {
+          category: string
+          created_at: string
+          customer_user_id: string | null
+          display_name: string | null
+          email: string | null
+          id: string
+          message: string
+          order_number: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          customer_user_id?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          message: string
+          order_number?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          customer_user_id?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          message?: string
+          order_number?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       customer_profiles: {
         Row: { avatar_path: string | null; created_at: string; full_name: string; phone: string; updated_at: string; user_id: string }
         Insert: { avatar_path?: string | null; created_at?: string; full_name: string; phone: string; updated_at?: string; user_id: string }
@@ -1265,6 +1310,7 @@ export type Database = {
         }[]
       }
       claim_guest_order: { Args: { p_order_id: string; p_order_access_token_hash: string; p_user_id: string }; Returns: undefined }
+      claim_orders_for_verified_email: { Args: never; Returns: number }
       set_customer_default_address: { Args: { p_address_id: string }; Returns: undefined }
             confirm_cash_on_delivery_order: { Args: { p_order_id: string; p_note?: string }; Returns: undefined }
       mark_cash_on_delivery_collected: { Args: { p_order_id: string; p_note?: string }; Returns: undefined }

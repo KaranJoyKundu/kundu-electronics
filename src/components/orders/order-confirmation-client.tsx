@@ -14,7 +14,7 @@ const orderStatusLabel: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-const orderLoadFailure = "This order could not be loaded. Open the order from the same browser where checkout was completed, or contact the shop with your order number.";
+const orderLoadFailure = "We couldn't find this order under the account currently signed in. Sign in with the same confirmed email used at checkout, then refresh. Orders placed as a guest with that email are linked automatically to your account.";
 
 type OrderLoadState =
   | { orderId: string; status: "success"; order: OrderSummary }

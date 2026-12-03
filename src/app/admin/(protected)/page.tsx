@@ -16,17 +16,18 @@ export default async function AdminDashboardPage() {
     return <section className="simple-page"><h1>Database not configured</h1><p>Connect Supabase and apply the reviewed migrations to enable store administration.</p></section>;
   }
 
-  const [products, orders, stockQueue, paymentQueue, activeOrders, recent] = await Promise.all([
+  const [products, orders, stockQueue, paymentQueue, activeOrders, feedbackQueue, recent] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "pending_stock_confirmation"),
     supabase.from("payment_submissions").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "confirmed"),
+    principal.role === "admin" ? supabase.from("customer_feedback").select("id", { count: "exact", head: true }).eq("status", "new") : Promise.resolve({count:0,error:null}),
     supabase.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,fulfilment_status,created_at")
       .order("created_at", { ascending: false }).limit(8),
   ]);
 
-  const error = products.error ?? orders.error ?? stockQueue.error ?? paymentQueue.error ?? activeOrders.error ?? recent.error;
+  const error = products.error ?? orders.error ?? stockQueue.error ?? paymentQueue.error ?? activeOrders.error ?? feedbackQueue.error ?? recent.error;
   if (error) {
     return <section className="simple-page">
       <span className="section-kicker">OWNER DASHBOARD</span>
@@ -47,12 +48,14 @@ export default async function AdminDashboardPage() {
       <article><strong>Stock confirmations</strong><span>{stockQueue.count ?? 0}</span><Link href="/admin/orders">Review stock queue →</Link></article>
       <article><strong>Payments to verify</strong><span>{paymentQueue.count ?? 0}</span><Link href="/admin/payments">Verify payments →</Link></article>
       <article><strong>Confirmed orders</strong><span>{activeOrders.count ?? 0}</span><Link href="/admin/orders">Manage delivery →</Link></article>
+      {principal.role === "admin" ? <article><strong>New feedback</strong><span>{feedbackQueue.count ?? 0}</span><Link href="/admin/feedback">Open feedback inbox →</Link></article> : null}
     </div>
     <div className="admin-settings-grid">
       <article className="admin-editor"><h2>Order operations</h2><p>Confirm real stock, accept COD orders, review transfer receipts, move fulfilment through each stage, and record COD collection.</p><Link className="button button-small" href="/admin/orders">Open order controls</Link></article>
       <article className="admin-editor"><h2>Catalogue and inventory</h2><p>Update products, prices, categories, images, stock tracking, and audited quantity adjustments.</p><div className="admin-inline-form"><Link href="/admin/products">Products</Link><Link href="/admin/inventory">Inventory</Link><Link href="/admin/categories">Categories</Link></div></article>
       <article className="admin-editor"><h2>Owner settings</h2><p>Manage checkout availability, bKash/Nagad receiving details, delivery zones, and Telegram connectivity.</p><Link className="button button-small" href="/admin/settings">Open settings</Link></article>
       <article className="admin-editor"><h2>Customer reviews</h2><p>Moderate pending reviews before they appear publicly.</p><Link className="button button-small" href="/admin/reviews">Review queue</Link></article>
+      {principal.role === "admin" ? <article className="admin-editor"><h2>Customer feedback</h2><p>Read website suggestions, product ideas and order-related feedback privately.</p><Link className="button button-small" href="/admin/feedback">Open feedback inbox</Link></article> : null}
     </div>
     <div className="admin-page-heading"><div><h2>Recent orders</h2><p>Latest customer activity, newest first.</p></div><Link href="/admin/orders">View all orders →</Link></div>
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Order status</th><th>Payment</th><th>Fulfilment</th></tr></thead><tbody>

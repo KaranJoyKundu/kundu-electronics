@@ -491,3 +491,26 @@ export async function deleteProductImage(form: FormData) {
   revalidatePath("/");
   redirect(`/admin/products/${productId}/images?result=${storageError ? "image-orphan-cleanup" : "image-deleted"}`);
 }
+
+
+export async function updateCustomerFeedbackStatus(form: FormData) {
+  const { principal, supabase } = await requireStaff();
+  if (principal.role !== "admin") redirect("/admin?reason=admin-only");
+
+  const feedbackId = text(form, "feedbackId", 36);
+  const status = text(form, "status", 20);
+  if (!feedbackId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(feedbackId)
+    || !status || !["new", "in_progress", "closed"].includes(status)) {
+    finish("/admin/feedback", "invalid");
+  }
+
+  const { data, error } = await supabase.from("customer_feedback").update({
+    status,
+    reviewed_by: principal.id,
+    reviewed_at: status === "new" ? null : new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }).eq("id", feedbackId).select("id").maybeSingle();
+
+  if (error || !data) finish("/admin/feedback", "save-failed");
+  finish("/admin/feedback");
+}
