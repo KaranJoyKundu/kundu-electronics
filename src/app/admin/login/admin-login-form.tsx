@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import {
   requestAdminSignIn,
   verifyAdminSignIn,
@@ -13,32 +13,36 @@ const initialAdminLoginState: AdminLoginState = {
 };
 
 export function AdminLoginForm() {
-  const [requestState, requestAction, isRequestPending] = useActionState(
-    requestAdminSignIn,
-    initialAdminLoginState,
-  );
+  const [requestState, setRequestState] = useState<AdminLoginState>(initialAdminLoginState);
   const [verifyState, verifyAction, isVerifyPending] = useActionState(
     verifyAdminSignIn,
     initialAdminLoginState,
   );
+  const [isRequestPending, startRequest] = useTransition();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
 
-  useEffect(() => {
-    if (requestState.submitted && requestState.email) {
-      setEmail(requestState.email);
-      setCode("");
-      setStep("code");
-    }
-  }, [requestState]);
+  function handleRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startRequest(async () => {
+      const nextState = await requestAdminSignIn(requestState, formData);
+      setRequestState(nextState);
+      if (nextState.submitted && nextState.email) {
+        setEmail(nextState.email);
+        setCode("");
+        setStep("code");
+      }
+    });
+  }
 
   const isPending = isRequestPending || isVerifyPending;
 
   return (
     <div className="admin-login-flow">
       {step === "email" ? (
-        <form action={requestAction} className="admin-login-form">
+        <form onSubmit={handleRequest} className="admin-login-form">
           <label htmlFor="admin-email">Owner email address</label>
           <input
             id="admin-email"
@@ -96,7 +100,7 @@ export function AdminLoginForm() {
             ) : null}
           </form>
           <div className="admin-login-code-actions">
-            <form action={requestAction}>
+            <form onSubmit={handleRequest}>
               <input type="hidden" name="email" value={email} />
               <button className="admin-login-text-button" type="submit" disabled={isPending}>
                 {isRequestPending ? "Resending…" : "Resend sign-in email"}
