@@ -16,7 +16,7 @@ export default function SupportPage() {
       </div>
       <div className="notice-panel">
         <strong>{business.consultationLabel}</strong>
-        <p>Opening hours, delivery charges, delivery areas, warranty and return terms have not yet been configured. Contact the shop to confirm current arrangements before ordering or visiting.</p>
+        <p><strong>Delivery:</strong> Standard delivery is free (৳0) and is estimated at 12–24 hours. Fast delivery costs ৳50 and is estimated at 1–2 hours. Both options are subject to stock, your Khulna-area address and confirmation by the shop. Pre-orders follow the 7–14 day stock-drop estimate shown on the product page.</p><p><strong>Returns:</strong> Please inspect your order before accepting it. Change-of-mind returns or exchanges are not accepted after inspection and acceptance; damaged or incorrect items should be reported before handover. Your rights under applicable Bangladesh law are not limited.</p><p><strong>Opening hours and warranty:</strong> Hours have not been confirmed and no separate warranty terms are currently published. Please contact the shop before visiting or if you need warranty information.</p>
       </div>
     </section>
   );
