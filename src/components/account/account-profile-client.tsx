@@ -35,7 +35,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     const results = await Promise.all([
       db.from("customer_profiles").select("user_id,full_name,phone,avatar_path").eq("user_id", userId).maybeSingle(),
       db.from("customer_addresses").select("id,label,recipient_name,phone,address_line_1,address_line_2,area,city,postal_code,delivery_zone_id,is_default").eq("user_id", userId).order("is_default", { ascending: false }),
-      db.from("delivery_zones").select("id,name").eq("is_enabled", true).order("sort_order"),
+      db.from("delivery_zones").select("id,name").eq("is_enabled", true).order("name", { ascending: true }),
       db.from("orders").select("id,order_number,created_at,total_bdt,order_status,fulfilment_status,payment_status").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(50),
       db.from("customer_reviews").select("id,rating,review_text,status,created_at").eq("customer_user_id", userId).order("created_at", { ascending: false }).limit(20),
     ]);
@@ -43,8 +43,11 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     const failed = results.flatMap((result, index) => result.error ? [[["profile", "saved addresses", "delivery options", "orders", "reviews"][index], result.error.message]] : []);
     setError(failed.length ? failed.map(([section, message]) => section + ": " + message).join(" · ") : "");
     setProfile(p.data as Profile | null);
-    setName(p.data?.full_name || "");
-    setPhone(p.data?.phone || "");
+    const { data: authData } = await db.auth.getUser();
+    const metadataName = typeof authData.user?.user_metadata?.full_name === "string" ? authData.user.user_metadata.full_name : typeof authData.user?.user_metadata?.name === "string" ? authData.user.user_metadata.name : "";
+    const metadataPhone = typeof authData.user?.user_metadata?.phone === "string" ? authData.user.user_metadata.phone : "";
+    setName(p.data?.full_name || metadataName);
+    setPhone(p.data?.phone || metadataPhone);
     setAddresses((a.data || []) as Address[]);
     setZones((z.data || []) as Zone[]);
     setOrders((o.data || []) as Order[]);
