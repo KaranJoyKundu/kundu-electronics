@@ -1,11 +1,17 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { buildTelegramOrderKeyboard } from "@/lib/orders/telegram";
+import {
+  buildTelegramOrderKeyboard,
+  editTelegramMessage,
+  editTelegramReplyMarkup,
+  formatTelegramOrderMessage,
+  sendTelegramMessage,
+} from "@/lib/orders/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 20;
+export const maxDuration = 30;
 
 type TelegramCallbackUpdate = {
   callback_query?: {
@@ -14,11 +20,18 @@ type TelegramCallbackUpdate = {
     from?: { id?: number };
     message?: {
       message_id?: number;
-      text?: string;
       chat?: { id?: number };
       reply_markup?: { inline_keyboard?: Array<Array<{ callback_data?: string; text?: string; url?: string }>> };
     };
   };
+};
+
+type OrderState = {
+  order_status: string;
+  stock_status: string;
+  payment_status: string;
+  payment_preference: string | null;
+  fulfilment_status: string;
 };
 
 function safeEqual(left: string, right: string): boolean {
@@ -39,6 +52,58 @@ async function telegramCall(token: string, method: string, payload: Record<strin
   } catch {
     return false;
   }
+}
+
+function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?: string | null): boolean {
+  if (action === "stk_yes") {
+    return ["awaiting_payment", "confirmed"].includes(order.order_status)
+      && ["reserved", "confirmed_untracked"].includes(order.stock_status);
+  }
+  if (action === "stk_no") return order.order_status === "cancelled" && order.stock_status === "unavailable";
+  if (action === "cod") {
+    return order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery"
+      && order.payment_status === "not_submitted";
+  }
+  if (action === "pay_yes") return paymentStatus === "verified";
+  if (action === "pay_no") return paymentStatus === "rejected";
+  if (action.startsWith("ful_")) return order.fulfilment_status === action.slice(4);
+  if (action === "cod_paid") {
+    return order.order_status === "confirmed" && order.fulfilment_status === "delivered"
+      && order.payment_preference === "cash_on_delivery" && order.payment_status === "verified";
+  }
+  if (action === "cancel_yes") return order.order_status === "cancelled";
+  return false;
+}
+
+function actionIsStale(action: string, order: OrderState, paymentStatus?: string | null): boolean {
+  if (action.startsWith("ful_")) {
+    const next: Record<string, string> = {
+      unfulfilled: "processing",
+      processing: "packed",
+      packed: "shipped",
+      shipped: "delivered",
+    };
+    const target = action.slice(4);
+    return order.fulfilment_status !== target && next[order.fulfilment_status] !== target;
+  }
+  if (action === "cod") {
+    return order.order_status !== "awaiting_payment"
+      || order.payment_preference !== "cash_on_delivery"
+      || order.payment_status !== "not_submitted"
+      || !["reserved", "confirmed_untracked"].includes(order.stock_status);
+  }
+  if ((action === "pay_yes" || action === "pay_no")
+    && (paymentStatus !== "pending_verification" || order.order_status !== "awaiting_payment")) return true;
+  if (action === "stk_yes" || action === "stk_no") {
+    return order.order_status !== "pending_stock_confirmation" || order.stock_status !== "pending_confirmation";
+  }
+  if (action === "cod_paid") {
+    return order.payment_preference !== "cash_on_delivery"
+      || order.fulfilment_status !== "delivered"
+      || order.payment_status !== "not_submitted";
+  }
+  if (action === "cancel_yes") return order.order_status === "cancelled";
+  return false;
 }
 
 export async function POST(request: NextRequest) {
@@ -80,14 +145,14 @@ export async function POST(request: NextRequest) {
   }
 
   const [, action, id] = match;
+  const messageId = callback.message?.message_id;
   if (action === "ack") {
     const remainingRows = (callback.message?.reply_markup?.inline_keyboard ?? [])
       .map((row) => row.filter((button) => button.callback_data !== callback.data))
       .filter((row) => row.length > 0);
-    if (callback.message?.message_id && remainingRows.length) {
+    if (messageId) {
       await telegramCall(token, "editMessageReplyMarkup", {
-        chat_id: chatId,
-        message_id: callback.message.message_id,
+        chat_id: chatId, message_id: messageId,
         reply_markup: { inline_keyboard: remainingRows },
       });
     }
@@ -99,10 +164,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   }
   if (action === "cancel_prompt") {
-    if (callback.message?.message_id) {
+    if (messageId) {
       await telegramCall(token, "editMessageReplyMarkup", {
-        chat_id: chatId,
-        message_id: callback.message.message_id,
+        chat_id: chatId, message_id: messageId,
         reply_markup: { inline_keyboard: [[
           { text: "⚠️ Yes, cancel order", callback_data: `cancel_yes:${id}` },
           { text: "Keep order", callback_data: `cancel_no:${id}` },
@@ -114,6 +178,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   }
+
   const admin = createAdminSupabaseClient();
   if (!admin) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Order service is unavailable.", show_alert: true });
@@ -121,112 +186,205 @@ export async function POST(request: NextRequest) {
   }
 
   let associatedOrderId: string | null = null;
+  let paymentSubmissionStatus: string | null = null;
   if (action === "pay_yes" || action === "pay_no") {
     const { data: paymentSubmission } = await admin.from("payment_submissions")
-      .select("order_id").eq("id", id).maybeSingle();
+      .select("order_id,status").eq("id", id).maybeSingle();
     associatedOrderId = paymentSubmission?.order_id ?? null;
+    paymentSubmissionStatus = paymentSubmission?.status ?? null;
   }
-
-  let error: { message?: string } | null = null;
-  if (action === "stk_yes" || action === "stk_no") {
-    ({ error } = await admin.rpc("confirm_order_stock", {
-      p_order_id: id,
-      p_available: action === "stk_yes",
-      p_note: action === "stk_yes" ? "Physical stock confirmed by owner via Telegram." : "Owner confirmed stock is unavailable via Telegram.",
-    }));
-  } else if (action === "cod") {
-    ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
-      p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
-    }));
-  } else if (action === "pay_yes" || action === "pay_no") {
-    ({ error } = await admin.rpc("verify_manual_payment", {
-      p_submission_id: id,
-      p_result: action === "pay_yes" ? "verified" : "rejected",
-      p_rejection_reason: action === "pay_no" ? "The transaction could not be verified in the receiving account." : null,
-      p_note: action === "pay_yes"
-        ? "Owner verified the transaction in the receiving account via Telegram."
-        : "Payment rejected by owner via Telegram.",
-    }));
-  } else if (action.startsWith("ful_")) {
-    const nextStatus = action.slice(4);
-    ({ error } = await admin.rpc("update_order_fulfilment_status", {
-      p_order_id: id, p_next_status: nextStatus, p_note: "Fulfilment updated by owner via Telegram.",
-    }));
-  } else if (action === "cod_paid") {
-    ({ error } = await admin.rpc("mark_cash_on_delivery_collected", {
-      p_order_id: id, p_note: "Cash on delivery collected and recorded by owner via Telegram.",
-    }));
-  } else if (action === "cancel_yes") {
-    ({ error } = await admin.rpc("cancel_order_and_release_reservations", {
-      p_order_id: id, p_reason: "Order cancelled by owner via Telegram.",
-    }));
-  }
-
-  if (error) {
+  const orderId = associatedOrderId ?? id;
+  const { data: beforeOrder, error: beforeError } = await admin.from("orders")
+    .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
+    .eq("id", orderId).maybeSingle();
+  if (beforeError || !beforeOrder) {
     await telegramCall(token, "answerCallbackQuery", {
-      callback_query_id: callback.id,
-      text: "Not applied. The order may have changed; check the live status in /admin.",
-      show_alert: true,
+      callback_query_id: callback.id, text: "Order not found or no longer available.", show_alert: true,
     });
     return NextResponse.json({ ok: true });
   }
 
-  const priorText = callback.message?.text ?? "Kundu Electronics order";
-  let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard> | undefined;
-  const completionMessages: Record<string, string> = {
-    stk_yes: "✅ <b>Stock confirmation saved.</b> The order is ready for its next payment step.",
-    stk_no: "⚠️ <b>Order marked as unfulfillable.</b> The customer order tracker has been updated.",
-    cod: "✅ <b>Cash-on-delivery order accepted.</b> The order is ready for processing.",
-    pay_yes: "✅ <b>Payment verified.</b> You confirmed the transfer in the receiving wallet.",
-    pay_no: "✖ <b>Payment rejected.</b> The submitted reference was not accepted.",
-    ful_processing: "✅ <b>Fulfilment moved to processing.</b>",
-    ful_packed: "✅ <b>Order marked packed.</b>",
-    ful_shipped: "✅ <b>Order marked shipped.</b> The 24-hour auto-delivery window starts from dispatch.",
-    ful_delivered: "🎉 <b>Order marked delivered.</b> The customer can now leave a review.",
-    cod_paid: "💵 <b>Cash-on-delivery collection recorded.</b>",
-    cancel_yes: "🛑 <b>Order cancelled.</b> Reserved stock was released and the customer tracker was updated.",
-    cancel_no: "↩️ <b>Cancellation dismissed.</b> The order remains active.",
-  };
-  let completionText = completionMessages[action] ?? "✅ <b>Action recorded.</b>";
-  const orderId = action.startsWith("pay_") ? associatedOrderId : id;
-  if (orderId) {
-    const { data: currentOrder } = await admin.from("orders")
-      .select("order_number,customer_phone,order_status,stock_status,payment_status,payment_preference,fulfilment_status")
-      .eq("id", orderId).maybeSingle();
-    if (currentOrder) {
-      const { data: pendingPayment } = await admin.from("payment_submissions")
-        .select("id").eq("order_id", orderId).eq("status", "pending_verification")
-        .order("submitted_at", { ascending: false }).limit(1).maybeSingle();
-      let siteOrigin = request.nextUrl.origin;
-      try {
-        if (process.env.NEXT_PUBLIC_SITE_URL) siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL).origin;
-      } catch { /* Keep the verified webhook request origin as a safe fallback. */ }
-      replyMarkup = buildTelegramOrderKeyboard({
-        id: orderId,
-        orderStatus: currentOrder.order_status,
-        stockStatus: currentOrder.stock_status,
-        paymentStatus: currentOrder.payment_status,
-        paymentPreference: currentOrder.payment_preference,
-        fulfilmentStatus: currentOrder.fulfilment_status,
-        paymentSubmissionId: pendingPayment?.id ?? null,
-        adminUrl: new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString(),
-        customerPhone: currentOrder.customer_phone,
-        orderNumber: currentOrder.order_number,
-      });
-      completionText += `\n\nCurrent status: <b>${currentOrder.order_status.replaceAll("_", " ")}</b> · <b>${currentOrder.fulfilment_status}</b>`;
+  const before = beforeOrder as OrderState;
+  let alreadyApplied = actionAlreadyApplied(action, before, paymentSubmissionStatus);
+  let staleAction = !alreadyApplied && actionIsStale(action, before, paymentSubmissionStatus);
+  let actionError = false;
+
+  if (!alreadyApplied && !staleAction && action !== "cancel_no") {
+    let error: { message?: string } | null = null;
+    if (action === "stk_yes" || action === "stk_no") {
+      ({ error } = await admin.rpc("confirm_order_stock", {
+        p_order_id: id,
+        p_available: action === "stk_yes",
+        p_note: action === "stk_yes" ? "Physical stock confirmed by owner via Telegram." : "Owner confirmed stock is unavailable via Telegram.",
+      }));
+    } else if (action === "cod") {
+      ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
+        p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
+      }));
+    } else if (action === "pay_yes" || action === "pay_no") {
+      ({ error } = await admin.rpc("verify_manual_payment", {
+        p_submission_id: id,
+        p_result: action === "pay_yes" ? "verified" : "rejected",
+        p_rejection_reason: action === "pay_no" ? "The transaction could not be verified in the receiving account." : null,
+        p_note: action === "pay_yes"
+          ? "Owner verified the transaction in the receiving account via Telegram."
+          : "Payment rejected by owner via Telegram.",
+      }));
+    } else if (action.startsWith("ful_")) {
+      const nextStatus = action.slice(4);
+      ({ error } = await admin.rpc("update_order_fulfilment_status", {
+        p_order_id: id, p_next_status: nextStatus, p_note: "Fulfilment updated by owner via Telegram.",
+      }));
+    } else if (action === "cod_paid") {
+      ({ error } = await admin.rpc("mark_cash_on_delivery_collected", {
+        p_order_id: id, p_note: "Cash on delivery collected and recorded by owner via Telegram.",
+      }));
+    } else if (action === "cancel_yes") {
+      ({ error } = await admin.rpc("cancel_order_and_release_reservations", {
+        p_order_id: id, p_reason: "Order cancelled by owner via Telegram.",
+      }));
+    }
+
+    if (error) {
+      const { data: afterOrder } = await admin.from("orders")
+        .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
+        .eq("id", orderId).maybeSingle();
+      let afterPaymentStatus = paymentSubmissionStatus;
+      if (action === "pay_yes" || action === "pay_no") {
+        const { data: paymentAfter } = await admin.from("payment_submissions")
+          .select("status").eq("id", id).maybeSingle();
+        afterPaymentStatus = paymentAfter?.status ?? null;
+      }
+      if (afterOrder) {
+        alreadyApplied = actionAlreadyApplied(action, afterOrder as OrderState, afterPaymentStatus);
+        staleAction = !alreadyApplied;
+      }
+      actionError = !alreadyApplied;
     }
   }
-  const updatedText = `${priorText.slice(0, 3500)}\n\n${completionText}`;
-  if (callback.message?.message_id) {
-    await telegramCall(token, "editMessageText", {
-      chat_id: chatId, message_id: callback.message.message_id,
-      text: updatedText, parse_mode: "HTML", disable_web_page_preview: true,
-      ...(replyMarkup ? { reply_markup: replyMarkup } : { reply_markup: { inline_keyboard: [] } }),
+
+  const [orderResult, itemsResult, paymentResult] = await Promise.all([
+    admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
+    admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
+    admin.from("payment_submissions").select("id").eq("order_id", orderId).eq("status", "pending_verification").order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (orderResult.error || !orderResult.data || itemsResult.error) {
+    await telegramCall(token, "answerCallbackQuery", {
+      callback_query_id: callback.id, text: "The order action was checked, but its current details could not be loaded.", show_alert: true,
     });
+    return NextResponse.json({ ok: true });
   }
+
+  const currentOrder = orderResult.data;
+  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+  const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString();
+  const completionNotes: Record<string, string> = {
+    stk_yes: "Stock confirmation saved. The next payment action is available.",
+    stk_no: "Order marked as unfulfillable and reserved stock released.",
+    cod: "Cash-on-delivery order accepted. The next delivery action is available.",
+    pay_yes: "Payment verified against the receiving wallet.",
+    pay_no: "Payment submission rejected.",
+    ful_processing: "Fulfilment moved to processing.",
+    ful_packed: "Order marked packed.",
+    ful_shipped: "Order marked shipped. The 24-hour auto-delivery window starts from dispatch.",
+    ful_delivered: "Order marked delivered. The customer can now leave a review.",
+    cod_paid: "Cash-on-delivery collection recorded.",
+    cancel_yes: "Order cancelled and reserved stock released.",
+    cancel_no: "Cancellation dismissed. The order remains active.",
+  };
+  const statusNote = actionError
+    ? "Action not applied. The current order state is shown below; use the refreshed controls."
+    : staleAction
+      ? "This button was out of date. No change was made; the current order state and next action are shown below."
+      : alreadyApplied
+        ? "This action was already applied. The current state and next available action are shown below."
+        : completionNotes[action] ?? "Order state refreshed.";
+
+  const keyboard = buildTelegramOrderKeyboard({
+    id: orderId,
+    orderStatus: currentOrder.order_status,
+    stockStatus: currentOrder.stock_status,
+    paymentStatus: currentOrder.payment_status,
+    paymentPreference: currentOrder.payment_preference,
+    fulfilmentStatus: currentOrder.fulfilment_status,
+    paymentSubmissionId: paymentResult.data?.id ?? null,
+    adminUrl,
+    customerPhone: currentOrder.customer_phone,
+    orderNumber: currentOrder.order_number,
+  });
+  const message = formatTelegramOrderMessage({
+    orderNumber: currentOrder.order_number,
+    customerName: currentOrder.customer_name,
+    customerPhone: currentOrder.customer_phone,
+    customerEmail: currentOrder.customer_email,
+    addressLine: currentOrder.delivery_address_line_1,
+    area: currentOrder.delivery_area,
+    city: currentOrder.delivery_city,
+    deliveryZone: currentOrder.delivery_zone_name_snapshot,
+    paymentPreference: currentOrder.payment_preference,
+    orderStatus: currentOrder.order_status,
+    stockStatus: currentOrder.stock_status,
+    paymentStatus: currentOrder.payment_status,
+    fulfilmentStatus: currentOrder.fulfilment_status,
+    subtotalBdt: Number(currentOrder.subtotal_bdt),
+    deliveryBdt: Number(currentOrder.delivery_charge_bdt),
+    totalBdt: Number(currentOrder.total_bdt),
+    createdAt: new Date(currentOrder.created_at).toLocaleString("en-BD", {
+      dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka",
+    }),
+    items: (itemsResult.data ?? []).map((item) => ({
+      name: item.product_name_snapshot,
+      variant: item.variant_name_snapshot,
+      sku: item.sku_snapshot,
+      quantity: Number(item.quantity),
+      lineTotalBdt: Number(item.line_total_bdt),
+    })),
+    adminUrl,
+    statusNote,
+  });
+
+  let currentMessageId = messageId ?? null;
+  let telegramUpdated = false;
+  if (currentMessageId) {
+    const edited = await editTelegramMessage(token, chatId, currentMessageId, message, keyboard);
+    telegramUpdated = edited.ok;
+    if (!telegramUpdated) {
+      await editTelegramReplyMarkup(token, chatId, currentMessageId, { inline_keyboard: [] });
+      currentMessageId = null;
+    }
+  }
+  if (!currentMessageId) {
+    const sent = await sendTelegramMessage(token, chatId, message, keyboard);
+    telegramUpdated = sent.ok && typeof sent.messageId === "number" && sent.messageId > 0;
+    currentMessageId = telegramUpdated ? sent.messageId ?? null : null;
+  }
+
+  if (telegramUpdated && currentMessageId) {
+    const now = new Date().toISOString();
+    const { error: ledgerError } = await admin.from("order_telegram_notifications").upsert({
+      order_id: orderId,
+      status: "sent",
+      sent_at: now,
+      telegram_message_id: currentMessageId,
+      failure_code: null,
+      updated_at: now,
+    }, { onConflict: "order_id" });
+    if (ledgerError) console.error("Telegram order message updated but notification ledger could not be synchronized.", ledgerError.code);
+  } else {
+    console.error("Telegram order message could not be refreshed after an order callback.");
+  }
+
+  const callbackText = actionError
+    ? "Not applied. The current order state is shown in the refreshed message."
+    : staleAction
+      ? "That button was out of date. The message now shows the current next step."
+      : alreadyApplied
+        ? "Already applied. The next available action has been refreshed."
+        : "Saved. The next available order action is ready.";
   await telegramCall(token, "answerCallbackQuery", {
     callback_query_id: callback.id,
-    text: action === "cancel_no" ? "Cancellation dismissed. Order remains active." : "Saved. Order status updated.",
+    text: telegramUpdated ? callbackText : "Order state checked, but Telegram could not refresh the message. Open /admin.",
+    show_alert: !telegramUpdated || actionError || staleAction,
   });
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }

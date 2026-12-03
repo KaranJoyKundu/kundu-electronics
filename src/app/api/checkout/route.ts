@@ -75,6 +75,7 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
     orderStatus: order.order_status,
     stockStatus: order.stock_status,
     paymentStatus: order.payment_status,
+    fulfilmentStatus: order.fulfilment_status,
     subtotalBdt: Number(order.subtotal_bdt),
     deliveryBdt: Number(order.delivery_charge_bdt),
     totalBdt: Number(order.total_bdt),
@@ -96,13 +97,16 @@ async function notifyTelegramOrder(admin: NonNullable<ReturnType<typeof createAd
     customerPhone: order.customer_phone,
     orderNumber: order.order_number,
   }));
+  const delivered = result.ok && typeof result.messageId === "number" && result.messageId > 0;
+  const updatedAt = new Date().toISOString();
   await admin.from("order_telegram_notifications").update({
-    status: result.ok ? "sent" : "failed",
-    sent_at: result.ok ? new Date().toISOString() : null,
-    failure_code: result.failureCode ?? null,
-    updated_at: new Date().toISOString(),
+    status: delivered ? "sent" : "failed",
+    sent_at: delivered ? updatedAt : null,
+    telegram_message_id: delivered ? result.messageId : null,
+    failure_code: delivered ? null : result.failureCode ?? "telegram-message-id-missing",
+    updated_at: updatedAt,
   }).eq("id", notificationId);
-  if (!result.ok) console.warn("Telegram order notification delivery failed:", result.failureCode);
+  if (!delivered) console.warn("Telegram order notification delivery failed:", result.failureCode ?? "telegram-message-id-missing");
 }
 
 export async function POST(request: NextRequest) {

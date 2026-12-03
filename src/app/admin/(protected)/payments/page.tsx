@@ -7,6 +7,7 @@ import { formatPriceBdt } from "@/lib/format";
 import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Payment verification · Admin" };
+export const maxDuration = 30;
 
 export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, principal, supabase] = await Promise.all([searchParams, getStorePrincipal(), createServerSupabaseClient()]);
@@ -24,7 +25,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
   const previous = rows.filter((payment) => payment.status !== "pending_verification");
   return <section className="admin-page">
     <div className="admin-page-heading"><div><span className="section-kicker">ADMIN ONLY</span><h1>Payment verification</h1><p>Verify each transaction against the receiving wallet before approving it. A submitted transaction ID is not proof of payment.</p></div><span className="admin-page-count">{pending.length} awaiting review</span></div>
-    {result ? <p className={result === "saved" ? "admin-result-success" : "admin-result-error"} role="status">{result === "saved" ? "Payment decision recorded in the audit history." : "The payment decision failed. Only pending submissions can be reviewed."}</p> : null}
+    {result ? <p className={result === "saved" ? "admin-result-success" : "admin-result-error"} role={result === "saved" ? "status" : "alert"}>{result === "saved" ? "Payment decision recorded. The Telegram order notification is being updated." : result === "saved-telegram-sync-warning" ? "The payment decision was saved, but Telegram could not be refreshed. Open the order in Admin → Orders to retry its notification." : result === "payment-state-changed" ? "This payment submission has already been processed. Refresh to see its current state." : "The payment decision failed. Only pending submissions can be reviewed."}</p> : null}
     <div className="admin-table-wrap">
       <table className="admin-table">
         <thead><tr><th>Submitted</th><th>Order</th><th>Method</th><th>Sender</th><th>Transaction ID</th><th className="admin-number-cell">Amount</th><th>Review</th></tr></thead>

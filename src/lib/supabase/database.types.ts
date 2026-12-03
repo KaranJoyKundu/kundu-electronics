@@ -537,6 +537,7 @@ export type Database = {
           order_id: string
           status: "sending" | "sent" | "failed"
           sent_at: string | null
+          telegram_message_id: number | null
           failure_code: string | null
           created_at: string
           updated_at: string
@@ -546,6 +547,7 @@ export type Database = {
           order_id: string
           status?: "sending" | "sent" | "failed"
           sent_at?: string | null
+          telegram_message_id?: number | null
           failure_code?: string | null
           created_at?: string
           updated_at?: string
@@ -555,6 +557,7 @@ export type Database = {
           order_id?: string
           status?: "sending" | "sent" | "failed"
           sent_at?: string | null
+          telegram_message_id?: number | null
           failure_code?: string | null
           created_at?: string
           updated_at?: string

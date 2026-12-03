@@ -70,6 +70,19 @@ test("Telegram keyboard advances COD and fulfilment actions in order", () => {
   assert.ok(delivery?.inline_keyboard.flat().some((button) => "callback_data" in button && button.callback_data === `ful_shipped:${id}`));
 });
 
+test("Telegram order status refresh includes current fulfilment and escapes its status note", () => {
+  const message = formatTelegramOrderMessage({
+    orderNumber: "KE-777", customerName: "Joy", customerPhone: "+8801712345678",
+    addressLine: "Campus", city: "Khulna", orderStatus: "confirmed", stockStatus: "reserved",
+    paymentStatus: "not_submitted", paymentPreference: "cash_on_delivery", fulfilmentStatus: "shipped",
+    subtotalBdt: 500, deliveryBdt: 0, totalBdt: 500, createdAt: "today", items: [],
+    adminUrl: "https://shop.example/admin/orders", statusNote: "<script>status</script>",
+  });
+  assert.ok(message.includes("Fulfilment status: shipped"));
+  assert.ok(message.includes("&lt;script&gt;status&lt;/script&gt;"));
+  assert.ok(!message.includes("<script>"));
+});
+
 test("Telegram keyboard verifies only pending payment submissions", () => {
   const id = "33333333-3333-4333-8333-333333333333";
   const keyboard = buildTelegramOrderKeyboard({
@@ -91,6 +104,20 @@ test("Telegram keyboard verifies only pending payment submissions", () => {
     keyboard?.inline_keyboard.flat().some(button => "callback_data" in button && button.callback_data.startsWith("cancel_")) ?? false,
     false,
   );
+});
+
+test("Confirmed COD orders expose the next fulfilment action", () => {
+  const id = "66666666-6666-4666-8666-666666666666";
+  const keyboard = buildTelegramOrderKeyboard({
+    id, orderStatus: "confirmed", stockStatus: "reserved",
+    paymentStatus: "not_submitted", paymentPreference: "cash_on_delivery",
+    fulfilmentStatus: "unfulfilled",
+  });
+  const actions = keyboard.inline_keyboard.flat()
+    .filter((button): button is { text: string; callback_data: string } => "callback_data" in button)
+    .map((button) => button.callback_data);
+  assert.ok(actions.includes(`ful_processing:${id}`));
+  assert.ok(!actions.some((action) => action.startsWith("cod:")));
 });
 
 test("Telegram keyboard hides cancellation after shipment or delivery", () => {

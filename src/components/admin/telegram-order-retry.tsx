@@ -11,6 +11,10 @@ type Props = {
 
 function explainFailure(code?: string | null): string {
   if (!code) return "Delivery failed. Retry the notification.";
+  if (code === "telegram-not-configured") return "Telegram bot settings are missing from this deployment. Check the bot token and private chat ID.";
+  if (code === "server-database-unavailable") return "The server could not connect to the order database.";
+  if (code === "order-snapshot-unavailable") return "The latest order details could not be loaded. Refresh and retry.";
+  if (code === "notification-ledger-update-failed") return "Telegram received the message, but the delivery record could not be updated. Refresh the order before retrying.";
   if (code === "missing-bot-token-and-chat-id") return "This order’s first alert ran before Production Telegram was configured. Retry it now.";
   if (code === "missing-bot-token") return "The Telegram bot token is missing from this deployment.";
   if (code === "missing-chat-id") return "The Telegram chat ID is missing from this deployment.";
