@@ -8,7 +8,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.admin_profiles ap
@@ -19,7 +19,7 @@ as $
         '0fad0247687a068c393665b53d40ed9a7ce0a9a8162a4a440a6a3911a3580371'
       )
   );
-$;
+$$;
 
 create or replace function public.is_store_staff()
 returns boolean
