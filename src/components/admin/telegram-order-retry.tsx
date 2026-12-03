@@ -11,7 +11,7 @@ type Props = {
 
 function explainFailure(code?: string | null): string {
   if (!code) return "Delivery failed. Retry the notification.";
-  if (code === "missing-bot-token-and-chat-id") return "Telegram credentials are missing from this deployment.";
+  if (code === "missing-bot-token-and-chat-id") return "This order’s first alert ran before Production Telegram was configured. Retry it now.";
   if (code === "missing-bot-token") return "The Telegram bot token is missing from this deployment.";
   if (code === "missing-chat-id") return "The Telegram chat ID is missing from this deployment.";
   if (code === "http-401" || code === "telegram-401") return "Telegram rejected the bot token. Update the server-side token in Vercel.";
