@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { initialAdminLoginState, requestAdminSignIn } from "@/app/admin/login/actions";
+import { requestAdminSignIn, type AdminLoginState } from "@/app/admin/login/actions";
+
+const initialAdminLoginState: AdminLoginState = {
+  message: "",
+  submitted: false,
+};
 
 export function AdminLoginForm() {
   const [state, formAction, isPending] = useActionState(requestAdminSignIn, initialAdminLoginState);
