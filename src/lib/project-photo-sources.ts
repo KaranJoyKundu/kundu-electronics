@@ -1,4 +1,4 @@
-/** Central source URLs reused by project artwork and the matching kit tiers. */
+/** Local optimized project artwork, shared by the showcase and all Soccer Bot kit tiers. */
 export const PROJECT_PHOTO_SOURCES = {
-  soccerbot: "https://www.aiub.edu/Files/Uploads/webp/botcompetition06.webp",
+  soccerbot: "/images/projects/soccer-bot.webp",
 } as const;

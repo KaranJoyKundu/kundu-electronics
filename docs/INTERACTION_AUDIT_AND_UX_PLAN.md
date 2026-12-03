@@ -17,7 +17,7 @@
 ## Route and control inventory
 
 ### Public storefront
-- `/` — hero links to Projects and Support; a five-project showcase that auto-advances every four seconds and remains user-scrollable; rotating catalogue picks; catalogue, project, contact and review links.
+- `/` — hero links to Projects and Support; a five-project showcase that auto-advances every four seconds, makes each full card navigate to its project page, and links to Explore more projects; rotating catalogue picks with an Explore more items link below the list; catalogue, contact and review links.
 - `/shop` — search, category/availability/price filters, sorting, pagination, product links and add-to-cart actions. Each add/update should expose cart feedback.
 - `/products/[slug]` — product/variant selection, quantity and add-to-cart. Invalid or unavailable options must be explained; successful add must confirm the item and quantity.
 - `/projects` — project detail cards, kit tier links, product add-to-cart controls and the Bee Biped bill of materials. Cards and nested media must stay within the mobile viewport.
@@ -65,7 +65,7 @@ Every submitted order notification should include:
 
 - The admin fulfilment form exposed all four statuses regardless of the current status. Resolved: the page now offers only the next legal step and gives a specific stale/not-ready result; database sequencing remains unchanged.
 - Both the Gmail owner account and the KUET student email hash were in the original allowlist. Resolved: app login/server principal checks and the live database `has_store_role()` helper now allow only the owner Gmail hash (migration `20261203100552_restrict_store_admin_to_owner_gmail` applied and verified).
-- The homepage showcase displayed unnecessary scroll/swipe instruction text and did not auto-advance. Resolved in this update: the instruction text is removed and the native scroll-snap strip advances every four seconds, pauses during hover/focus/touch, and respects reduced-motion preferences.
+- The homepage showcase displayed unnecessary scroll/swipe instruction text and did not auto-advance reliably. Resolved in the follow-up: the instruction text is removed, the transform-based carousel advances every four seconds without hover/focus pauses, each whole project card is a single project link, and reduced-motion preferences are respected.
 - The last overriding `.footer-brand span` rule used dark ink on the dark footer. Resolved: the footer wordmark now uses a light high-contrast colour.
 - Project cards already switched to one column, but project sub-content also needed defensive sizing. Resolved in this branch: card/detail/kit/BOM containers receive `min-width:0` and max-width constraints, and wide BOM content scrolls inside its own wrapper.
 

@@ -32,8 +32,7 @@ function LiveProjectPhoto({ projectKey, productName }: { projectKey: keyof typeo
   const photo = PROJECT_LIVE_BUILD_PHOTOS[projectKey];
   return (
     <div className="project-artwork project-artwork-real-photo catalogue-live-project-photo" role="img" aria-label={productName + ": same project image used in Projects / Live Builds"}>
-      <img src={photo.src} alt={photo.alt} loading="lazy" />
-      <span className="project-artwork-caption">SAME PHOTO AS PROJECTS / LIVE BUILDS</span>
+      <img className={projectKey === "soccerbot" ? "soccerbot-photo" : undefined} src={photo.src} alt={photo.alt} loading="lazy" />
     </div>
   );
 }

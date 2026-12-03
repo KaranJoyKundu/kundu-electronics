@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 
 const projects: Array<{ kind: ProjectKind; title: string; label: string; detail: string; href: string }> = [
@@ -13,42 +13,16 @@ const projects: Array<{ kind: ProjectKind; title: string; label: string; detail:
 ];
 
 export function HomeProjectShowcase() {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const pointerInsideRef = useRef(false);
-  const focusInsideRef = useRef(false);
-  const touchActiveRef = useRef(false);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const advance = () => {
-      if (document.hidden || pointerInsideRef.current || focusInsideRef.current || touchActiveRef.current) return;
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setActiveIndex((current) => (current + 1) % projects.length);
+    }, 4_000);
 
-      const slides = Array.from(viewport.querySelectorAll<HTMLElement>(".project-showcase-slide"));
-      if (slides.length < 2) return;
-
-      const viewportLeft = viewport.getBoundingClientRect().left;
-      let activeIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-
-      slides.forEach((slide, index) => {
-        const distance = Math.abs(slide.getBoundingClientRect().left - viewportLeft);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          activeIndex = index;
-        }
-      });
-
-      const nextSlide = slides[(activeIndex + 1) % slides.length];
-      const nextLeft = viewport.scrollLeft
-        + nextSlide.getBoundingClientRect().left
-        - viewportLeft;
-
-      viewport.scrollTo({ left: nextLeft, behavior: "smooth" });
-    };
-
-    const intervalId = window.setInterval(advance, 4_000);
     return () => window.clearInterval(intervalId);
   }, []);
 
@@ -58,39 +32,35 @@ export function HomeProjectShowcase() {
         <span>PROJECTS / LIVE BUILDS</span>
       </div>
       <div
-        ref={viewportRef}
         className="project-showcase-viewport"
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured projects"
-        tabIndex={0}
-        onMouseEnter={() => { pointerInsideRef.current = true; }}
-        onMouseLeave={() => { pointerInsideRef.current = false; }}
-        onFocusCapture={() => { focusInsideRef.current = true; }}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            focusInsideRef.current = false;
-          }
-        }}
-        onTouchStart={() => { touchActiveRef.current = true; }}
-        onTouchEnd={() => { touchActiveRef.current = false; }}
-        onTouchCancel={() => { touchActiveRef.current = false; }}
       >
-        <div className="project-showcase-track">
+        <div
+          className="project-showcase-track"
+          style={{ transform: `translateX(-${activeIndex * 20}%)` }}
+        >
           {projects.map((project) => (
-            <article className="project-showcase-slide" key={project.kind}>
-              <Link className="project-showcase-art-link" href={project.href} aria-label={`Open ${project.title} project details`}>
-                <ProjectArtwork kind={project.kind} />
-              </Link>
+            <Link
+              className="project-showcase-slide"
+              href={project.href}
+              key={project.kind}
+              aria-label={`Open ${project.title} project details`}
+            >
+              <ProjectArtwork kind={project.kind} showSourceLink={false} />
               <div className="project-showcase-copy">
                 <span className="project-showcase-label">{project.label}</span>
-                <h2><Link href={project.href}>{project.title}</Link></h2>
+                <h2>{project.title}</h2>
                 <p>{project.detail}</p>
-                <Link className="underlined-link" href={project.href}>Explore this project →</Link>
+                <span className="underlined-link">Explore this project →</span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
+      </div>
+      <div className="home-explore-row">
+        <Link className="home-explore-link" href="/projects">Explore more projects <span aria-hidden="true">→</span></Link>
       </div>
     </section>
   );
