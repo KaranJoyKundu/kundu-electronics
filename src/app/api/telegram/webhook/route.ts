@@ -86,13 +86,21 @@ function actionIsStale(action: string, order: OrderState, paymentStatus?: string
     const target = action.slice(4);
     return order.fulfilment_status !== target && next[order.fulfilment_status] !== target;
   }
-  if (action === "cod" && order.order_status !== "awaiting_payment") return true;
-  if ((action === "pay_yes" || action === "pay_no") && paymentStatus !== "pending_verification") return true;
+  if (action === "cod") {
+    return order.order_status !== "awaiting_payment"
+      || order.payment_preference !== "cash_on_delivery"
+      || order.payment_status !== "not_submitted"
+      || !["reserved", "confirmed_untracked"].includes(order.stock_status);
+  }
+  if ((action === "pay_yes" || action === "pay_no")
+    && (paymentStatus !== "pending_verification" || order.order_status !== "awaiting_payment")) return true;
   if (action === "stk_yes" || action === "stk_no") {
     return order.order_status !== "pending_stock_confirmation" || order.stock_status !== "pending_confirmation";
   }
   if (action === "cod_paid") {
-    return order.payment_preference !== "cash_on_delivery" || order.fulfilment_status !== "delivered";
+    return order.payment_preference !== "cash_on_delivery"
+      || order.fulfilment_status !== "delivered"
+      || order.payment_status !== "not_submitted";
   }
   if (action === "cancel_yes") return order.order_status === "cancelled";
   return false;
