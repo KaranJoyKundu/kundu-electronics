@@ -56,7 +56,7 @@ async function telegramCall(token: string, method: string, payload: Record<strin
 
 function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?: string | null): boolean {
   if (action === "stk_yes") {
-    return order.order_status === "awaiting_payment"
+    return ["awaiting_payment", "confirmed"].includes(order.order_status)
       && ["reserved", "confirmed_untracked"].includes(order.stock_status);
   }
   if (action === "stk_no") return order.order_status === "cancelled" && order.stock_status === "unavailable";
@@ -72,7 +72,7 @@ function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?:
       && order.payment_preference === "cash_on_delivery" && order.payment_status === "verified";
   }
   if (action === "cancel_yes") return order.order_status === "cancelled";
-  return action === "cancel_no";
+  return false;
 }
 
 function actionIsStale(action: string, order: OrderState, paymentStatus?: string | null): boolean {
