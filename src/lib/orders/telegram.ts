@@ -127,6 +127,9 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
       rows.push([{ text: "💵 Mark COD collected", callback_data: `cod_paid:${order.id}` }]);
     }
   }
+  if (order.orderStatus !== "cancelled") {
+    rows.push([{ text: "Cancel order…", callback_data: `cancel_prompt:${order.id}` }]);
+  }
   return rows.length ? { inline_keyboard: rows } : undefined;
 }
 
