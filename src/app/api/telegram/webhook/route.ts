@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { buildTelegramOrderKeyboard } from "@/lib/orders/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -121,12 +122,37 @@ export async function POST(request: NextRequest) {
   }
 
   const priorText = callback.message?.text ?? "Kundu Electronics order";
-  const updatedText = `${priorText.slice(0, 3700)}\n\n✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.`;
+  let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard>;
+  let completionText = "✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.";
+  const orderId = action.startsWith("pay_") ? null : id;
+  if (orderId) {
+    const { data: currentOrder } = await admin.from("orders")
+      .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
+      .eq("id", orderId).maybeSingle();
+    if (currentOrder) {
+      const { data: pendingPayment } = await admin.from("payment_submissions")
+        .select("id").eq("order_id", orderId).eq("status", "pending_verification")
+        .order("submitted_at", { ascending: false }).limit(1).maybeSingle();
+      replyMarkup = buildTelegramOrderKeyboard({
+        id: orderId,
+        orderStatus: currentOrder.order_status,
+        stockStatus: currentOrder.stock_status,
+        paymentStatus: currentOrder.payment_status,
+        paymentPreference: currentOrder.payment_preference,
+        fulfilmentStatus: currentOrder.fulfilment_status,
+        paymentSubmissionId: pendingPayment?.id ?? null,
+      });
+      completionText += `\n\nCurrent status: <b>${currentOrder.order_status.replaceAll("_", " ")}</b> · <b>${currentOrder.fulfilment_status}</b>`;
+    }
+  } else {
+    completionText = "✅ <b>Payment decision recorded.</b> The customer order tracker has been updated.";
+  }
+  const updatedText = `${priorText.slice(0, 3500)}\n\n${completionText}`;
   if (callback.message?.message_id) {
     await telegramCall(token, "editMessageText", {
       chat_id: chatId, message_id: callback.message.message_id,
       text: updatedText, parse_mode: "HTML", disable_web_page_preview: true,
-      reply_markup: { inline_keyboard: [] },
+      ...(replyMarkup ? { reply_markup: replyMarkup } : { reply_markup: { inline_keyboard: [] } }),
     });
   }
   await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Saved. Customer order status updated." });
