@@ -112,3 +112,8 @@ Every submitted order notification should include:
 - No customer order was created or changed during this implementation.
 
 The audit and implementation are complete; the code rollout is waiting on the hosting provider's deployment quota. External side effects that require the owner’s real Telegram chat, customer session or live wallet are not described as tested unless actually exercised.
+
+
+## First-party image delivery
+
+All project artwork is served from committed local paths under `public/images/projects`. The catalogue uses the SKU manifest under `src/lib/product-image-paths.ts`; public data adapters do not issue signed Storage URLs. Customer avatars are delivered through an authenticated same-origin proxy. External links remain only for navigation and source/rights attribution, never for runtime image bytes.

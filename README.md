@@ -13,12 +13,19 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 - Supabase has 21 public tables with RLS enabled and two private storage buckets. Generated database types are in `src/lib/supabase/database.types.ts`.
 - Protected admin routes cover products, categories, image uploads, variants, inventory, orders, payment verification and store settings. Public admin registration is disabled; an owner-provisioned Supabase user and role are required.
 
+## First-party image hosting
+
+- Customer-facing product and project images are committed under `public/` and served from the Kundu Electronics deployment origin. SKU-based product image paths are authoritative; database image URLs and Supabase signed URLs are never rendered by public catalogue components or APIs.
+- Bee Biped gallery photos are copied into `public/images/projects/bee-biped/`. LFR, RC Speed Battle and Drone use original local project illustrations. Soccer Bot uses the locally stored WebP. Project kit tiers reuse the same local artwork as their project page.
+- Customer profile avatars are streamed through the authenticated same-origin `/api/account/avatar` route; the browser never receives a Supabase Storage URL.
+- New storefront images must be added to `public/`, included in the local manifest, and covered by the image-hosting tests. Supabase private image uploads remain an admin intake/archive workflow and are not published by temporary signed URLs.
+
 ## Project showcase and catalogue imagery
 
 - The `PROJECTS / LIVE BUILDS` showcase displays project imagery for Bee Biped, Line Follower, Soccer Bot, RC Speed Battle and Drone. Project cards identify the build rather than labelling the pictures as references.
 - Image reuse permission for the project showcase imagery was confirmed by the owner.
 - Under `SHOP PICKS → From the catalogue`, kit-photo fallbacks reuse the matching project artwork: LFR Tier 1/2/3 → Line Follower; Soccer Bot Tier 1/2/3 → Soccer Bot; RC Tier 1/2/3 → RC Speed Battle.
-- All Soccer Bot placements, including `SB-T1`, `SB-T2` and `SB-T3` product detail pages and cards, use the locally stored original Soccer Bot illustration at `public/images/projects/soccer-bot.webp` so every tier displays the same reliable image. This image takes precedence over per-tier product photos.
+- All Soccer Bot placements, including `SB-T1`, `SB-T2` and `SB-T3` product detail pages and cards, use the locally stored image at `public/images/projects/soccer-bot.webp`.
 - For other kit categories, uploaded product images and SKU-specific catalogue images keep precedence over the project-artwork fallback.
 
 ## Website orders, WhatsApp and delivery

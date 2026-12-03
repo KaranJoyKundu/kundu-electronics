@@ -7,6 +7,7 @@ import { ProductPhoto } from "@/components/product-photo";
 import { getPublicCheckoutConfig, getStorefrontProductsBySkus } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { business } from "@/config/business";
+import { PROJECT_PHOTO_SOURCES } from "@/lib/project-photo-sources";
 
 export const metadata: Metadata = {
   title: "Projects & robot kits",
@@ -74,9 +75,9 @@ export default async function ProjectsPage() {
           <p>Bluetooth-controlled, six-servo walking robot with an LED-matrix face, distance sensing and a custom 3D-printed body. Parts below are matched to the current shop catalogue. <a className="underlined-link" href={projectTypes[0].external} target="_blank" rel="noreferrer">View source on GitHub ↗</a></p>
         </div>
         <div className="bee-build-gallery" aria-label="Bee Biped build photos">
-          <figure><Image src="https://raw.githubusercontent.com/KaranJoyKundu/portfolio/main/public/images/bee/photo1.jpg" alt="Bee completed robot standing on a table beside detached 3D-printed parts" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Completed working prototype</figcaption></figure>
-          <figure><Image src="https://raw.githubusercontent.com/KaranJoyKundu/portfolio/main/public/images/bee/20260819_141629.jpg" alt="Bee internal torso wiring, Arduino Nano, servo connections and parallel battery pack" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Internal electronics and wiring</figcaption></figure>
-          <figure><Image src="https://raw.githubusercontent.com/KaranJoyKundu/portfolio/main/public/images/bee/20260819_142150.jpg" alt="Close-up of the robot's 3D-printed hat" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Custom 3D-printed details</figcaption></figure>
+          <figure><Image src={PROJECT_PHOTO_SOURCES.bee} alt="Bee completed robot standing on a table beside detached 3D-printed parts" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Completed working prototype</figcaption></figure>
+          <figure><Image src={PROJECT_PHOTO_SOURCES.beeElectronics} alt="Bee internal torso wiring, Arduino Nano, servo connections and parallel battery pack" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Internal electronics and wiring</figcaption></figure>
+          <figure><Image src={PROJECT_PHOTO_SOURCES.beeDetails} alt="Close-up of the robot's 3D-printed hat" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Custom 3D-printed details</figcaption></figure>
         </div>
         <div className="bee-project-facts">
           <p><strong>Built for:</strong> a hands-on robotics demonstration at Khulna City College, delivered on 19 August 2026.</p>

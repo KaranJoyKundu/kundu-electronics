@@ -75,7 +75,8 @@
 - Remove arbitrary database `imageSrc` precedence from `ProductPhoto`.
 - Update storefront server data, product detail data, API search responses, cart payloads, and any other public adapters to map SKU to local paths without signing Supabase object URLs.
 - Retain the existing local original files and preview derivatives. Verify all 211 SKU paths resolve.
-- Audit CSS backgrounds, Open Graph/social image metadata, favicons, and any remaining `<img>`/Next Image sources.
+- Audit CSS backgrounds, Open Graph/social image metadata, favicons, account avatars, and any remaining `<img>`/Next Image sources.
+- Proxy customer avatar bytes through the authenticated same-origin API so the browser does not request Supabase Storage directly.
 
 ### Phase D — security and regression guardrails
 - Add a test that recursively scans runtime source (excluding docs, test fixtures, external navigation links, and attribution/rights metadata) for external image hosts and rejects remote `src`, CSS image URLs, and image-domain allowlists.

@@ -3,6 +3,7 @@ import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { jsonError } from "@/lib/security/request";
 import { parseCatalogSearchRows } from "@/lib/supabase/catalog-search";
 import { parseCatalogProductsQuery } from "@/lib/catalog/query";
+import { getLocalProductImagePath } from "@/lib/product-image-paths";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 24;
@@ -41,13 +42,6 @@ export async function GET(request: NextRequest) {
   const rows = parseCatalogSearchRows(data);
   const hasMore = page < totalPages;
   const visibleRows = rows.slice(0, PAGE_SIZE);
-  const paths = visibleRows.flatMap((row) => typeof row.primary_image_path === "string" ? [row.primary_image_path] : []);
-  const imageUrls = new Map<string, string>();
-  if (paths.length) {
-    const signed = await supabase.storage.from("product-images").createSignedUrls(paths, 60 * 60);
-    for (const item of signed.data ?? []) if (item.path && item.signedUrl) imageUrls.set(item.path, item.signedUrl);
-  }
-
   const products = visibleRows.map((row) => ({
     id: row.id,
     sku: row.sku ?? "",
@@ -58,9 +52,7 @@ export async function GET(request: NextRequest) {
     priceBdt: row.price_bdt === null ? null : Number(row.price_bdt),
     categorySlug: row.category_slug,
     availability: row.public_availability,
-    images: typeof row.primary_image_path === "string" && imageUrls.has(row.primary_image_path)
-      ? [{ src: imageUrls.get(row.primary_image_path)!, alt: row.name }]
-      : [],
+    images: getLocalProductImagePath(row.sku) ? [{ src: getLocalProductImagePath(row.sku)!, alt: row.name }] : [],
     published: true,
     updatedAt: "",
   }));

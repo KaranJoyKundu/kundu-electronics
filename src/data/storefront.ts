@@ -1,6 +1,7 @@
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { parseHmacSecret } from "@/lib/checkout/security";
+import { getLocalProductImagePath } from "@/lib/product-image-paths";
 import type { Category, Product, ProductAvailability, ProductVariant } from "@/lib/catalog/types";
 import { getPublishedCategories, getPublishedProducts } from "@/data/catalogue";
 import { parsePublicPaymentMethods, type ConfiguredPaymentMethod } from "@/lib/checkout/payment-methods";
@@ -9,6 +10,11 @@ const availabilityValues = new Set<ProductAvailability>([
   "unknown", "in_stock", "low_stock", "out_of_stock", "availability_on_request",
   "backorder", "discontinued", "build_to_order",
 ]);
+
+function localProductImages(sku: string | null | undefined, name: string) {
+  const src = getLocalProductImagePath(sku);
+  return src ? [{ src, alt: name }] : [];
+}
 
 function safeAvailability(value: unknown): ProductAvailability {
   return typeof value === "string" && availabilityValues.has(value as ProductAvailability)
@@ -53,38 +59,6 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
 
   const productRows = productResult.data ?? [];
   const productIds = productRows.map((row) => row.id);
-  let imageRows: Array<{ id: string; product_id: string; storage_path: string; alt_text: string; sort_order: number; is_primary: boolean }> = [];
-  if (productIds.length > 0) {
-    const imageResult = await supabase
-      .from("catalog_product_images")
-      .select("id,product_id,storage_path,alt_text,sort_order,is_primary")
-      .in("product_id", productIds)
-      .order("is_primary", { ascending: false })
-      .order("sort_order");
-    if (!imageResult.error) imageRows = imageResult.data ?? [];
-  }
-
-  const signedByPath = new Map<string, string>();
-  if (imageRows.length > 0) {
-    const signedResult = await supabase.storage.from("product-images").createSignedUrls(
-      imageRows.map((row) => row.storage_path), 60 * 60,
-    );
-    if (!signedResult.error) {
-      for (const item of signedResult.data ?? []) {
-        if (item.path && item.signedUrl) signedByPath.set(item.path, item.signedUrl);
-      }
-    }
-  }
-
-  const imagesByProduct = new Map<string, Product["images"]>();
-  for (const image of imageRows) {
-    const signedUrl = signedByPath.get(image.storage_path);
-    if (!signedUrl) continue;
-    const existing = imagesByProduct.get(image.product_id) ?? [];
-    existing.push({ src: signedUrl, alt: image.alt_text });
-    imagesByProduct.set(image.product_id, existing);
-  }
-
   const products: Product[] = productRows.flatMap((row) => {
     const category = categoryById.get(row.category_id);
     const price = row.price_bdt === null ? null : Number(row.price_bdt);
@@ -100,7 +74,7 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
       priceBdt: price,
       categorySlug: category.slug,
       availability: safeAvailability(row.public_availability),
-      images: imagesByProduct.get(row.id) ?? [],
+      images: localProductImages(row.sku, row.name),
       published: true,
       orderable: row.orderable === true,
       updatedAt: row.published_at ?? "",
@@ -163,20 +137,13 @@ export async function getStorefrontProduct(slug: string): Promise<Product | null
   if (error || !row) return null;
   const priceBdt = row.price_bdt === null ? null : Number(row.price_bdt);
   if (priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0)) return null;
-  const [{ data: category }, { data: images }] = await Promise.all([
-    supabase.from("catalog_categories").select("slug").eq("id", row.category_id).maybeSingle(),
-    supabase.from("catalog_product_images").select("storage_path,alt_text,sort_order,is_primary")
-      .eq("product_id", row.id).order("is_primary", { ascending: false }).order("sort_order"),
-  ]);
+  const { data: category } = await supabase.from("catalog_categories").select("slug").eq("id", row.category_id).maybeSingle();
   if (!category) return null;
-  const imageRows = images ?? [];
-  const signed = imageRows.length ? await supabase.storage.from("product-images").createSignedUrls(imageRows.map((image) => image.storage_path), 60 * 60) : { data: [], error: null };
-  const urls = new Map((signed.data ?? []).flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
   return {
     id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name, brand: row.brand ?? undefined,
     summary: row.short_description ?? undefined, description: row.description ?? undefined,
     priceBdt, categorySlug: category.slug, availability: safeAvailability(row.public_availability),
-    images: imageRows.flatMap((image) => urls.has(image.storage_path) ? [{ src: urls.get(image.storage_path)!, alt: image.alt_text }] : []),
+    images: localProductImages(row.sku, row.name),
     published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
   };
 }

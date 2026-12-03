@@ -67,7 +67,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   if (!db) return <p className="account-empty-state">Customer account services are unavailable. Please try again later.</p>;
 
   const currentOrders = orders.filter((order) => order.order_status !== "cancelled" && order.fulfilment_status !== "delivered");
-  const avatarUrl = profile?.avatar_path ? db.storage.from("customer-avatars").getPublicUrl(profile.avatar_path).data.publicUrl : null;
+  const avatarUrl = profile?.avatar_path ? "/api/account/avatar?path=" + encodeURIComponent(profile.avatar_path) : null;
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

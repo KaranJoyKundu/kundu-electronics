@@ -212,3 +212,9 @@ export const PRODUCT_IMAGE_PATHS: Record<string, string> = {
   "P210": "/product-images/originals/P210/P210--3w-4-speaker-large--01.jpg",
   "P211": "/product-images/originals/P211/P211--dfplayer-mini--01.jpg",
 };
+
+/** Return only committed same-origin assets; never accept database-provided URLs. */
+export function getLocalProductImagePath(sku: string | null | undefined): string | undefined {
+  if (!sku || !Object.hasOwn(PRODUCT_IMAGE_PATHS, sku)) return undefined;
+  return PRODUCT_IMAGE_PATHS[sku];
+}

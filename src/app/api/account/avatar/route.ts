@@ -21,3 +21,22 @@ export async function POST(request:NextRequest){
  if(uploadError)return jsonError(503,"Profile photo upload failed. Please try again.");
  return NextResponse.json({path},{headers:{"Cache-Control":"no-store"}});
 }
+
+/** Serve customer avatars through this application origin; Storage URLs never reach the browser. */
+export async function GET(request: NextRequest) {
+ const path = request.nextUrl.searchParams.get("path") ?? "";
+ if (!path || path.length > 240 || path.includes("..") || path.startsWith("/") || path.includes("\\\\")) return jsonError(400, "Profile photo path is invalid.");
+ const client = await createServerSupabaseClient();
+ if (!client) return jsonError(503, "Account services are not configured.");
+ const { data: { user }, error } = await client.auth.getUser();
+ if (error || !user || !path.startsWith(user.id + "/")) return jsonError(404, "Profile photo was not found.");
+ const admin = createAdminSupabaseClient();
+ if (!admin) return jsonError(503, "Secure photo storage is not configured.");
+ const { data, error: signError } = await admin.storage.from("customer-avatars").createSignedUrl(path, 60);
+ if (signError || !data?.signedUrl) return jsonError(404, "Profile photo was not found.");
+ const upstream = await fetch(data.signedUrl, { cache: "no-store" });
+ if (!upstream.ok) return jsonError(404, "Profile photo was not found.");
+ const contentType = upstream.headers.get("content-type")?.split(";")[0]?.toLowerCase() ?? "";
+ if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(contentType)) return jsonError(415, "Profile photo format is not supported.");
+ return new Response(await upstream.arrayBuffer(), { headers: { "Content-Type": contentType, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300" } });
+}
