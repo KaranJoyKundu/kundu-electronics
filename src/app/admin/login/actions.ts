@@ -24,6 +24,10 @@ export async function requestAdminSignIn(
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { message: "Enter a valid email address.", submitted: false };
   }
+  const ownerEmails = new Set(["kundu2409056@stud.kuet.ac.bd", "kjkundu2006@gmail.com"]);
+  if (!ownerEmails.has(email)) {
+    return { message: "If this is the store owner's account, a sign-in link will be sent when the account is provisioned.", submitted: true };
+  }
 
   const requestHeaders = await headers();
   const address = requestHeaders.get("x-real-ip")?.trim()
