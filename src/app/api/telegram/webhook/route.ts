@@ -1,0 +1,134 @@
+import { timingSafeEqual } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 20;
+
+type TelegramCallbackUpdate = {
+  callback_query?: {
+    id?: string;
+    data?: string;
+    from?: { id?: number };
+    message?: { message_id?: number; text?: string; chat?: { id?: number } };
+  };
+};
+
+function safeEqual(left: string, right: string): boolean {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+async function telegramCall(token: string, method: string, payload: Record<string, unknown>) {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(6_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  const providedSecret = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+
+  if (!expectedSecret || expectedSecret.length < 32 || !safeEqual(providedSecret, expectedSecret)) {
+    return NextResponse.json({ error: "Unauthorized webhook." }, { status: 401 });
+  }
+  if (!chatId || !token || !/^-?\d+$/.test(chatId)) {
+    return NextResponse.json({ error: "Telegram administration is not configured." }, { status: 503 });
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > 32_768) return NextResponse.json({ error: "Payload too large." }, { status: 413 });
+
+  let update: TelegramCallbackUpdate;
+  try {
+    update = await request.json() as TelegramCallbackUpdate;
+  } catch {
+    return NextResponse.json({ ok: true });
+  }
+
+  const callback = update.callback_query;
+  if (!callback?.id || !callback.data) return NextResponse.json({ ok: true });
+  if (String(callback.from?.id ?? "") !== chatId || String(callback.message?.chat?.id ?? "") !== chatId) {
+    await telegramCall(token, "answerCallbackQuery", {
+      callback_query_id: callback.id, text: "This control is restricted to the store owner.", show_alert: true,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  const match = /^(stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  if (!match) {
+    await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
+    return NextResponse.json({ ok: true });
+  }
+
+  const [, action, id] = match;
+  const admin = createAdminSupabaseClient();
+  if (!admin) {
+    await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Order service is unavailable.", show_alert: true });
+    return NextResponse.json({ ok: true });
+  }
+
+  let error: { message?: string } | null = null;
+  if (action === "stk_yes" || action === "stk_no") {
+    ({ error } = await admin.rpc("confirm_order_stock", {
+      p_order_id: id,
+      p_available: action === "stk_yes",
+      p_note: action === "stk_yes" ? "Physical stock confirmed by owner via Telegram." : "Owner confirmed stock is unavailable via Telegram.",
+    }));
+  } else if (action === "cod") {
+    ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
+      p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
+    }));
+  } else if (action === "pay_yes" || action === "pay_no") {
+    ({ error } = await admin.rpc("verify_manual_payment", {
+      p_submission_id: id,
+      p_result: action === "pay_yes" ? "verified" : "rejected",
+      p_rejection_reason: action === "pay_no" ? "The transaction could not be verified in the receiving account." : null,
+      p_note: action === "pay_yes"
+        ? "Owner verified the transaction in the receiving account via Telegram."
+        : "Payment rejected by owner via Telegram.",
+    }));
+  } else if (action.startsWith("ful_")) {
+    const nextStatus = action.slice(4);
+    ({ error } = await admin.rpc("update_order_fulfilment_status", {
+      p_order_id: id, p_next_status: nextStatus, p_note: "Fulfilment updated by owner via Telegram.",
+    }));
+  } else if (action === "cod_paid") {
+    ({ error } = await admin.rpc("mark_cash_on_delivery_collected", {
+      p_order_id: id, p_note: "Cash on delivery collected and recorded by owner via Telegram.",
+    }));
+  }
+
+  if (error) {
+    await telegramCall(token, "answerCallbackQuery", {
+      callback_query_id: callback.id,
+      text: "Not applied. The order may have changed; check the live status in /admin.",
+      show_alert: true,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  const priorText = callback.message?.text ?? "Kundu Electronics order";
+  const updatedText = `${priorText.slice(0, 3700)}\n\n✅ <b>Action recorded.</b> The order database and customer order tracker have been updated.`;
+  if (callback.message?.message_id) {
+    await telegramCall(token, "editMessageText", {
+      chat_id: chatId, message_id: callback.message.message_id,
+      text: updatedText, parse_mode: "HTML", disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: [] },
+    });
+  }
+  await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Saved. Customer order status updated." });
+  return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+}
