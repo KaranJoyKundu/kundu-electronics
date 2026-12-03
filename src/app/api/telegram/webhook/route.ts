@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
   }
 
   const priorText = callback.message?.text ?? "Kundu Electronics order";
-  let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard>;
+  let replyMarkup: ReturnType<typeof buildTelegramOrderKeyboard> | undefined;
   const completionMessages: Record<string, string> = {
     stk_yes: "✅ <b>Stock confirmation saved.</b> The order is ready for its next payment step.",
     stk_no: "⚠️ <b>Order marked as unfulfillable.</b> The customer order tracker has been updated.",
