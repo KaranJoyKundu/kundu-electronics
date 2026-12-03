@@ -82,12 +82,9 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
     try {
       let avatarPath = profile?.avatar_path || null;
       if (avatar) {
-        if (!/^image\/(jpeg|png|webp|avif)$/.test(avatar.type) || avatar.size > 2 * 1024 * 1024) {
-          setError("Choose a JPG, PNG, WebP or AVIF photo under 2 MB.");
-          return;
-        }
+        const compressedAvatar = await compressAvatarImage(avatar);
         const formData = new FormData();
-        formData.set("avatar", avatar);
+        formData.set("avatar", compressedAvatar);
         const response = await fetch("/api/account/avatar", { method: "POST", body: formData });
         const result = await response.json() as { path?: string; error?: string };
         if (!response.ok || !result.path) {
