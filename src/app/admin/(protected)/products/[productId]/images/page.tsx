@@ -23,8 +23,6 @@ export default async function ProductImagesPage({ params, searchParams }: PagePr
   if (productError || !product) notFound();
   if (imageError) return <section className="simple-page"><h1>Product images</h1><p>Image records could not be loaded. Check staff table and private Storage read policies.</p></section>;
   const rows = images ?? [];
-  const signed = rows.length ? await supabase.storage.from("product-images").createSignedUrls(rows.map((item) => item.storage_path), 15 * 60) : { data: [], error: null };
-  const signedByPath = new Map((signed.data ?? []).flatMap((item) => item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : []));
   const messages: Record<string, string> = {
     "image-saved": "Image uploaded.", "primary-saved": "Primary image updated.",
     "image-deleted": "Image removed.", "image-invalid": "Choose a supported image under 8 MiB and provide alt text.",
@@ -42,14 +40,14 @@ export default async function ProductImagesPage({ params, searchParams }: PagePr
       <label className="admin-full-field">Image file<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" required /></label>
       <label>Alternative text<input name="altText" maxLength={300} required placeholder="Front view of the product" /></label>
       <label>Sort order<input name="sortOrder" type="number" min={-100000} max={100000} step="1" defaultValue="0" /></label>
-      <p className="admin-full-field">JPEG, PNG, WebP or AVIF; maximum 8 MiB. Files are stored in a private bucket. Published product images are delivered using short-lived signed URLs.</p>
+      <p className="admin-full-field">JPEG, PNG, WebP or AVIF; maximum 8 MiB. Files are stored in a private bucket. Image previews are streamed through an owner-authenticated same-origin route. Uploaded files stay private until they are explicitly promoted into the public asset manifest.</p>
       <div className="admin-full-field"><PendingSubmitButton className="button button-primary" pendingLabel="Uploading image…">Upload image</PendingSubmitButton></div>
     </form>
     <div className="admin-image-grid">
       {rows.length === 0 ? <div className="empty-catalogue"><h2>No images yet</h2><p>Upload accurate product photographs before publishing this product.</p></div> : rows.map((item) => {
-        const src = signedByPath.get(item.storage_path);
+        const src = "/api/admin/product-image?path=" + encodeURIComponent(item.storage_path);
         return <article className="admin-image-card" key={item.id}>
-          {src ? <Image src={src} alt={item.alt_text} width={640} height={480} unoptimized /> : <div className="admin-image-missing">Preview unavailable</div>}
+          <Image src={src} alt={item.alt_text} width={640} height={480} unoptimized />
           <div className="admin-image-card-copy"><strong>{item.alt_text}</strong><small>Order {item.sort_order} {item.is_primary ? "· Primary" : ""}</small></div>
           {!item.is_primary ? <form action={setPrimaryProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><PendingSubmitButton className="button button-small" pendingLabel="Updating image…">Make primary</PendingSubmitButton></form> : <span className="admin-primary-label">Primary image</span>}
           <form action={deleteProductImage}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={item.id} /><PendingSubmitButton className="text-button" pendingLabel="Deleting image…">Delete image</PendingSubmitButton></form>

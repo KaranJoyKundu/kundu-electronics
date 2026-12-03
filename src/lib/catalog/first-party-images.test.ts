@@ -35,6 +35,7 @@ test("runtime product and project components do not contain remote image hosts",
     "src/app/api/catalog/products/route.ts",
     "src/app/api/catalog/cart/route.ts",
     "src/components/account/account-profile-client.tsx",
+    "src/app/admin/(protected)/products/[productId]/images/page.tsx",
   ];
   for (const file of files) {
     const source = readFileSync(join(root, file), "utf8");
@@ -52,4 +53,12 @@ test("public catalogue adapters never issue Supabase signed image URLs", () => {
 test("Next Image config does not allow remote image hosts", () => {
   const source = readFileSync(join(root, "next.config.ts"), "utf8");
   assert.doesNotMatch(source, /remotePatterns|raw\.githubusercontent\.com|supabaseImagePattern/);
+});
+
+test("admin image previews use the same-origin owner-authenticated proxy", () => {
+  const page = readFileSync(join(root, "src/app/admin/(protected)/products/[productId]/images/page.tsx"), "utf8");
+  const route = readFileSync(join(root, "src/app/api/admin/product-image/route.ts"), "utf8");
+  assert.match(page, /\/api\/admin\/product-image\?path=/);
+  assert.match(route, /getStorePrincipal/);
+  assert.match(route, /createSignedUrl/);
 });

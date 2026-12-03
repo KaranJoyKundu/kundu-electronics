@@ -45,7 +45,7 @@
 1. Every `ProductImage.src` must be a root-relative same-origin path beginning with `/` and must not begin with `//`.
 2. SKU is authoritative for catalogue photography. Resolve SKU to the local manifest first. A database-provided `imageSrc` is never trusted as a runtime URL.
 3. The public catalogue adapters do not call `createSignedUrls` for customer-facing image delivery. Supabase continues to store catalogue metadata and may retain private uploaded originals for staff workflows.
-4. Project artwork uses local static imports/paths only. Kit SKUs map to their corresponding project artwork; explicit kit-specific local catalogue images may be used only where intentionally defined in the manifest.
+4. Project artwork uses local static imports/paths only. Bee Biped uses the owner's real project photographs; LFR, RC Speed Battle and Drone use original locally authored SVG illustrations where a verified owner-owned photo was not available. Kit SKUs map to their corresponding project artwork; explicit kit-specific local catalogue images may be used only where intentionally defined in the manifest.
 5. The only browser image origin is the deployed site origin. No remote image optimizer patterns are required.
 6. Missing local assets use an explicit branded fallback and are surfaced in tests; they do not trigger remote fetches.
 
@@ -77,6 +77,7 @@
 - Retain the existing local original files and preview derivatives. Verify all 211 SKU paths resolve.
 - Audit CSS backgrounds, Open Graph/social image metadata, favicons, account avatars, and any remaining `<img>`/Next Image sources.
 - Proxy customer avatar bytes through the authenticated same-origin API so the browser does not request Supabase Storage directly.
+- Proxy owner-only private product-image previews through an owner-authenticated same-origin API; never put a signed Storage URL into admin page HTML.
 
 ### Phase D — security and regression guardrails
 - Add a test that recursively scans runtime source (excluding docs, test fixtures, external navigation links, and attribution/rights metadata) for external image hosts and rejects remote `src`, CSS image URLs, and image-domain allowlists.

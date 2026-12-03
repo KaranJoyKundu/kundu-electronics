@@ -17,7 +17,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 
 - Customer-facing product and project images are committed under `public/` and served from the Kundu Electronics deployment origin. SKU-based product image paths are authoritative; database image URLs and Supabase signed URLs are never rendered by public catalogue components or APIs.
 - Bee Biped gallery photos are copied into `public/images/projects/bee-biped/`. LFR, RC Speed Battle and Drone use original local project illustrations. Soccer Bot uses the locally stored WebP. Project kit tiers reuse the same local artwork as their project page.
-- Customer profile avatars are streamed through the authenticated same-origin `/api/account/avatar` route; the browser never receives a Supabase Storage URL.
+- Customer profile avatars are streamed through the authenticated same-origin `/api/account/avatar` route; owner-only private product-image previews use `/api/admin/product-image`. The browser never receives a Supabase Storage URL. Bee Biped uses local project photographs; LFR, RC and Drone use original local SVG illustrations.
 - New storefront images must be added to `public/`, included in the local manifest, and covered by the image-hosting tests. Supabase private image uploads remain an admin intake/archive workflow and are not published by temporary signed URLs.
 
 ## Project showcase and catalogue imagery
