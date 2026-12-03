@@ -65,6 +65,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!db) { setError("Customer account services are unavailable. Please try again later."); return; }
     setError("");
     setNotice("");
     if (name.trim().length < 2 || phone.trim().length < 5) {
@@ -109,6 +110,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
 
   async function saveAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!db) { setError("Customer account services are unavailable. Please try again later."); return; }
     setError("");
     setNotice("");
     setBusy(true);
@@ -132,12 +134,14 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   }
 
   async function setDefault(id: string) {
+    if (!db) { setError("Customer account services are unavailable. Please try again later."); return; }
     const { error: updateError } = await db.rpc("set_customer_default_address", { p_address_id: id });
     if (updateError) setError("Could not update the default address: " + updateError.message);
     else { setNotice("Default address updated."); await load(); }
   }
 
   async function deleteAddress(id: string) {
+    if (!db) { setError("Customer account services are unavailable. Please try again later."); return; }
     if (!window.confirm("Delete this saved address?")) return;
     const { error: deleteError } = await db.from("customer_addresses").delete().eq("id", id);
     if (deleteError) setError("Address could not be deleted: " + deleteError.message);
