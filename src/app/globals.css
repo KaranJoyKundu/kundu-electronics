@@ -1366,47 +1366,4 @@ button { cursor: pointer; }
   .project-showcase-topline { gap: 12px; font-size: 8px; }
 }
 
-
-/* Stable one-card carousel sizing at every breakpoint. */
-.project-showcase-slide {
-  flex: 0 0 20% !important;
-  display: block;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-.project-showcase-slide:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -4px;
-}
-.project-showcase-slide .project-showcase-copy .underlined-link {
-  display: inline-flex;
-  margin-top: 2px;
-}
-.home-explore-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.home-explore-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--forest);
-  font-size: 12px;
-  font-weight: 800;
-  text-decoration: none;
-}
-.home-explore-link:hover { color: var(--brand); }
-.soccerbot-project-photo img,
-.catalogue-live-project-photo img.soccerbot-photo {
-  width: 100%;
-  height: 230px;
-  object-fit: cover;
-  border-radius: 6px;
-}
-@media (max-width: 700px) {
-  .home-explore-row { justify-content: flex-start; }
-}
+.catalogue-live-project-photo img.soccerbot-photo { object-fit: contain; background: #f5f4ef; }
