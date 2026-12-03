@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
   if (!expectedSecret || expectedSecret.length < 32 || !safeEqual(providedSecret, expectedSecret)) {
     return NextResponse.json({ error: "Unauthorized webhook." }, { status: 401 });
   }
-  if (!chatId || !token || !/^-?\\d+$/.test(chatId)) {
+  if (!chatId || !token || !/^-?\d+$/.test(chatId)) {
     return NextResponse.json({ error: "Telegram administration is not configured." }, { status: 503 });
   }
 
