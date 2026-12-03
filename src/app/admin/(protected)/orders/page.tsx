@@ -7,6 +7,7 @@ import { formatPriceBdt } from "@/lib/format";
 import { PendingSubmitButton } from "@/components/forms/pending-submit-button";
 
 export const metadata: Metadata = { title: "Orders · Admin" };
+export const maxDuration = 30;
 
 function statusLabel(value: string) {
   return value === "pending_stock_confirmation" ? "Awaiting stock" : value.replaceAll("_", " ");
@@ -20,7 +21,7 @@ const nextFulfilmentStatus: Record<string, "processing" | "packed" | "shipped" |
 };
 
 const orderResultMessages: Record<string, string> = {
-  saved: "Order updated successfully. The current order details and customer tracker are refreshed.",
+  saved: "Order updated successfully. The customer tracker is refreshed and Telegram is being updated.",
   "saved-telegram-sync-warning": "The order was saved, but Telegram could not be refreshed. Check the Telegram configuration and retry the notification.",
   "confirmation-not-ready": "This COD order has already changed or is not eligible for confirmation. The latest order state is shown below.",
 
