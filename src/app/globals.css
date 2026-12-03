@@ -1365,3 +1365,5 @@ button { cursor: pointer; }
   .project-showcase-slide .project-artwork { min-height: 175px; }
   .project-showcase-topline { gap: 12px; font-size: 8px; }
 }
+
+.catalogue-live-project-photo img.soccerbot-photo { object-fit: contain; background: #f5f4ef; }

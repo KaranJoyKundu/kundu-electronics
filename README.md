@@ -5,7 +5,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 ## Current implementation
 
 - Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4.
-- Homepage with a five-project showcase that advances every four seconds, remains manually scrollable/swipeable, and pauses during hover, keyboard focus and touch interaction; includes the founder story, searchable/filterable shop, product details, cart, contact, support and image credits.
+- Homepage with a five-project showcase that automatically advances every four seconds, supports full-card project navigation, and links to the complete projects list; includes rotating catalogue picks with a dedicated Explore more items link, searchable/filterable shop, product details, cart, contact, support and image credits.
 - Live Supabase project provisioned in ap-northeast-1. The initial schema and public catalogue count migrations are applied.
 - Live database currently has **208 published product rows across 18 categories**: 199 remaining original catalogue products (including P091) plus nine build-to-order robot kits. The other 12 resistor-named listings are archived.
 - Shop search, category and BDT price filters use server-side catalogue queries. Pagination uses an exact filtered count; all nine pages (24 products per page) are available for the current catalogue.
@@ -18,7 +18,7 @@ Responsive electronics-components storefront for Kundu Electronics, Khulna, Bang
 - The `PROJECTS / LIVE BUILDS` showcase displays project imagery for Bee Biped, Line Follower, Soccer Bot, RC Speed Battle and Drone. Project cards identify the build rather than labelling the pictures as references.
 - Image reuse permission for the project showcase imagery was confirmed by the owner.
 - Under `SHOP PICKS → From the catalogue`, kit-photo fallbacks reuse the matching project artwork: LFR Tier 1/2/3 → Line Follower; Soccer Bot Tier 1/2/3 → Soccer Bot; RC Tier 1/2/3 → RC Speed Battle.
-- All Soccer Bot placements, including `SB-T1`, `SB-T2` and `SB-T3` product detail pages and cards, intentionally use the owner-selected AIUB competition photo (`https://www.aiub.edu/Files/Uploads/webp/botcompetition06.webp`) so no tier displays a different picture. This selected image takes precedence over per-tier product photos.
+- All Soccer Bot placements, including `SB-T1`, `SB-T2` and `SB-T3` product detail pages and cards, use the locally stored original Soccer Bot illustration at `public/images/projects/soccer-bot.webp` so every tier displays the same reliable image. This image takes precedence over per-tier product photos.
 - For other kit categories, uploaded product images and SKU-specific catalogue images keep precedence over the project-artwork fallback.
 
 ## Website orders, WhatsApp and delivery

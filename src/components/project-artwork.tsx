@@ -11,13 +11,13 @@ const labels: Record<ProjectKind, string> = {
   drone: "DRONE BUILD",
 };
 
-export function ProjectArtwork({ kind }: { kind: ProjectKind }) {
+export function ProjectArtwork({ kind, showSourceLink = true }: { kind: ProjectKind; showSourceLink?: boolean }) {
   if (kind === "bee") {
     return (
       <div className="project-artwork project-artwork-real-photo bee-project-hero-photo">
         <img src="https://raw.githubusercontent.com/KaranJoyKundu/portfolio/main/public/images/bee/photo1.jpg" alt="Bee biped robot, completed working prototype" loading="lazy" />
         <span className="project-artwork-caption">BEE BIPED ROBOT · COMPLETED BUILD</span>
-        <a className="project-artwork-source" href="https://karanjoykundu.github.io/portfolio/projects/bee-biped-robot" target="_blank" rel="noreferrer">Project case study & photo source ↗</a>
+        {showSourceLink && <a className="project-artwork-source" href="https://karanjoykundu.github.io/portfolio/projects/bee-biped-robot" target="_blank" rel="noreferrer">Project case study & photo source ↗</a>}
       </div>
     );
   }
@@ -31,9 +31,8 @@ export function ProjectArtwork({ kind }: { kind: ProjectKind }) {
   }
   if (kind === "soccerbot") {
     return (
-      <div className="project-artwork project-artwork-real-photo" role="img" aria-label="Soccer bot competition photo">
-        <img src={PROJECT_PHOTO_SOURCES.soccerbot} alt="Soccer bot at a robot competition" loading="lazy" />
-        <span className="project-artwork-caption">SOCCER BOT</span>
+      <div className="project-artwork project-artwork-real-photo soccerbot-project-photo" role="img" aria-label="Soccer robot facing a football on an indoor competition field">
+        <img src={PROJECT_PHOTO_SOURCES.soccerbot} alt="Wheeled soccer robot lined up behind an orange football on an indoor turf field" loading="lazy" />
       </div>
     );
   }
