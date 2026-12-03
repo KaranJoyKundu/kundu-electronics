@@ -7,6 +7,7 @@ import { isUuid } from "@/lib/checkout/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ orderId: string }> }) {
   if (!isAllowedMutationOrigin(request)) {
