@@ -153,18 +153,18 @@ export async function getStorefrontCategories(): Promise<Category[]> {
 export async function getStorefrontProduct(slug: string): Promise<Product | null> {
   const supabase = createPublicSupabaseClient();
   if (!supabase) return getPublishedProducts().find((product) => product.slug === slug) ?? null;
-  const { data: row, error } = await supabase.from("catalog_products")
-    .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,published_at")
-    .eq("slug", slug).maybeSingle();
-  if (error || !row) return null;
+  const { data, error } = await supabase.rpc("get_public_product_by_slug", { p_slug: slug });
+  if (error || !Array.isArray(data) || data.length !== 1) return null;
+  const row = data[0];
   const priceBdt = row.price_bdt === null ? null : Number(row.price_bdt);
+  const compareAtPriceBdt = row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt);
   if (priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0)) return null;
-  const { data: category } = await supabase.from("catalog_categories").select("slug").eq("id", row.category_id).maybeSingle();
-  if (!category) return null;
+  if (compareAtPriceBdt !== null && (!Number.isSafeInteger(compareAtPriceBdt) || compareAtPriceBdt <= 0)) return null;
   return {
     id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name, brand: row.brand ?? undefined,
     summary: row.short_description ?? undefined, description: row.description ?? undefined,
-    priceBdt, compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt), categorySlug: category.slug, availability: safeAvailability(row.public_availability),
+    priceBdt, compareAtPriceBdt, categorySlug: row.category_slug,
+    availability: safeAvailability(row.public_availability),
     images: localProductImages(row.sku, row.name),
     published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
   };
