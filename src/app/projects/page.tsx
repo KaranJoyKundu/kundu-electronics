@@ -136,8 +136,8 @@ export default async function ProjectsPage() {
         ))}
       </section>
       <section className="project-help-callout" id="project-help-callout">
-        <div><span className="section-kicker">YOUR IDEA / YOUR DEADLINE</span><h2>Need a custom parts list or a little project guidance?</h2><p>Message us with what you are trying to build. we can help you choose components even if you are not ready to order.</p></div>
-        <a className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Karan, I am stuck on a project and need some help choosing components.")} target="_blank" rel="noreferrer">Ask for project help ↗</a>
+        <div><span className="section-kicker">YOUR IDEA / YOUR DEADLINE</span><h2>Need a custom parts list or a little project guidance?</h2><p>Message us with what you are trying to build. We can help you choose components even if you are not ready to order.</p></div>
+        <a className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Kundu Electronics, we need help choosing components for a project.")} target="_blank" rel="noreferrer">Ask for project help ↗</a>
       </section>
     </section>
   );
