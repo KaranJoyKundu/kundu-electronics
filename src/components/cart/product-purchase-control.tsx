@@ -35,7 +35,7 @@ export function ProductPurchaseControl({ productId, basePriceBdt, orderable, enq
             {variants.length > 1 ? <option value="">Select an option</option> : null}
             {variants.map((variant) => (
               <option key={variant.id} value={variant.id}>
-                {variant.name}{Object.entries(variant.optionValues).length ? ` · ${Object.entries(variant.optionValues).map(([key, value]) => `${key}: ${value}`).join(" · ")}` : ""}{variant.priceOverrideBdt ? ` — ${formatPriceBdt(variant.priceOverrideBdt)}` : ""}
+                {variant.name}{Object.entries(variant.optionValues).length ? ` · ${Object.entries(variant.optionValues).map(([key, value]) => `${key}: ${value}`).join(" · ")}` : ""}{variant.priceOverrideBdt ? ` , ${formatPriceBdt(variant.priceOverrideBdt)}` : ""}
               </option>
             ))}
           </select>
