@@ -21,6 +21,7 @@ export type Database = {
           role: Database["public"]["Enums"]["admin_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -41,16 +42,17 @@ export type Database = {
           actor_user_id: string | null
           created_at: string
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           resource_id: string | null
           resource_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           resource_id?: string | null
           resource_type: string
         }
@@ -59,7 +61,7 @@ export type Database = {
           actor_user_id?: string | null
           created_at?: string
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           resource_id?: string | null
           resource_type?: string
         }
@@ -77,6 +79,7 @@ export type Database = {
           status: Database["public"]["Enums"]["catalogue_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -117,10 +120,64 @@ export type Database = {
         ]
       }
       customer_addresses: {
-        Row: { address_line_1: string; address_line_2: string | null; area: string | null; city: string; created_at: string; delivery_zone_id: string | null; id: string; is_default: boolean; label: string; phone: string; postal_code: string | null; recipient_name: string; updated_at: string; user_id: string }
-        Insert: { address_line_1: string; address_line_2?: string | null; area?: string | null; city: string; created_at?: string; delivery_zone_id?: string | null; id?: string; is_default?: boolean; label?: string; phone: string; postal_code?: string | null; recipient_name: string; updated_at?: string; user_id: string }
-        Update: { address_line_1?: string; address_line_2?: string | null; area?: string | null; city?: string; created_at?: string; delivery_zone_id?: string | null; id?: string; is_default?: boolean; label?: string; phone?: string; postal_code?: string | null; recipient_name?: string; updated_at?: string; user_id?: string }
-        Relationships: [{ foreignKeyName: "customer_addresses_delivery_zone_id_fkey"; columns: ["delivery_zone_id"]; isOneToOne: false; referencedRelation: "delivery_zones"; referencedColumns: ["id"] }]
+        Row: {
+          address_line_1: string
+          address_line_2: string | null
+          area: string | null
+          city: string
+          created_at: string
+          delivery_zone_id: string | null
+          id: string
+          is_default: boolean
+          label: string
+          phone: string
+          postal_code: string | null
+          recipient_name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_line_1: string
+          address_line_2?: string | null
+          area?: string | null
+          city: string
+          created_at?: string
+          delivery_zone_id?: string | null
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone: string
+          postal_code?: string | null
+          recipient_name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_line_1?: string
+          address_line_2?: string | null
+          area?: string | null
+          city?: string
+          created_at?: string
+          delivery_zone_id?: string | null
+          id?: string
+          is_default?: boolean
+          label?: string
+          phone?: string
+          postal_code?: string | null
+          recipient_name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_addresses_delivery_zone_id_fkey"
+            columns: ["delivery_zone_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_zones"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       customer_feedback: {
         Row: {
@@ -137,6 +194,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -168,10 +226,83 @@ export type Database = {
         Relationships: []
       }
       customer_profiles: {
-        Row: { avatar_path: string | null; created_at: string; full_name: string; phone: string; updated_at: string; user_id: string }
-        Insert: { avatar_path?: string | null; created_at?: string; full_name: string; phone: string; updated_at?: string; user_id: string }
-        Update: { avatar_path?: string | null; created_at?: string; full_name?: string; phone?: string; updated_at?: string; user_id?: string }
+        Row: {
+          avatar_path: string | null
+          created_at: string
+          full_name: string
+          phone: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string | null
+          created_at?: string
+          full_name: string
+          phone: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_path?: string | null
+          created_at?: string
+          full_name?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string
+        }
         Relationships: []
+      }
+      customer_reviews: {
+        Row: {
+          created_at: string
+          customer_user_id: string | null
+          id: string
+          moderated_at: string | null
+          moderator_user_id: string | null
+          order_id: string
+          rating: number
+          review_text: string | null
+          reviewer_display_name: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_user_id?: string | null
+          id?: string
+          moderated_at?: string | null
+          moderator_user_id?: string | null
+          order_id: string
+          rating: number
+          review_text?: string | null
+          reviewer_display_name?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_user_id?: string | null
+          id?: string
+          moderated_at?: string | null
+          moderator_user_id?: string | null
+          order_id?: string
+          rating?: number
+          review_text?: string | null
+          reviewer_display_name?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       delivery_zones: {
         Row: {
@@ -184,6 +315,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           coverage_description?: string | null
@@ -218,6 +350,7 @@ export type Database = {
           quantity_reserved_delta: number
           reason: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -275,6 +408,7 @@ export type Database = {
           order_id: string
           to_status: string | null
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -319,6 +453,7 @@ export type Database = {
           variant_id: string | null
           variant_name_snapshot: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -383,6 +518,48 @@ export type Database = {
           },
         ]
       }
+      order_telegram_notifications: {
+        Row: {
+          created_at: string
+          failure_code: string | null
+          id: string
+          order_id: string
+          sent_at: string | null
+          status: string
+          telegram_message_id: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          failure_code?: string | null
+          id?: string
+          order_id: string
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          failure_code?: string | null
+          id?: string
+          order_id?: string
+          sent_at?: string | null
+          status?: string
+          telegram_message_id?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_telegram_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
@@ -404,8 +581,8 @@ export type Database = {
           idempotency_key: string
           order_access_token_hash: string
           order_number: string
-          payment_preference: Database["public"]["Enums"]["checkout_payment_preference"] | null
           order_status: Database["public"]["Enums"]["order_status"]
+          payment_preference: string | null
           payment_status: Database["public"]["Enums"]["payment_status"]
           request_fingerprint: string
           stock_status: Database["public"]["Enums"]["stock_status"]
@@ -413,6 +590,7 @@ export type Database = {
           total_bdt: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_email?: string | null
@@ -433,8 +611,8 @@ export type Database = {
           idempotency_key: string
           order_access_token_hash: string
           order_number: string
-          payment_preference?: Database["public"]["Enums"]["checkout_payment_preference"] | null
           order_status?: Database["public"]["Enums"]["order_status"]
+          payment_preference?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           request_fingerprint: string
           stock_status?: Database["public"]["Enums"]["stock_status"]
@@ -462,8 +640,8 @@ export type Database = {
           idempotency_key?: string
           order_access_token_hash?: string
           order_number?: string
-          payment_preference?: Database["public"]["Enums"]["checkout_payment_preference"] | null
           order_status?: Database["public"]["Enums"]["order_status"]
+          payment_preference?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
           request_fingerprint?: string
           stock_status?: Database["public"]["Enums"]["stock_status"]
@@ -481,97 +659,6 @@ export type Database = {
           },
         ]
       }
-      customer_reviews: {
-        Row: {
-          id: string
-          order_id: string
-          customer_user_id: string | null
-          reviewer_display_name: string | null
-          rating: number
-          review_text: string | null
-          status: "pending" | "approved" | "rejected"
-          moderator_user_id: string | null
-          moderated_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          order_id: string
-          customer_user_id?: string | null
-          reviewer_display_name?: string | null
-          rating: number
-          review_text?: string | null
-          status?: "pending" | "approved" | "rejected"
-          moderator_user_id?: string | null
-          moderated_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          order_id?: string
-          customer_user_id?: string | null
-          reviewer_display_name?: string | null
-          rating?: number
-          review_text?: string | null
-          status?: "pending" | "approved" | "rejected"
-          moderator_user_id?: string | null
-          moderated_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "customer_reviews_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: true
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      order_telegram_notifications: {
-        Row: {
-          id: string
-          order_id: string
-          status: "sending" | "sent" | "failed"
-          sent_at: string | null
-          telegram_message_id: number | null
-          failure_code: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          order_id: string
-          status?: "sending" | "sent" | "failed"
-          sent_at?: string | null
-          telegram_message_id?: number | null
-          failure_code?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          order_id?: string
-          status?: "sending" | "sent" | "failed"
-          sent_at?: string | null
-          telegram_message_id?: number | null
-          failure_code?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "order_telegram_notifications_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: true
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       payment_events: {
         Row: {
           actor_user_id: string | null
@@ -581,6 +668,7 @@ export type Database = {
           note: string | null
           payment_submission_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -616,6 +704,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           customer_instructions?: string | null
           is_enabled?: boolean
@@ -650,12 +739,13 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_bdt: number
           id?: string
           idempotency_key: string
           method: Database["public"]["Enums"]["payment_method"]
-          normalized_reference?: string | null
+          normalized_reference?: never
           order_id: string
           rejection_reason?: string | null
           sender_phone: string
@@ -670,7 +760,7 @@ export type Database = {
           id?: string
           idempotency_key?: string
           method?: Database["public"]["Enums"]["payment_method"]
-          normalized_reference?: string | null
+          normalized_reference?: never
           order_id?: string
           rejection_reason?: string | null
           sender_phone?: string
@@ -690,6 +780,39 @@ export type Database = {
           },
         ]
       }
+      payment_telegram_notifications: {
+        Row: {
+          created_at: string
+          failure_code: string | null
+          status: string
+          submission_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          failure_code?: string | null
+          status?: string
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          failure_code?: string | null
+          status?: string
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_telegram_notifications_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "payment_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_images: {
         Row: {
           alt_text: string
@@ -700,6 +823,7 @@ export type Database = {
           sort_order: number
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           alt_text: string
           created_at?: string
@@ -744,6 +868,7 @@ export type Database = {
           tracking_mode: Database["public"]["Enums"]["stock_tracking_mode"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           low_stock_threshold?: number | null
           product_id: string
@@ -787,6 +912,7 @@ export type Database = {
           unit: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -828,19 +954,20 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
-          option_values: Json
+          option_values: NonNullable<Json>
           price_override_bdt: number | null
           product_id: string
           sku: string | null
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           is_active?: boolean
           name: string
-          option_values?: Json
+          option_values?: NonNullable<Json>
           price_override_bdt?: number | null
           product_id: string
           sku?: string | null
@@ -852,7 +979,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
-          option_values?: Json
+          option_values?: NonNullable<Json>
           price_override_bdt?: number | null
           product_id?: string
           sku?: string | null
@@ -880,9 +1007,9 @@ export type Database = {
         Row: {
           brand: string | null
           category_id: string | null
+          compare_at_price_bdt: number | null
           created_at: string
           description: string | null
-          compare_at_price_bdt: number | null
           id: string
           name: string
           orderable: boolean
@@ -897,19 +1024,20 @@ export type Database = {
           status: Database["public"]["Enums"]["catalogue_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           category_id?: string | null
+          compare_at_price_bdt?: number | null
           created_at?: string
           description?: string | null
-          compare_at_price_bdt?: number | null
           id?: string
           name: string
           orderable?: boolean
           price_bdt?: number | null
           public_availability?: Database["public"]["Enums"]["public_availability_status"]
           published_at?: string | null
-          search_document?: unknown
+          search_document?: never
           short_description?: string | null
           sku?: string | null
           slug: string
@@ -920,16 +1048,16 @@ export type Database = {
         Update: {
           brand?: string | null
           category_id?: string | null
+          compare_at_price_bdt?: number | null
           created_at?: string
           description?: string | null
-          compare_at_price_bdt?: number | null
           id?: string
           name?: string
           orderable?: boolean
           price_bdt?: number | null
           public_availability?: Database["public"]["Enums"]["public_availability_status"]
           published_at?: string | null
-          search_document?: unknown
+          search_document?: never
           short_description?: string | null
           sku?: string | null
           slug?: string
@@ -962,6 +1090,7 @@ export type Database = {
           updated_at: string
           window_started_at: string
         }
+        ComputedFields: never
         Insert: {
           identifier_hash: string
           request_count: number
@@ -991,6 +1120,7 @@ export type Database = {
           released_at: string | null
           status: Database["public"]["Enums"]["reservation_status"]
         }
+        ComputedFields: never
         Insert: {
           consumed_at?: string | null
           created_at?: string
@@ -1054,6 +1184,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           checkout_enabled?: boolean
           reservation_ttl_minutes?: number | null
@@ -1075,13 +1206,13 @@ export type Database = {
       catalog_categories: {
         Row: {
           description: string | null
-          compare_at_price_bdt: number | null
           id: string | null
           name: string | null
           parent_id: string | null
           slug: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string | null
@@ -1124,6 +1255,7 @@ export type Database = {
           sort_order: number | null
           storage_path: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_images_product_id_fkey"
@@ -1150,6 +1282,7 @@ export type Database = {
           unit: string | null
           value: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_specifications_product_id_fkey"
@@ -1177,6 +1310,7 @@ export type Database = {
           sku: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "product_variants_product_id_fkey"
@@ -1198,8 +1332,8 @@ export type Database = {
         Row: {
           brand: string | null
           category_id: string | null
-          description: string | null
           compare_at_price_bdt: number | null
+          description: string | null
           id: string | null
           name: string | null
           orderable: boolean | null
@@ -1213,6 +1347,7 @@ export type Database = {
           slug: string | null
           sort_order: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "products_category_id_fkey"
@@ -1240,9 +1375,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      auto_deliver_shipped_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cancel_order_and_release_reservations: {
         Args: { p_order_id: string; p_reason: string }
         Returns: undefined
+      }
+      claim_guest_order: {
+        Args: {
+          p_order_access_token_hash: string
+          p_order_id: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      claim_orders_for_verified_email: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       configure_inventory_tracking: {
         Args: {
@@ -1254,9 +1405,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      confirm_cash_on_delivery_order: {
+        Args: { p_note?: string; p_order_id: string }
+        Returns: undefined
+      }
       confirm_order_stock: {
         Args: { p_available: boolean; p_note: string; p_order_id: string }
         Returns: undefined
+      }
+      consume_customer_avatar_rate_limit: {
+        Args: { p_max_requests: number; p_window_seconds: number }
+        Returns: boolean
       }
       consume_rate_limit: {
         Args: {
@@ -1299,13 +1458,13 @@ export type Database = {
       create_checkout_order_with_preference: {
         Args: {
           p_customer_details: Json
-          p_customer_user_id?: string
+          p_customer_user_id: string
           p_delivery_zone_id: string
           p_idempotency_key: string
           p_items: Json
           p_order_access_token_hash: string
+          p_payment_preference: string
           p_request_fingerprint: string
-          p_payment_preference: Database["public"]["Enums"]["checkout_payment_preference"]
         }
         Returns: {
           delivery_charge_bdt: number
@@ -1317,23 +1476,22 @@ export type Database = {
           total_bdt: number
         }[]
       }
-      claim_guest_order: { Args: { p_order_id: string; p_order_access_token_hash: string; p_user_id: string }; Returns: undefined }
-      claim_orders_for_verified_email: { Args: never; Returns: number }
-      set_customer_default_address: { Args: { p_address_id: string }; Returns: undefined }
-            confirm_cash_on_delivery_order: { Args: { p_order_id: string; p_note?: string }; Returns: undefined }
-      mark_cash_on_delivery_collected: { Args: { p_order_id: string; p_note?: string }; Returns: undefined }
-      submit_customer_review: {
-        Args: { p_order_id: string; p_order_access_token_hash: string; p_rating: number; p_review_text?: string | null; p_reviewer_display_name?: string | null }
-        Returns: string
+      expire_stock_reservations: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
-      get_public_store_stats: { Args: never; Returns: Json }
-      auto_deliver_shipped_orders: { Args: never; Returns: number }
-      expire_stock_reservations: { Args: never; Returns: number }
       get_guest_order_summary: {
         Args: { p_order_access_token_hash: string; p_order_id: string }
         Returns: Json
       }
-      get_public_checkout_config: { Args: never; Returns: Json }
+      get_public_checkout_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_public_store_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_store_role: {
         Args: { p_roles: Database["public"]["Enums"]["admin_role"][] }
         Returns: boolean
@@ -1342,8 +1500,12 @@ export type Database = {
         Args: { p_category_id: string }
         Returns: boolean
       }
-      is_store_admin: { Args: never; Returns: boolean }
-      is_store_staff: { Args: never; Returns: boolean }
+      is_store_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_store_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_cash_on_delivery_collected: {
+        Args: { p_note?: string; p_order_id: string }
+        Returns: undefined
+      }
       mark_order_fulfilled: { Args: { p_order_id: string }; Returns: undefined }
       search_catalog_products: {
         Args: {
@@ -1368,9 +1530,23 @@ export type Database = {
           slug: string
         }[]
       }
+      set_customer_default_address: {
+        Args: { p_address_id: string }
+        Returns: undefined
+      }
       set_primary_product_image: {
         Args: { p_image_id: string; p_product_id: string }
         Returns: undefined
+      }
+      submit_customer_review: {
+        Args: {
+          p_order_access_token_hash: string
+          p_order_id: string
+          p_rating: number
+          p_review_text?: string
+          p_reviewer_display_name?: string
+        }
+        Returns: string
       }
       submit_manual_payment: {
         Args: {
@@ -1424,8 +1600,7 @@ export type Database = {
         | "awaiting_payment"
         | "confirmed"
         | "cancelled"
-      checkout_payment_preference: "cash_on_delivery" | "online_payment"
-            payment_event_type: "submitted" | "verified" | "rejected"
+      payment_event_type: "submitted" | "verified" | "rejected"
       payment_method: "bkash" | "nagad"
       payment_status:
         | "not_submitted"
@@ -1604,8 +1779,7 @@ export const Constants = {
         "confirmed",
         "cancelled",
       ],
-      checkout_payment_preference: ["cash_on_delivery", "online_payment"],
-            payment_event_type: ["submitted", "verified", "rejected"],
+      payment_event_type: ["submitted", "verified", "rejected"],
       payment_method: ["bkash", "nagad"],
       payment_status: [
         "not_submitted",
