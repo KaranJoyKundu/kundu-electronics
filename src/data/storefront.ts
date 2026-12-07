@@ -93,28 +93,25 @@ export async function getStorefrontProductsBySkus(skus: readonly string[]): Prom
   if (wanted.length === 0) return [];
   const supabase = createPublicSupabaseClient();
   if (!supabase) return getPublishedProducts().filter((product) => wanted.includes(product.sku ?? ""));
-  const [productResult, categoryResult] = await Promise.all([
-    supabase.from("catalog_products")
-      .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,published_at")
-      .in("sku", wanted),
-    supabase.from("catalog_categories").select("id,slug"),
-  ]);
-  if (productResult.error || categoryResult.error) return [];
-  const categories = new Map((categoryResult.data ?? []).map((row) => [row.id, row.slug]));
-  return (productResult.data ?? []).flatMap((row) => {
-    const categorySlug = categories.get(row.category_id);
+  // Use the same narrowly scoped public RPC as the working catalogue. The old
+  // direct catalog_products view query could return no rows under the view's
+  // grants/RLS configuration even though the products were publicly published.
+  const { data, error } = await supabase.rpc("get_public_catalogue_products", { p_limit: 250, p_offset: 0 });
+  if (error || !Array.isArray(data)) return [];
+  const wantedSet = new Set(wanted);
+  return data.flatMap((row) => {
+    if (typeof row.sku !== "string" || !wantedSet.has(row.sku) || typeof row.id !== "string"
+      || typeof row.slug !== "string" || typeof row.name !== "string" || typeof row.category_slug !== "string") return [];
     const priceBdt = row.price_bdt === null ? null : Number(row.price_bdt);
-    if (!categorySlug || (priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0))) return [];
-    return [{
-      id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
-      brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
-      description: row.description ?? undefined, priceBdt, compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt), categorySlug,
-      availability: safeAvailability(row.public_availability), images: [],
-      published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
-    }];
-  }).sort((a,b) => wanted.indexOf(a.sku ?? "") - wanted.indexOf(b.sku ?? ""));
+    const compareAtPriceBdt = row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt);
+    if ((priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0))
+      || (compareAtPriceBdt !== null && (!Number.isSafeInteger(compareAtPriceBdt) || compareAtPriceBdt <= 0))) return [];
+    return [{ id: row.id, sku: row.sku, slug: row.slug, name: row.name, brand: row.brand ?? undefined,
+      summary: row.short_description ?? undefined, description: row.description ?? undefined, priceBdt, compareAtPriceBdt,
+      categorySlug: row.category_slug, availability: safeAvailability(row.public_availability),
+      images: localProductImages(row.sku, row.name), published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "" }];
+  }).sort((a, b) => wanted.indexOf(a.sku ?? "") - wanted.indexOf(b.sku ?? ""));
 }
-
 export async function getStorefrontCategories(): Promise<Category[]> {
   const supabase = createPublicSupabaseClient();
   if (!supabase) return getPublishedCategories();
