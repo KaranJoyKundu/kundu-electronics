@@ -47,7 +47,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
     </div>
     <details className="admin-history admin-history-table"><summary>Previous submissions ({previous.length})</summary>
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Submitted</th><th>Order</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody>
-        {previous.length === 0 ? <tr><td colSpan={7}>No completed payment decisions yet.</td></tr> : previous.map((payment) => <tr key={payment.id}><td>{new Date(payment.submitted_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</td><td><code>{payment.order_id.slice(0, 8).toUpperCase()}</code></td><td>{payment.method.toUpperCase()}</td><td><code>{payment.transaction_reference}</code></td><td>{formatPriceBdt(Number(payment.amount_bdt))}</td><td><span className="admin-status-pill">{payment.status.replaceAll("_", " ")}</span></td><td>{payment.rejection_reason || "—"}</td></tr>)}
+        {previous.length === 0 ? <tr><td colSpan={7}>No completed payment decisions yet.</td></tr> : previous.map((payment) => <tr key={payment.id}><td>{new Date(payment.submitted_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</td><td><code>{payment.order_id.slice(0, 8).toUpperCase()}</code></td><td>{payment.method.toUpperCase()}</td><td><code>{payment.transaction_reference}</code></td><td>{formatPriceBdt(Number(payment.amount_bdt))}</td><td><span className="admin-status-pill">{payment.status.replaceAll("_", " ")}</span></td><td>{payment.rejection_reason || ","}</td></tr>)}
       </tbody></table></div>
     </details>
   </section>;
