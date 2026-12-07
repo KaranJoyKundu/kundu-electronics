@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 const projectTypes: Array<{ id: string; kind: ProjectKind; title: string; summary: string; detail: string; destination: string; external?: string }> = [
   { id: "bee", kind: "bee", title: "Bee Biped Robot", summary: "A working Bluetooth-controlled biped robot with a 3D-printed body.", detail: "Built around an Arduino Nano, six SG90 servos, an HC-05 Bluetooth module, an HC-SR04 ultrasonic sensor and a MAX7219 8×8 LED-matrix face. The prototype was developed as a hands-on learning demonstration.", destination: "/projects/bee-biped", external: "https://github.com/KaranJoyKundu/bee-biped-robot" },
-  { id: "lfr", kind: "lfr", title: "Line Following Robot", summary: "Three complete kit tiers for an autonomous line-following build.", detail: "Choose an entry, competitive or elite configuration. Each package includes the components and quantities listed in the supplied kit specification.", destination: "/projects/line-follower" },
+  { id: "lfr", kind: "lfr", title: "Line Following Robot", summary: "Three complete kit tiers for an autonomous line-following build.", detail: "Choose an entry, competitive or elite configuration. Each package lists the included components and quantities before you order.", destination: "/projects/line-follower" },
   { id: "soccerbot", kind: "soccerbot", title: "Soccer Bot", summary: "A three-tier kit range for a student soccer robot.", detail: "Start with the Budget Scrapper, move up to the Precision Striker, or choose the Optimized Juggernaut.", destination: "/projects/soccer-bot" },
   { id: "rc", kind: "rc", title: "RC Speed Battle", summary: "Robot and remote-controller components packaged together.", detail: "Each tier includes the bot and matching remote components, based on the supplied RC Speed Battle parts list.", destination: "/projects/rc-speed-battle" },
   { id: "drone", kind: "drone", title: "Drone Projects", summary: "A custom project enquiry,not a pre-priced kit.", detail: "Tell us your intended build, requirements and budget. There is no published drone BOM or package price yet, so we can help scope the parts before quoting.", destination: "/projects/drone" },
@@ -72,7 +72,7 @@ export default async function ProjectsPage() {
         <div className="bee-bom-heading">
           <span className="section-kicker">COMPLETED BUILD / BEE BIPED</span>
           <h2 id="bee-bom-title">What makes Bee work?</h2>
-          <p>Bluetooth-controlled, six-servo walking robot with an LED-matrix face, distance sensing and a custom 3D-printed body. Parts below are matched to the current shop catalogue. <a className="underlined-link" href={projectTypes[0].external} target="_blank" rel="noreferrer">View source on GitHub ↗</a></p>
+          <p>Bluetooth-controlled, six-servo walking robot with an LED-matrix face, distance sensing and a custom 3D-printed body. The components below are available from the shop where shown. <a className="underlined-link" href={projectTypes[0].external} target="_blank" rel="noreferrer">View source on GitHub ↗</a></p>
         </div>
         <div className="bee-build-gallery" aria-label="Bee Biped build photos">
           <figure><Image src={PROJECT_PHOTO_SOURCES.bee} alt="Bee completed robot standing on a table beside detached 3D-printed parts" width={1200} height={900} sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" /><figcaption>Completed working prototype</figcaption></figure>
@@ -97,7 +97,7 @@ export default async function ProjectsPage() {
         </div>
         <div className="bee-bom-details">
           <div className="bee-bom-table-wrap">
-            <table className="bee-bom-table"><thead><tr><th>Component</th><th>Qty</th><th>Catalogue unit price</th><th>Subtotal</th></tr></thead><tbody>
+            <table className="bee-bom-table"><thead><tr><th>Component</th><th>Qty</th><th>Unit price</th><th>Subtotal</th></tr></thead><tbody>
               {beeParts.map((part) => {
                 const product = bySku.get(part.sku);
                 const unitPrice = product?.priceBdt ?? null;
@@ -105,14 +105,14 @@ export default async function ProjectsPage() {
               })}
             </tbody></table>
           </div>
-          <aside className="bee-bom-total"><span>Catalogue-value subtotal</span><strong>{formatPriceBdt(beeKnownSubtotal)}</strong><p>Current selling-price estimate for the priced components above, not the shop&apos;s purchase cost or a project quote.</p></aside>
+          <aside className="bee-bom-total"><span>Estimated parts subtotal</span><strong>{formatPriceBdt(beeKnownSubtotal)}</strong><p>Estimated cost for the priced components above, not the full project cost.</p></aside>
         </div>
-        <p className="bee-bom-note">Not included: the exact power-bank boost/charging module (not matched to a verified catalogue SKU), custom PLA/PETG printed parts, wiring, switches, connectors and assembly. Build photos and detailed project information are sourced from the Bee Biped case study on Karan&apos;s portfolio. Catalogue component photos and price estimates below are separate from the full project build cost.</p>
+        <p className="bee-bom-note">Not included: the exact power-bank boost/charging module (not matched to a verified catalogue SKU), custom PLA/PETG printed parts, wiring, switches, connectors and assembly. Build photos and detailed project information are sourced from the Bee Biped case study on Karan&apos;s portfolio. Product photos and parts estimates below are separate from the full project build cost.</p>
       </section>
 
       <section className="project-kit-area">
         <div className="section-heading"><div><span className="section-kicker">COMPLETE BUILD PACKAGES</span><h2>Pick a kit and add the whole package to your cart.</h2></div><Link href="/cart" className="underlined-link">Open cart →</Link></div>
-        <p className="project-kit-disclaimer">Figures are the estimated costs stated in the supplied robot-kit list, not guaranteed final quotes. The BOM and catalogue codes are shown on each kit page; only exact catalogue matches are assigned P-codes. Kits are build-to-order and the shop confirms exact parts, availability and final amount before payment.</p>
+        <p className="project-kit-disclaimer">Kit prices are estimates and may change with component availability. Each kit page lists the included parts and quantities. We confirm the final parts list, availability and price with you before payment.</p>
         {kitGroups.map((group) => (
           <section className="project-kit-group" id={group.id + "-kits"} key={group.id}>
             <div><h3>{group.title}</h3><p>{group.intro}</p></div>
