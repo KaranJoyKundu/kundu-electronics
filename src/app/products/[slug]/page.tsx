@@ -8,14 +8,14 @@ import { ProductPhoto } from "@/components/product-photo";
 import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
 
 const availabilityLabels: Record<string, string> = {
-  unknown: "Availability not confirmed",
+  unknown: "Contact us to confirm availability",
   availability_on_request: "Contact us to confirm availability",
   in_stock: "In stock",
   low_stock: "Low stock",
   out_of_stock: "Out of stock",
   backorder: "Backorder",
   discontinued: "Discontinued",
-  build_to_order: "Pre-order · next stock drop in 7–14 days",
+  build_to_order: "Pre-order, next stock drop in 7 to 14 days",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           ) : null}
           <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} />
           <Link className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask about this product on WhatsApp ↗</Link>
-          <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status comes from the shop inventory workbook and can change. Please reconfirm availability with the shop before travelling. Inventory counts are not displayed publicly."}</p>
+          <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status can change. Please contact us before visiting to confirm availability."}</p>
           {details.specifications.length > 0 ? <section className="product-detail-section"><h2>Specifications</h2><dl>{details.specifications.map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.value}{item.unit ? ` ${item.unit}` : ""}</dd></div>)}</dl></section> : null}
         </div>
       </div>
