@@ -172,7 +172,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
         </div>
         <div className="order-line-list">
           {order.items.map((item, index) => <div className="order-line" key={`${item.sku ?? item.name}-${index}`}>
-            <span>{item.name}{item.variant ? ` · ${item.variant}` : ""} × {item.quantity}</span>
+            <span>{item.name.replaceAll("—", ",")}{item.variant ? ` · ${item.variant.replaceAll("—", ",")}` : ""} × {item.quantity}</span>
             <strong>{formatPriceBdt(item.lineTotalBdt)}</strong>
           </div>)}
         </div>
