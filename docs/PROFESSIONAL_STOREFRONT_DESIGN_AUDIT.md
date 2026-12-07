@@ -31,6 +31,7 @@ App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home
 - Added dark surfaces and readable text/borders for home/shop/catalogue/gallery, product cards, project/showcase, cart/checkout, account, support, feedback/reviews and admin form/table modules.
 - Unified font stack (Inter/system sans for body; Georgia editorial display token retained).
 - Global focus-visible treatment and prefers-reduced-motion rules.
+- Palette-level WCAG contrast calculations: primary text on base canvas ≈ 15.6:1, muted text on base canvas ≈ 7.36:1, and dark button text on terracotta fill ≈ 5.70:1. These are color-pair calculations, not a claim of whole-page accessibility conformance.
 - Existing routes, product info, image assets, API/data logic, cart/auth/checkout flows left unaltered.
 - Added this audit trail.
 
