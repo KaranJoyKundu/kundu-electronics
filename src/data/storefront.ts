@@ -12,7 +12,11 @@ const availabilityValues = new Set<ProductAvailability>([
   "backorder", "discontinued", "build_to_order",
 ]);
 
-function cleanProductText(value: string | null | undefined): string | undefined {\n  return typeof value === "string" ? value.replaceAll("—", ",").replace(/\\s+/g, " ").trim() : undefined;\n}\n\nfunction localProductImages(sku: string | null | undefined, name: string) {
+function cleanProductText(value: string | null | undefined): string | undefined {
+  return typeof value === "string" ? value.replaceAll("—", ",").replace(/\\s+/g, " ").trim() : undefined;
+}
+
+function localProductImages(sku: string | null | undefined, name: string) {
   const src = getLocalProductImagePath(sku);
   return src ? [{ src, alt: name }] : [];
 }
