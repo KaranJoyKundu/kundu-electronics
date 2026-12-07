@@ -69,10 +69,7 @@ ESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
           {product.summary ? <p className="simple-lead">{product.summary}</p> : null}
           {productDescription ? <p className={product.categorySlug === "project-kits" ? "project-kit-description" : undefined}>{productDescription}</p> : null}
           {!product.summary && !product.description && details.specifications.length === 0 ? (
-            <div className="notice-panel product-details-pending">
-              <strong>Technical details not published yet</strong>
-              <p>Only the basic catalogue information is currently available online. Contact the shop to confirm the exact version, specifications, compatibility and current availability before purchasing.</p>
-            </div>
+            <p className="product-details-pending">Need more information? Contact us to confirm the exact version, specifications and compatibility before ordering.</p>
           ) : null}
           {/(box|kit|bundle|pack|pcs|assorted|roll)/i.test(product.name) ? <p className="bulk-unit-note">For this pack or set, please contact us to confirm the included quantity and whether the listed price is per piece or per pack before ordering.</p> : null}
           <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} />
