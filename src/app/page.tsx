@@ -8,6 +8,8 @@ import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const { products: catalogueProducts } = await getStorefrontCatalogue(250);
   const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");
