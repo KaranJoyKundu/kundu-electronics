@@ -1613,3 +1613,18 @@ html[data-theme="dark"] .bulk-unit-note{background:var(--surface-alt);color:var(
 :where(.bench-visual,.visual-glow,.catalogue-state-section,.state-visual,.project-artwork,.project-artwork-concept,.product-artwork,.product-artwork-resistor,.product-artwork-ic,.product-artwork-led,.product-artwork-display,.product-artwork-power,.product-artwork-relay){background-image:none!important;box-shadow:none!important;filter:none!important}
 .bench-visual::before,.bench-visual::after,.state-visual::before,.state-visual::after{display:none!important}
 .project-artwork,.project-artwork-concept,.product-artwork,.state-visual{background:var(--surface-alt)!important;border-color:var(--line)!important;border-radius:3px!important}
+
+.home-kits-section{padding-block:48px}
+.home-kits-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.home-kit-card{display:flex;min-width:0;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--line);background:var(--white);border-radius:3px}
+.home-kit-link{display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.home-kit-image{height:178px;overflow:hidden;background:var(--surface-alt)}
+.home-kit-image .project-artwork{height:100%;min-height:178px;padding:0}
+.home-kit-link h3{margin:0;font:500 19px/1.25 Georgia,serif}
+.home-kit-meta{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.home-kit-meta strong{font-size:15px}.home-kit-meta span{color:var(--muted);font-size:10px}
+.home-kit-card .product-purchase-control{margin-top:auto}.home-kit-card .product-purchase-control .product-purchase-row{display:none}.home-kit-card .product-purchase-control>.button{width:100%;min-height:38px}
+html[data-theme="dark"] .home-kit-card{background:var(--surface);border-color:var(--line)}
+html[data-theme="dark"] .home-kit-image{background:var(--surface-alt)}
+@media(max-width:760px){.home-kits-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.home-kits-grid{grid-template-columns:1fr}.home-kit-image{height:200px}}
