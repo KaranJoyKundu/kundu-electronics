@@ -1,33 +1,51 @@
-# Professional Storefront Design Audit & Implementation Plan
+# Professional Storefront Design Audit — PR #29
 
-## Researched references
-- DigiKey (https://www.digikey.com/) — engineering-first catalog navigation, search, clear availability and utility.
-- Adafruit (https://www.adafruit.com/) — maker-friendly editorial tone, category curation, authentic imagery and project context.
-- Baymard components UX benchmark (https://baymard.com/ux-benchmark/collections/components-machinery) — industry-specific navigation, filtering, product detail and checkout heuristics.
-- SparkFun (https://www.sparkfun.com/) — practical maker product and project storytelling. Take patterns only; no copying brand/layout.
+## Intent / safety
+Feature branch only. This PR is reviewable and reversible; no main merge and no production deployment. Preserve product/catalogue correctness, authentication, cart, checkout, order APIs, real images and business content.
 
-## Identity to preserve
-Warm paper / forest palette with terracotta accent, Georgia editorial headings, authentic project photos, student-friendly direct copy. Avoid neon gradients, glass effects and generic template styling.
+## Reference study (pattern inspiration, not brand/layout copying)
+- DigiKey (https://www.digikey.com/): engineering-grade product discovery, practical taxonomy, search and availability.
+- Adafruit (https://www.adafruit.com/): maker-first editorial content and authentic product/project imagery.
+- SparkFun (https://www.sparkfun.com/): project context and grounded product storytelling.
+- Baymard components UX benchmark (https://baymard.com/ux-benchmark/collections/components-machinery): search/listing/filter/detail and ecommerce usability heuristics.
 
-## Audited scope
-Routes/components inventoried from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home, shop/catalogue, gallery, project/product details, account/cart/checkout, support/contact/about/feedback/reviews and global header/footer/styles.
+## Scope inventoried
+App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home, shop, gallery, projects and project detail, product detail, account/login, cart, checkout/order detail/review, support/contact/about/feedback/reviews/privacy/shipping, and admin login/dashboard/orders/payments/inventory/products/categories/reviews/feedback/settings/images/variants. Shared header/footer, search, cart state, CSS and artwork assets inspected.
 
-## Findings
-1. The global CSS is very large (~120 KB) with many hard-coded light colors; this makes coherent theme support difficult.
-2. Brand identity and editorial structure are distinctive and should be preserved rather than broadly replaced.
-3. Header lacked a theme control; search/account/cart should remain functional.
-4. Arial body + Georgia display is workable but body stack can be improved with an Inter/system stack, keeping editorial serif.
-5. Shop, gallery, cards, notices, filters and empty states include fixed light surface colors that require dark theme overrides.
-6. Reduced-motion and consistent focus-visible styling need global rules.
-7. Only authentic product/project images should be used; no fabricated testimonials or imagery.
+## Design findings
+1. Existing warm paper, forest/sage, terracotta and editorial serif identity is distinctive; preserve it. Avoid replacing it with common purple/blue gradients, neon, glass, or a boilerplate three-card template.
+2. Existing CSS (~120 KB) has a large amount of fixed light-mode color literals, which creates contrast/inconsistency when applying a dark theme.
+3. Decorative gradient/radial gradient backgrounds appear in non-photographic visual artwork. In dark mode they looked overly chromatic and did not suit the restrained palette.
+4. Header had no theme control; a toggle must work with keyboard, be announced, and persist preference.
+5. Theme startup should not flash light theme when a saved dark preference is present.
+6. Common secondary page and admin form surfaces need matching tokens, not only home/shop cards.
+7. Maintain real product/project photos and product descriptions; do not fabricate testimonials, customer counts, ratings, or content.
+8. Global focus-visible and reduced-motion affordances should be consistent.
 
-## Implementation in branch
-- Centralized surface and font tokens layered over existing styles.
-- Accessible light/dark toggle in header; persisted user choice, OS preference fallback.
-- Theme stylesheet with dark surfaces for shared storefront, catalogue and gallery components.
-- Global focus-visible and reduced-motion rules.
-- Preserve routes, business logic, APIs, product information and image assets.
-- Branch/PR only; do not merge or deploy production.
+## Implemented on this branch
+- Header light/dark mode toggle using moon/sun vector icons (not emoji), aria label/title/pressed state, stored preference in localStorage, and system dark preference fallback.
+- Before-interactive theme initialization to apply saved/system preference before page hydration, reducing theme flash.
+- Toggle state via external store custom event (avoids state-update-in-effect and keeps header display synchronized).
+- Dark theme redesigned to a quiet graphite/charcoal base (#141816/#202522), softened sage/forest undertone and limited terracotta accent. Flat solid surfaces; no dark gradients/glows.
+- Explicitly flattened .visual-glow, product-artwork, project-artwork and concept illustration canvases in dark mode.
+- Added dark surfaces and readable text/borders for home/shop/catalogue/gallery, product cards, project/showcase, cart/checkout, account, support, feedback/reviews and admin form/table modules.
+- Unified font stack (Inter/system sans for body; Georgia editorial display token retained).
+- Global focus-visible treatment and prefers-reduced-motion rules.
+- Existing routes, product info, image assets, API/data logic, cart/auth/checkout flows left unaltered.
+- Added this audit trail.
 
-## Verification requirements
-CI should run typecheck, lint, tests and production build. Browser screenshots at desktop/tablet/mobile and interactions must be inspected; if screenshot tooling is unavailable, document that honestly. Test theme switch keyboard accessibility, persistence, contrast and overflow in both themes.
+## Quality assurance status (truthful)
+- Source-level route and CSS inventory performed; dark-mode selector coverage added to common surfaces.
+- GitHub Windows CI workflow was triggered on the current PR commit; wait for its terminal result before calling it passing.
+- Vercel staging/preview deployment requested for the latest branch SHA; wait for READY and smoke check pages if host allows.
+- Live browser automation for clicking the theme toggle, desktop/tablet/mobile screenshots, and interaction/console QA was attempted, but its wallet balance was insufficient (-$0.248) and the run was rejected before starting. This means screenshot comparisons and actual in-browser contrast/overflow verification remain unverified, not claimed complete.
+- No production data, payments, orders or admin state touched.
+
+## Checklist for visual QA after wallet/access allows browser inspection
+- [ ] Home at desktop, tablet, mobile; ensure project showcase, hero and product sections retain intentional hierarchy.
+- [ ] Shop at desktop, tablet, mobile; filters, product cards, category links and controls.
+- [ ] Gallery/project/product details at all three viewports.
+- [ ] Account/cart/checkout/review/support/feedback and admin pages in both themes; no sensitive actions submitted.
+- [ ] Toggle light↔dark, keyboard focus, persisted reload, OS preference when no stored value.
+- [ ] Check contrast, text overflow, horizontal scrolling, image loading, browser console and accessibility labels.
+- [ ] Capture before/after screenshots and patch any defects.
