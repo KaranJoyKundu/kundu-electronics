@@ -1368,3 +1368,23 @@ button { cursor: pointer; }
 }
 
 .catalogue-live-project-photo img.soccerbot-photo { object-fit: contain; background: #f5f4ef; }
+
+
+/* Homepage carousels: fill photo frames and keep the full frame image-led. */
+.project-showcase-slide .project-artwork-real-photo {
+  aspect-ratio: 1.45;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.project-showcase-slide .project-artwork-real-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+}
+.product-preview-grid { scrollbar-width: none; }
+.product-preview-grid::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.preview-image img { width: 100%; height: 100%; object-fit: cover; }
