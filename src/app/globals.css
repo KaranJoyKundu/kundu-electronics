@@ -146,7 +146,8 @@ button { cursor: pointer; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 25px; }
 .section-heading h2 { margin: 10px 0 0; font-family: Georgia, serif; font-size: 35px; font-weight: 500; }
 .catalogue-scroll-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.product-preview-grid { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; padding: 0 0 12px; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.product-preview-grid { display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; padding: 0 0 12px; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.product-preview-grid::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .product-preview-grid:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 .preview-product { flex: 0 0 clamp(220px, 22vw, 270px); scroll-snap-align: start; }
 .preview-product { display: grid; gap: 8px; font-size: 12px; }
@@ -1320,10 +1321,10 @@ button { cursor: pointer; }
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #b9c9bd transparent;
+  scrollbar-width: none;
 }
 .project-showcase-track { display: flex; width: 100%; gap: 14px; transition: none; }
+.project-showcase-viewport::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .project-showcase-slide {
   display: grid;
   flex: 0 0 min(86%, 470px);
