@@ -1525,3 +1525,19 @@ button { cursor: pointer; }
 .shop-deals-empty h2 { margin:8px 0 6px; font:500 clamp(26px,3vw,36px)/1.08 Georgia,serif; letter-spacing:-.04em; }
 .shop-deals-empty p { max-width:620px; margin:0; color:#786b63; font-size:11px; line-height:1.75; }
 @media(max-width:620px) { .shop-deals-empty { align-items:flex-start; } }
+
+/* Homepage discounts: six product slots with a transparent no-fake-offers state. */
+.home-deals-section { padding-top: 54px; padding-bottom: 68px; }
+.home-deals-section .section-heading { align-items: end; margin-bottom: 22px; }
+.home-deals-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 18px; }
+.home-deal-card { padding-bottom: 10px; }
+.home-deal-image { aspect-ratio: 1.16 / 1; border: 1px solid var(--line); border-radius: 5px; }
+.home-deal-image img { object-fit: contain; mix-blend-mode: multiply; }
+.home-deal-badge { border-radius: 2px; box-shadow: 0 3px 12px rgba(24,34,38,.12); }
+.home-deal-name { font-size: 13px; font-weight: 700; }
+.home-deal-prices strong { color: var(--brand-dark); font-size: 15px; }
+.home-deal-saving { color: #53735c; font-size: 10px; font-weight: 750; letter-spacing: .03em; }
+.home-deals-empty { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:24px 26px; border:1px solid var(--line); border-radius:6px; background:#f3f3ed; }
+.home-deals-empty strong { font:500 clamp(21px,2.5vw,28px)/1.2 Georgia,serif; }
+.home-deals-empty p { max-width:620px; margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.65; }
+@media(max-width:700px) { .home-deals-section { padding-top:36px; padding-bottom:44px; } .home-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 12px; } .home-deals-empty { align-items:flex-start; flex-direction:column; padding:19px; } }
