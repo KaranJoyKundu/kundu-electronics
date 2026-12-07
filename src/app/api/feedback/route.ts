@@ -77,6 +77,6 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({
-    message: "Thank you — your feedback has been sent to the Kundu Electronics team.",
+    message: "Thank you , your feedback has been sent to the Kundu Electronics team.",
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
