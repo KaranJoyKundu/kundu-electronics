@@ -5,6 +5,7 @@ import { getLocalProductImagePath } from "@/lib/product-image-paths";
 import type { Category, Product, ProductAvailability, ProductVariant } from "@/lib/catalog/types";
 import { getPublishedCategories, getPublishedProducts } from "@/data/catalogue";
 import { parsePublicPaymentMethods, type ConfiguredPaymentMethod } from "@/lib/checkout/payment-methods";
+import { parseCatalogSearchRows } from "@/lib/supabase/catalog-search";
 
 const availabilityValues = new Set<ProductAvailability>([
   "unknown", "in_stock", "low_stock", "out_of_stock", "availability_on_request",
@@ -87,6 +88,26 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
 
 
 /** Fetch a small, explicit SKU set without depending on the general catalogue page window. */
+
+/** Homepage Shop Picks use the same published-catalogue RPC as the working shop API. */
+export async function getStorefrontShopPicks(limit = 30): Promise<Product[]> {
+  const safeLimit = Number.isInteger(limit) ? Math.min(100, Math.max(1, limit)) : 30;
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return getPublishedProducts().filter((product) => product.availability === "in_stock");
+  const { data, error } = await supabase.rpc("search_catalog_products", {
+    p_query: "", p_category_slug: null, p_min_price_bdt: null, p_max_price_bdt: null,
+    p_sort: "name_asc", p_limit: safeLimit, p_offset: 0,
+  });
+  if (error) return [];
+  return parseCatalogSearchRows(data).map((row) => ({
+    id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
+    brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
+    priceBdt: row.price_bdt, categorySlug: row.category_slug,
+    availability: safeAvailability(row.public_availability),
+    images: localProductImages(row.sku, row.name), published: true, updatedAt: "",
+  }));
+}
+
 export async function getStorefrontProductsBySkus(skus: readonly string[]): Promise<Product[]> {
   const wanted = [...new Set(skus.map((sku) => sku.trim()).filter(Boolean))];
   if (wanted.length === 0) return [];
