@@ -27,6 +27,8 @@ export function ShopCatalogue({ categories, initialQuery, initialCategory, initi
   initialProducts: Product[];
   initialTotalCount: number;
   initialConfigured: boolean;
+  featuredProducts: Product[];
+  discountedProducts: Product[];
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
