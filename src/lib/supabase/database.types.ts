@@ -882,6 +882,7 @@ export type Database = {
           category_id: string | null
           created_at: string
           description: string | null
+          compare_at_price_bdt: number | null
           id: string
           name: string
           orderable: boolean
@@ -901,6 +902,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           description?: string | null
+          compare_at_price_bdt?: number | null
           id?: string
           name: string
           orderable?: boolean
@@ -1195,6 +1197,7 @@ export type Database = {
           brand: string | null
           category_id: string | null
           description: string | null
+          compare_at_price_bdt: number | null
           id: string | null
           name: string | null
           orderable: boolean | null
