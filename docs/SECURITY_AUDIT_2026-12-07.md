@@ -12,7 +12,7 @@ No confirmed critical or high-severity vulnerability was demonstrated during thi
 
 Two hardening gaps were addressed in the implementation accompanying this report:
 - A baseline Content Security Policy was added to the global response headers. It retains `'unsafe-inline'` for Next.js compatibility, so it is a baseline policy rather than a strict nonce-based CSP.
-- The public email-domain verification endpoint now has a fail-closed limit of 20 checks per source IP per hour.
+- The public email-domain verification endpoint now has a fail-closed limit of 20 checks per source IP per hour. The code passed CI, but its POST rate-limit response has not been load-tested against production; that test is reserved for staging.
 
 The full npm dependency audit at the last completed main-branch CI run reported **one low-severity issue**: nested `minimatch@11.0.9` under `@typescript-eslint/typescript-estree`, advisory [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), CVSS 3.7. The production dependency audit passed. A dry-run identified a non-major update to `minimatch@11.0.10` as available; this is a development-tool dependency. It has not been applied pending confirmation that the lockfile-only update leaves lint/typecheck intact.
 
@@ -45,7 +45,7 @@ Safe production checks performed:
 - **Evidence:** The production response headers before this change contained no `Content-Security-Policy` header. Other baseline browser security headers were present.
 - **Risk:** A browser-enforced CSP can reduce the impact of injected script, framing and resource-loading attacks.
 - **Fix:** Added a baseline CSP: self-only default, no objects or frames, self-only forms/base, local images/fonts, and an explicit Supabase connect origin. Inline script/style allowances remain for framework compatibility.
-- **Fix status:** Implemented; production verification pending the deployment created from this report's commit.
+- **Fix status:** Implemented and production verified. The deployed homepage and project/API responses return the expected CSP header.
 - **Residual note:** Move to a nonce/hash-based strict CSP after a staging compatibility test.
 
 ### SEC-02 — Email-domain verification had no application rate limit
@@ -54,7 +54,7 @@ Safe production checks performed:
 - **Evidence:** The previous handler validated email syntax and performed DNS MX resolution but did not call the shared rate limiter.
 - **Risk:** Repeated unauthenticated requests could consume server/DNS resources.
 - **Fix:** Added a fail-closed limit of 20 checks per IP per 3,600-second window using the shared database-backed limiter. Returns 429 when limited and 503 if the limiter is unavailable.
-- **Fix status:** Implemented; production behaviour pending deployment verification.
+- **Fix status:** Implemented and passed CI. POST/rate-limit behaviour remains unverified because no staging POST test was run.
 
 ### SEC-03 — One low-severity dependency advisory in the full dependency tree
 - **Severity:** Low
@@ -116,7 +116,7 @@ Safe production checks performed:
 - [x] Add rate limiting to email-domain verification.
 - [ ] Confirm new CI typecheck/lint/tests/build and production dependency audit.
 - [ ] Identify and resolve the one low-severity full-tree npm advisory if a compatible safe update exists.
-- [ ] Deploy and verify CSP on production.
+- [x] Deploy and verify CSP on production.
 - [ ] Run authenticated IDOR/admin tests with two staging test accounts.
 - [ ] Run checkout pricing, quantity, idempotency and payment replay tests on staging without real payment rails.
 - [ ] Verify upload MIME/signature, size, ownership and storage cleanup on staging.
@@ -127,3 +127,8 @@ Safe production checks performed:
 ## Score interpretation
 
 **82/100 provisional.** Strong database access controls, server-side order/payment logic and upload safeguards raised the score. The score is reduced for the missing CSP before this change, the unrate-limited email-domain endpoint before this change, one low dependency advisory, and incomplete authenticated staging tests. This is a transparent engineering checkpoint, not a guarantee that the application is vulnerability-free.
+
+
+## Deployment verification update
+
+The changes were deployed to the production alias on 7 December 2026. The deployed build returned HTTP 200 for `/`, `/projects`, and `/projects/line-follower`; the line-follower page rendered LFR-T1, LFR-T2 and LFR-T3 with no catalogue-not-loaded message. The homepage displays the discount section and its empty state because the live database currently has zero genuine compare-at discounts. The CSP header was present on the homepage, project pages and sampled API responses. Safe negative checks remained as expected: invalid catalogue pagination returned 400, a random non-existent order returned 404, and `/.env` plus `/.git/config` returned 404. No orders, payments, inventory or customer records were modified.
