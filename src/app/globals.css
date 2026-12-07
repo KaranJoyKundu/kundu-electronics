@@ -1412,3 +1412,21 @@ button { cursor: pointer; }
 .home-deal-prices del { color: var(--muted); font-size: 11px; }
 @media (max-width: 700px) { .home-deals-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; } .project-showcase-slide .project-artwork-real-photo img { height: 210px; } }
 @media (prefers-reduced-motion: reduce) { .product-preview-track { animation: none; } }
+
+/* Shop Picks homepage strip: clean, product-led catalogue row. */
+.featured-products { padding-top: 48px; padding-bottom: 54px; }
+.featured-products .section-heading { align-items: end; margin-bottom: 24px; }
+.featured-products .section-heading h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 3vw, 38px); letter-spacing: -.025em; font-weight: 500; }
+.featured-products .section-kicker { color: #65716b; }
+.featured-products .catalogue-scroll-hint { margin-top: 9px; }
+.featured-products .product-preview-grid { overflow: hidden; padding-bottom: 0; }
+.featured-products .product-preview-group { gap: 18px; padding-right: 18px; }
+.featured-products .preview-product { flex-basis: clamp(210px, 20vw, 270px); gap: 8px; }
+.featured-products .preview-image { aspect-ratio: 1.1; background: #f1f1ed; }
+.featured-products .preview-image img { object-fit: contain; }
+.featured-products .preview-product > span { font-size: 12px; line-height: 1.45; }
+.featured-products .preview-product > strong { font-size: 12px; font-weight: 750; }
+@media (max-width: 700px) {
+ .featured-products { padding-top: 34px; padding-bottom: 40px; }
+ .featured-products .preview-product { flex-basis: 66vw; }
+}
