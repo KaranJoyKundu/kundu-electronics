@@ -5,10 +5,10 @@ export type ProjectKind = "bee" | "lfr" | "soccerbot" | "rc" | "drone";
 
 const artwork: Record<ProjectKind, { src: string; alt: string; className?: string }> = {
   bee: { src: PROJECT_PHOTO_SOURCES.bee, alt: "Bee Biped completed working robot prototype", className: "bee-project-hero-photo" },
-  lfr: { src: PROJECT_PHOTO_SOURCES.lfr, alt: "Original illustration of a line-following robot on its track" },
+  lfr: { src: PROJECT_PHOTO_SOURCES.lfr, alt: "Kundu Electronics original line-following robot project photograph" },
   soccerbot: { src: PROJECT_PHOTO_SOURCES.soccerbot, alt: "Soccer Bot project image" },
-  rc: { src: PROJECT_PHOTO_SOURCES.rc, alt: "Original illustration of the RC Speed Battle car and controller" },
-  drone: { src: PROJECT_PHOTO_SOURCES.drone, alt: "Original illustration of a quadcopter drone build" },
+  rc: { src: PROJECT_PHOTO_SOURCES.rc, alt: "Kundu Electronics original RC speed car project photograph" },
+  drone: { src: PROJECT_PHOTO_SOURCES.drone, alt: "Kundu Electronics original drone project photograph" },
 };
 
 export function ProjectArtwork({ kind }: { kind: ProjectKind; showSourceLink?: boolean }) {
