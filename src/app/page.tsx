@@ -54,7 +54,7 @@ export default async function HomePage() {
       </section>
 
       {inStock.length > 0 && <section className="container featured-products home-in-stock" aria-labelledby="home-stock-title">
-        <div className="section-heading"><div><h2 id="home-stock-title">In stock now</h2><p className="catalogue-scroll-hint">Available components ready for your next build.</p></div><Link href="/shop" className="underlined-link">Shop all components <ArrowRightIcon /></Link></div>
+        <div className="section-heading"><div><h2 id="home-stock-title">From the catalogue</h2><p className="catalogue-scroll-hint">In-stock components ready for your next build.</p></div><Link href="/shop" className="underlined-link">Shop all components <ArrowRightIcon /></Link></div>
         <HomeProductCarousel>{inStock.map((product) => (
           <article className="home-product-card" key={product.id}>
             <Link href={"/products/" + product.slug} className="home-product-link">
