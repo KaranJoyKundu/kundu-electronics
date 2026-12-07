@@ -6,7 +6,7 @@
 export const business = {
   name: "Kundu Electronics",
   alternativeTradingName: "Kundu Brothers Electronics",
-  tagline: "Affordable components. Practical solutions. Student-focused.",
+  tagline: "Electronic components in Khulna.",
   locationLabel: "Khulna, Bangladesh",
   consultationLabel: "Free consultation",
   currency: {
