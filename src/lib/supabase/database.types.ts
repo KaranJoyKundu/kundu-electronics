@@ -1484,6 +1484,27 @@ export type Database = {
         Args: { p_order_access_token_hash: string; p_order_id: string }
         Returns: Json
       }
+      get_public_catalogue_products: {
+        Args: { p_limit?: number; p_offset?: number }
+        Returns: {
+          brand: string
+          category_id: string
+          category_name: string
+          category_slug: string
+          compare_at_price_bdt: number
+          description: string
+          id: string
+          name: string
+          orderable: boolean
+          price_bdt: number
+          public_availability: Database["public"]["Enums"]["public_availability_status"]
+          published_at: string
+          short_description: string
+          sku: string
+          slug: string
+          sort_order: number
+        }[]
+      }
       get_public_checkout_config: {
         Args: Record<PropertyKey, never>
         Returns: Json
