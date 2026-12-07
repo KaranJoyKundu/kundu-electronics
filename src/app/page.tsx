@@ -2,12 +2,13 @@ import Link from "next/link";
 import { HomeProjectShowcase } from "@/components/home-project-showcase";
 import { HomeProductCarousel } from "@/components/home-product-carousel";
 import { ArrowRightIcon } from "@/components/icons";
-import { getStorefrontCatalogue } from "@/data/storefront";
+import { getPublicCheckoutConfig, getStorefrontCatalogue, getStorefrontProductsBySkus } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { ProductPurchaseControl } from "@/components/cart/product-purchase-control";
 import { HomeReviews } from "@/components/home-reviews";
 import { business } from "@/config/business";
+import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ const shopCategories = [
 ];
 
 export default async function HomePage() {
-  const catalogue = await getStorefrontCatalogue(250, 1);
+  const [catalogue, kitProducts, checkout] = await Promise.all([\n    getStorefrontCatalogue(250, 1),\n    getStorefrontProductsBySkus(["LFR-T1", "SB-T1", "RC-T1"]),\n    getPublicCheckoutConfig(),\n  ]);\n  const kitKinds: Record<string, ProjectKind> = { "LFR-T1": "lfr", "SB-T1": "soccerbot", "RC-T1": "rc" };\n  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);
   const inStock = catalogue.products
     .filter((product) => product.availability === "in_stock" && product.priceBdt !== null && !/duplicate/i.test(product.name))
     .slice(0, 12);
