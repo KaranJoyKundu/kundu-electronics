@@ -19,7 +19,7 @@ const projectTypes: Array<{ id: string; kind: ProjectKind; title: string; summar
   { id: "lfr", kind: "lfr", title: "Line Following Robot", summary: "Three complete kit tiers for an autonomous line-following build.", detail: "Choose an entry, competitive or elite configuration. Each package includes the components and quantities listed in the supplied kit specification.", destination: "/projects/line-follower" },
   { id: "soccerbot", kind: "soccerbot", title: "Soccer Bot", summary: "A three-tier kit range for a student soccer robot.", detail: "Start with the Budget Scrapper, move up to the Precision Striker, or choose the Optimized Juggernaut.", destination: "/projects/soccer-bot" },
   { id: "rc", kind: "rc", title: "RC Speed Battle", summary: "Robot and remote-controller components packaged together.", detail: "Each tier includes the bot and matching remote components, based on the supplied RC Speed Battle parts list.", destination: "/projects/rc-speed-battle" },
-  { id: "drone", kind: "drone", title: "Drone Projects", summary: "A custom project enquiry—not a pre-priced kit.", detail: "Tell me your intended build, requirements and budget. There is no published drone BOM or package price yet, so I can help scope the parts before quoting.", destination: "/projects/drone" },
+  { id: "drone", kind: "drone", title: "Drone Projects", summary: "A custom project enquiry,not a pre-priced kit.", detail: "Tell us your intended build, requirements and budget. There is no published drone BOM or package price yet, so we can help scope the parts before quoting.", destination: "/projects/drone" },
 ];
 
 const kitGroups = [
@@ -52,7 +52,7 @@ export default async function ProjectsPage() {
       <header className="projects-page-heading">
         <span className="section-kicker">MAKE YOUR NEXT IDEA REAL</span>
         <h1>Projects, prototypes <em>& robot kits.</em></h1>
-        <p className="simple-lead">Stuck on a project or close to a deadline? See what I have built, pick a complete kit, or ask for help planning your own idea.</p>
+        <p className="simple-lead">Stuck on a project or close to a deadline? See what we have built, pick a complete kit, or ask for help planning your own idea.</p>
       </header>
       <div className="projects-showcase-grid">
         {projectTypes.map((project) => (
@@ -101,7 +101,7 @@ export default async function ProjectsPage() {
               {beeParts.map((part) => {
                 const product = bySku.get(part.sku);
                 const unitPrice = product?.priceBdt ?? null;
-                return <tr key={part.sku}><td>{part.name}</td><td>{part.quantity}</td><td>{unitPrice !== null ? formatPriceBdt(unitPrice) : "Not priced"}</td><td>{unitPrice !== null ? formatPriceBdt(unitPrice * part.quantity) : "—"}</td></tr>;
+                return <tr key={part.sku}><td>{part.name}</td><td>{part.quantity}</td><td>{unitPrice !== null ? formatPriceBdt(unitPrice) : "Not priced"}</td><td>{unitPrice !== null ? formatPriceBdt(unitPrice * part.quantity) : ","}</td></tr>;
               })}
             </tbody></table>
           </div>
@@ -136,7 +136,7 @@ export default async function ProjectsPage() {
         ))}
       </section>
       <section className="project-help-callout" id="project-help-callout">
-        <div><span className="section-kicker">YOUR IDEA / YOUR DEADLINE</span><h2>Need a custom parts list or a little project guidance?</h2><p>Message me with what you are trying to build. I can help you choose components even if you are not ready to order.</p></div>
+        <div><span className="section-kicker">YOUR IDEA / YOUR DEADLINE</span><h2>Need a custom parts list or a little project guidance?</h2><p>Message us with what you are trying to build. we can help you choose components even if you are not ready to order.</p></div>
         <a className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Karan, I am stuck on a project and need some help choosing components.")} target="_blank" rel="noreferrer">Ask for project help ↗</a>
       </section>
     </section>
