@@ -1520,3 +1520,8 @@ button { cursor: pointer; }
 .shop-deal-copy del { color:#929b95; font-size:10px; }
 .shop-deal-copy small { color:#607368; font-size:9px; }
 @media(max-width:700px) { .shop-deals { padding:15px; }.shop-deals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.shop-deals-heading { align-items:flex-start; }.shop-deals-stamp { width:54px;height:54px;flex-basis:54px;font-size:8px; } }
+
+.shop-deals-empty { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.shop-deals-empty h2 { margin:8px 0 6px; font:500 clamp(26px,3vw,36px)/1.08 Georgia,serif; letter-spacing:-.04em; }
+.shop-deals-empty p { max-width:620px; margin:0; color:#786b63; font-size:11px; line-height:1.75; }
+@media(max-width:620px) { .shop-deals-empty { align-items:flex-start; } }
