@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import "./globals.css";
+import "./theme-overrides.css";
 
 export const metadata: Metadata = {
   title: {
