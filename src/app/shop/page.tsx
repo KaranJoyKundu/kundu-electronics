@@ -13,7 +13,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
   const requestedPage = typeof params.page === "string" ? Number(params.page) : 1;
   const initialPage = Number.isSafeInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 400 ? requestedPage : 1;
   const hasInitialFilters = Boolean(initialQuery || initialCategory);
-  const catalogue = await getStorefrontCatalogue(24, initialPage);
+  const catalogue = await getStorefrontCatalogue(211, 1);
   const canUseServerProducts = !hasInitialFilters;
   return (
     <ShopCatalogue
@@ -21,7 +21,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       initialQuery={initialQuery}
       initialCategory={initialCategory}
       initialPage={initialPage}
-      initialProducts={canUseServerProducts ? catalogue.products : []}
+      featuredProducts={catalogue.products.filter((product) => product.availability === "in_stock").slice(0, 4)}
+      initialProducts={canUseServerProducts ? catalogue.products.slice((initialPage - 1) * 24, initialPage * 24) : []}
       initialTotalCount={canUseServerProducts ? catalogue.totalCount : 0}
       initialConfigured={catalogue.connected}
     />
