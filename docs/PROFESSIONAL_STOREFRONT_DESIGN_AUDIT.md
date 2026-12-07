@@ -53,3 +53,12 @@ App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home
 - [ ] Toggle light↔dark, keyboard focus, persisted reload, OS preference when no stored value.
 - [ ] Check contrast, text overflow, horizontal scrolling, image loading, browser console and accessibility labels.
 - [ ] Capture before/after screenshots and patch any defects.
+
+
+## Follow-up refinement requested (7 December 2026)
+- Dark theme palette shifted from green-cast graphite to warmer neutral charcoal/taupe, while keeping the existing terracotta brand accent. Updated the core background, surface, border, text and muted tokens, plus key panel tones, so the dark mode relates more naturally to the light-mode paper/terracotta identity.
+- Browser text selection now uses a soft terracotta tint rather than the default bright blue selection.
+- Removed numbered/uppercase editorial label patterns from the homepage hero, the “Kundu Standard” three-column principles block, and the final support CTA. The principles grid was redundant, self-referential copy and is removed entirely. The hero kicker is now plain “Projects & Technical Support”; the final CTA now says what it offers directly.
+- Removed the ornamental hero bottom rail with generic slash-separated labels.
+- Homepage customer reviews now render only when actual approved reviews exist. The generic “No published reviews yet” and moderation filler state are hidden entirely; real review cards remain, with a straightforward “Customer reviews” heading.
+- Source checks confirmed the old numbered labels, principles section and empty review placeholder strings no longer occur in these homepage components. Run CI and staging smoke verification on this follow-up head before reporting.
