@@ -12,7 +12,7 @@ export function HomeProductCarousel({ children }: { children: ReactNode }) {
     const track = viewport.querySelector<HTMLElement>(".product-preview-track");
     if (!track) return;
     track.style.setProperty("--marquee-duration", `${Math.max(24, items.length * 5)}s`);
-    return () => track.style.removeProperty("--marquee-duration");
+    return () => { track.style.removeProperty("--marquee-duration"); };
   }, [items.length]);
 
   return (
