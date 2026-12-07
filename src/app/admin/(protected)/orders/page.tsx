@@ -83,7 +83,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   </section>
                   <section className="admin-detail-panel">
                     <h3>Order items ({items.length})</h3>
-                    {items.length ? <ul className="admin-item-list">{items.map((item) => <li key={item.id}><span>{item.product_name_snapshot}{item.variant_name_snapshot ? ` — ${item.variant_name_snapshot}` : ""} × {item.quantity}<small>{item.sku_snapshot || "No SKU"} · {formatPriceBdt(Number(item.unit_price_bdt))} each</small></span><strong>{formatPriceBdt(Number(item.line_total_bdt))}</strong></li>)}</ul> : <p>No item records found for this order.</p>}
+                    {items.length ? <ul className="admin-item-list">{items.map((item) => <li key={item.id}><span>{item.product_name_snapshot}{item.variant_name_snapshot ? ` , ${item.variant_name_snapshot}` : ""} × {item.quantity}<small>{item.sku_snapshot || "No SKU"} · {formatPriceBdt(Number(item.unit_price_bdt))} each</small></span><strong>{formatPriceBdt(Number(item.line_total_bdt))}</strong></li>)}</ul> : <p>No item records found for this order.</p>}
                   </section>
                   <section className="admin-detail-panel">
                     <h3>Telegram notification</h3>
