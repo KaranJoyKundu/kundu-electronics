@@ -106,8 +106,14 @@ No prices, quantities or product names were changed to avoid guessing.
 
 Product imagery continues to use the committed local product-image paths. Existing project photos are retained. No dedicated shop-interior photograph was identified in the committed assets during this pass, so no fabricated shop photo was added.
 
-## Files changed
+## Files changed in PR #29
 
+- `docs/PROFESSIONAL_STOREFRONT_DESIGN_AUDIT.md` (earlier design audit)
+- `docs/STOREFRONT_RETAIL_REFRESH.md`
+- `package-lock.json` (dependency audit update)
+- `src/app/layout.tsx` (theme initialization)
+- `src/app/theme-overrides.css` (dark theme)
+- `src/components/theme-toggle.tsx` (theme control)
 - `src/app/page.tsx`
 - `src/app/globals.css`
 - `src/app/products/[slug]/page.tsx`
