@@ -19,6 +19,7 @@ export default async function HomePage() {
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
   const products = shuffled.slice(0, 8);
+  const discountedProducts = catalogueProducts.filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt && product.availability !== "out_of_stock").slice(0, 4);
   return (
     <>
       <section className="hero-section">
@@ -40,29 +41,7 @@ export default async function HomePage() {
 
       {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><HomeProductCarousel>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</HomeProductCarousel><div className="home-explore-row"><Link className="home-explore-link" href="/shop">Explore more items <ArrowRightIcon /></Link></div></section>}
 
-      <section className="project-intro-band container">
-        <div><span className="section-kicker">PROJECTS / BUILDS / KITS</span><h2>From first prototype to competition-ready robot.</h2><p>See completed builds, compare the three kit tiers, and add a complete robot kit to your cart.</p></div>
-        <Link className="button button-outline" href="/projects">See all projects <ArrowRightIcon /></Link>
-      </section>
-
-      <section className="intro-section container">
-        <div className="section-kicker">01 — START HERE</div>
-        <div className="intro-content">
-          <div><h2>Good projects start with the <span>right parts.</span></h2></div>
-          <div className="intro-aside"><p>Explore the shop catalogue for published selling prices and current availability. Stock can change, so please reconfirm availability with us before visiting.</p><Link href="/shop" className="underlined-link">Visit the catalogue <ArrowRightIcon /></Link></div>
-        </div>
-      </section>
-
-
-      <section className="catalogue-state-section">
-        <div className="container catalogue-state-grid">
-          <div className="section-kicker">02 — THE CATALOGUE</div>
-          <div className="catalogue-state-card">
-            <div className="state-visual"><div className="state-grid-mark"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div><span className="state-visual-label">CATALOGUE / LIVE</span></div>
-            <div className="state-copy"><span className="state-tag">LIVE CATALOGUE</span><h2>Find the right part<br />for your next build.</h2><p>Browse components across 18 categories, compare published BDT selling prices, and check each product’s current availability status. Ask us to reconfirm availability before you travel.</p><Link href="/shop" className="button button-dark">Browse products <ArrowRightIcon /></Link></div>
-          </div>
-        </div>
-      </section>
+      {discountedProducts.length > 0 && <section className="container home-deals-section"><div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Genuine discounts on selected products. Prices shown in BDT.</p></div><Link href="/shop" className="underlined-link">Shop all <ArrowRightIcon /></Link></div><div className="home-deals-grid">{discountedProducts.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div></Link>)}</div></section>}
 
       <section className="principles-section container">
         <div className="section-kicker">03 — THE KUNDU STANDARD</div>
