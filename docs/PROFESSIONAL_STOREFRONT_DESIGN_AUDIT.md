@@ -62,3 +62,9 @@ App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home
 - Removed the ornamental hero bottom rail with generic slash-separated labels.
 - Homepage customer reviews now render only when actual approved reviews exist. The generic “No published reviews yet” and moderation filler state are hidden entirely; real review cards remain, with a straightforward “Customer reviews” heading.
 - Source checks confirmed the old numbered labels, principles section and empty review placeholder strings no longer occur in these homepage components. Run CI and staging smoke verification on this follow-up head before reporting.
+
+
+## Restoration follow-up (7 December 2026)
+- User clarified that removing complete homepage sections was unwanted. Restored the three-principle content area, re-presented under the useful heading “What you can expect” and a short factual supporting line. The principles content remains factual: verified product details, approved selling prices, and manual payment verification; no false business promises were introduced.
+- Restored the hero bottom context rail in a restrained form with natural separators, without the old shouty slash-separated style.
+- Restored the homepage customer reviews section shell and its link, while continuing to show review cards only when real approved reviews exist. Empty-state filler (“No published reviews yet” / moderation sentence) remains intentionally omitted per the prior concern about meaningless copy.
