@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HomeProjectShowcase } from "@/components/home-project-showcase";
 import { HomeProductCarousel } from "@/components/home-product-carousel";
 import { ArrowRightIcon } from "@/components/icons";
-import { getStorefrontShopPicks } from "@/data/storefront";
+import { getStorefrontCatalogue, getStorefrontShopPicks } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
@@ -11,7 +11,7 @@ import { HomeReviews } from "@/components/home-reviews";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const catalogueProducts = await getStorefrontShopPicks(100);
+  const [catalogueProducts, fullCatalogue] = await Promise.all([getStorefrontShopPicks(100), getStorefrontCatalogue(250, 1)]);
   const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");
   const eligible = inStock;
   const shuffled = [...eligible];
@@ -20,7 +20,12 @@ export default async function HomePage() {
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
   const products = shuffled.slice(0, 24);
-  const discountedProducts = catalogueProducts.filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt && product.availability !== "out_of_stock").slice(0, 4);
+  const discountedProducts = fullCatalogue.products
+    .filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null
+      && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt
+      && product.availability !== "out_of_stock" && product.availability !== "discontinued")
+    .sort((a, b) => ((b.compareAtPriceBdt! - b.priceBdt!) / b.compareAtPriceBdt!) - ((a.compareAtPriceBdt! - a.priceBdt!) / a.compareAtPriceBdt!))
+    .slice(0, 6);
   return (
     <>
       <section className="hero-section">
@@ -42,7 +47,10 @@ export default async function HomePage() {
 
       {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><HomeProductCarousel>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</HomeProductCarousel></section>}
 
-      {discountedProducts.length > 0 && <section className="container home-deals-section"><div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Genuine discounts on selected products. Prices shown in BDT.</p></div><Link href="/shop" className="underlined-link">Shop all <ArrowRightIcon /></Link></div><div className="home-deals-grid">{discountedProducts.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div></Link>)}</div></section>}
+      <section className="container home-deals-section" aria-label="Discounted products">
+        <div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Up to six genuine product discounts, with clear savings and current prices.</p></div><Link href="/shop" className="underlined-link">Shop all <ArrowRightIcon /></Link></div>
+        {discountedProducts.length > 0 ? <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.compareAtPriceBdt! - product.priceBdt!)}</span></Link>)}</div> : <div className="home-deals-empty"><div><strong>No active discounts just yet.</strong><p>When a product is genuinely marked down, it will appear here with its previous price and exact savings.</p></div><Link href="/shop" className="text-link">Browse the catalogue <ArrowRightIcon /></Link></div>}
+      </section>
 
       <section className="principles-section container">
         <div className="section-kicker">03 — THE KUNDU STANDARD</div>
