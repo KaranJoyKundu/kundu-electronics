@@ -82,7 +82,7 @@ export default async function HomePage() {
           <div><strong>Pickup</strong><span>Pocket Gate, KUET, Khulna</span></div>
           <div><strong>Opening hours</strong><span>{business.contact.openingHours}</span></div>
           <div><strong>Payment</strong><span>Cash on delivery and mobile payment options at checkout</span></div>
-          <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>
+          <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>\n          <div><strong>At delivery</strong><span>Check your order before accepting it</span></div>
         </div>
       </section>
 
