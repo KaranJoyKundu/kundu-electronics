@@ -1488,6 +1488,25 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      get_public_product_by_slug: {
+        Args: { p_slug: string }
+        Returns: {
+          brand: string
+          category_id: string
+          category_slug: string
+          compare_at_price_bdt: number
+          description: string
+          id: string
+          name: string
+          orderable: boolean
+          price_bdt: number
+          public_availability: Database["public"]["Enums"]["public_availability_status"]
+          published_at: string
+          short_description: string
+          sku: string
+          slug: string
+        }[]
+      }
       get_public_store_stats: {
         Args: Record<PropertyKey, never>
         Returns: Json
