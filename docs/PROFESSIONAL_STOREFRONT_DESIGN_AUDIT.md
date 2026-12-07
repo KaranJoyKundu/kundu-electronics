@@ -34,6 +34,9 @@ App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home
 - Existing routes, product info, image assets, API/data logic, cart/auth/checkout flows left unaltered.
 - Added this audit trail.
 
+## Dependency review note
+- CI's full npm audit found one Low advisory (GHSA-3924-r96c-gp9w / CVE-2026-141514) affecting a dev-only nested minimatch 11.0.9 dependency. Registry metadata confirmed minimatch 11.0.10 is the fixed release. Updated the exact package-lock entry only; this is a patch-version lockfile adjustment and no direct package manifest or runtime dependency was added. Latest CI must confirm clean audit and regression checks.
+
 ## Quality assurance status (truthful)
 - Source-level route and CSS inventory performed; dark-mode selector coverage added to common surfaces.
 - GitHub Windows CI workflow was triggered on the current PR commit; wait for its terminal result before calling it passing.
