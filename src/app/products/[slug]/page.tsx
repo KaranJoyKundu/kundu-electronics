@@ -44,9 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const enquiryMessage = encodeURIComponent(`Hello Kundu Electronics, I am interested in ${product.name} (${product.sku || product.id}). Could you confirm current availability?`);
   const whatsappUrl = `https://wa.me/8801570263442?text=${enquiryMessage}`;
   const productDescription = product.categorySlug === "project-kits" && product.description
-    ? product.description.replace(/
-
-ESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
+    ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
   const imageAttribution = getProductImageAttribution(product.sku ?? "");
