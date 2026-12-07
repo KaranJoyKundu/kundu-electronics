@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
 
 const projects: Array<{ kind: ProjectKind; title: string; label: string; detail: string; href: string }> = [
@@ -13,14 +13,24 @@ const projects: Array<{ kind: ProjectKind; title: string; label: string; detail:
 ];
 
 export function HomeProjectShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const activeIndexRef = useRef(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const viewport = viewportRef.current;
+    if (!viewport || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
-      setActiveIndex((current) => (current + 1) % projects.length);
+      const slides = viewport.querySelectorAll<HTMLElement>(".project-showcase-slide");
+      if (!slides.length) return;
+
+      activeIndexRef.current = (activeIndexRef.current + 1) % slides.length;
+      const nextSlide = slides[activeIndexRef.current];
+      viewport.scrollTo({
+        left: activeIndexRef.current === 0 ? 0 : nextSlide.offsetLeft - slides[0].offsetLeft,
+        behavior: "smooth",
+      });
     }, 4_000);
 
     return () => window.clearInterval(intervalId);
@@ -32,15 +42,13 @@ export function HomeProjectShowcase() {
         <span>PROJECTS / LIVE BUILDS</span>
       </div>
       <div
+        ref={viewportRef}
         className="project-showcase-viewport"
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured projects"
       >
-        <div
-          className="project-showcase-track"
-          style={{ transform: `translateX(-${activeIndex * 20}%)` }}
-        >
+        <div className="project-showcase-track">
           {projects.map((project) => (
             <Link
               className="project-showcase-slide"
@@ -58,9 +66,6 @@ export function HomeProjectShowcase() {
             </Link>
           ))}
         </div>
-      </div>
-      <div className="home-explore-row">
-        <Link className="home-explore-link" href="/projects">Explore more projects <span aria-hidden="true">→</span></Link>
       </div>
     </section>
   );
