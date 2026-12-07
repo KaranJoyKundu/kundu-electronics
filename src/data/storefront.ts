@@ -13,7 +13,7 @@ const availabilityValues = new Set<ProductAvailability>([
 ]);
 
 function cleanProductText(value: string | null | undefined): string | undefined {
-  return typeof value === "string" ? value.replaceAll("—", ",").replace(/\\s+/g, " ").trim() : undefined;
+  return typeof value === "string" ? value.replaceAll("—", ",").replace(/\s+/g, " ").trim() : undefined;
 }
 
 function localProductImages(sku: string | null | undefined, name: string) {
