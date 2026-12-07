@@ -30,7 +30,7 @@ export default async function HomePage() {
     getPublicCheckoutConfig(),
   ]);
   const kitKinds: Record<string, ProjectKind> = { "LFR-T1": "lfr", "SB-T1": "soccerbot", "RC-T1": "rc" };
-  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);
+  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);\n  const paymentNames = checkout.paymentMethods.map((method) => method.method === "bkash" ? "bKash" : "Nagad");\n  const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
   const inStock = catalogue.products
     .filter((product) => product.availability === "in_stock" && product.priceBdt !== null && !/duplicate/i.test(product.name))
     .slice(0, 12);
@@ -88,7 +88,7 @@ export default async function HomePage() {
         <div className="container home-ordering-row">
           <div><strong>Pickup</strong><span>Pocket Gate, KUET, Khulna</span></div>
           <div><strong>Opening hours</strong><span>{business.contact.openingHours}</span></div>
-          <div><strong>Payment</strong><span>Cash on delivery and mobile payment options at checkout</span></div>
+          <div><strong>Payment</strong><span>{paymentLabel}</span></div>
           <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>
           <div><strong>At delivery</strong><span>Check your order before accepting it</span></div>
         </div>
