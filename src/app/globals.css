@@ -1064,7 +1064,7 @@ button { cursor: pointer; }
 @media(max-width:640px){.admin-order-telegram{align-items:flex-start}.telegram-order-control{align-items:flex-start;flex-direction:column}.telegram-order-control .button{width:100%}}
 
 
-/* Admin console refresh — consistent tables, hierarchy and responsive controls. */
+/* Admin console refresh , consistent tables, hierarchy and responsive controls. */
 .admin-shell { min-height:70vh; background:#f4f6f3; color:#202c29; }
 .admin-shell-header { background:#173a35; color:#f7fbf8; box-shadow:0 4px 18px rgba(12,35,30,.12); }
 .admin-shell-topbar { min-height:76px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
