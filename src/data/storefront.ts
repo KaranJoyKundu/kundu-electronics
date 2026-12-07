@@ -36,7 +36,7 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
 
   const [categoryResult, productResult, countResult] = await Promise.all([
     supabase.from("catalog_categories").select("id,parent_id,slug,name,description,sort_order").order("sort_order").order("name"),
-    supabase.from("catalog_products").select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,public_availability,orderable,sort_order,published_at").order("sort_order").order("name").range(offset, offset + safeProductLimit - 1),
+    supabase.from("catalog_products").select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,sort_order,published_at").order("sort_order").order("name").range(offset, offset + safeProductLimit - 1),
     supabase.from("catalog_products").select("id", { count: "exact", head: true }),
   ]);
 
@@ -72,6 +72,7 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
       summary: row.short_description ?? undefined,
       description: row.description ?? undefined,
       priceBdt: price,
+      compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt),
       categorySlug: category.slug,
       availability: safeAvailability(row.public_availability),
       images: localProductImages(row.sku, row.name),
@@ -93,7 +94,7 @@ export async function getStorefrontProductsBySkus(skus: readonly string[]): Prom
   if (!supabase) return getPublishedProducts().filter((product) => wanted.includes(product.sku ?? ""));
   const [productResult, categoryResult] = await Promise.all([
     supabase.from("catalog_products")
-      .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,public_availability,orderable,published_at")
+      .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,published_at")
       .in("sku", wanted),
     supabase.from("catalog_categories").select("id,slug"),
   ]);
@@ -106,7 +107,7 @@ export async function getStorefrontProductsBySkus(skus: readonly string[]): Prom
     return [{
       id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
       brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
-      description: row.description ?? undefined, priceBdt, categorySlug,
+      description: row.description ?? undefined, priceBdt, compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt), categorySlug,
       availability: safeAvailability(row.public_availability), images: [],
       published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
     }];
@@ -132,7 +133,7 @@ export async function getStorefrontProduct(slug: string): Promise<Product | null
   const supabase = createPublicSupabaseClient();
   if (!supabase) return getPublishedProducts().find((product) => product.slug === slug) ?? null;
   const { data: row, error } = await supabase.from("catalog_products")
-    .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,public_availability,orderable,published_at")
+    .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,published_at")
     .eq("slug", slug).maybeSingle();
   if (error || !row) return null;
   const priceBdt = row.price_bdt === null ? null : Number(row.price_bdt);
@@ -142,7 +143,7 @@ export async function getStorefrontProduct(slug: string): Promise<Product | null
   return {
     id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name, brand: row.brand ?? undefined,
     summary: row.short_description ?? undefined, description: row.description ?? undefined,
-    priceBdt, categorySlug: category.slug, availability: safeAvailability(row.public_availability),
+    priceBdt, compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt), categorySlug: category.slug, availability: safeAvailability(row.public_availability),
     images: localProductImages(row.sku, row.name),
     published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
   };
