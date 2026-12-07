@@ -1604,3 +1604,7 @@ html[data-theme="dark"] .bulk-unit-note{background:var(--surface-alt);color:var(
 
 .shop-deals-stamp{display:none!important}
 :where(.home-category-card,.home-product-card,.shop-featured-card,.product-tile,.home-deal-card,.project-detail-card,.project-kit-card,.notice-panel,.support-cards a,.shop-discovery,.shop-deals,.shop-featured){background-image:none!important;box-shadow:none!important;border-radius:3px}
+
+.home-ordering-row{grid-template-columns:repeat(5,minmax(0,1fr))}
+.founder-offer-grid article>span,.founder-promise-mark{display:none!important}
+@media(max-width:800px){.home-ordering-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
