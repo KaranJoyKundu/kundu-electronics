@@ -19,7 +19,7 @@ const availabilityLabels: Record<string, string> = {
   unknown: "Availability to confirm",
 };
 
-export function ShopCatalogue({ categories, initialQuery, initialCategory, initialPage, initialProducts, initialTotalCount, initialConfigured }: {
+export function ShopCatalogue({ categories, initialQuery, initialCategory, initialPage, initialProducts, initialTotalCount, initialConfigured, featuredProducts }: {
   categories: readonly Category[];
   initialPage: number;
   initialQuery: string;
@@ -120,7 +120,13 @@ export function ShopCatalogue({ categories, initialQuery, initialCategory, initi
   return (
     <section className="container shop-page">
       <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>Shop</span></div>
-      <div className="page-heading-row"><div><span className="section-kicker">THE CATALOGUE</span><h1>Shop components</h1><p>Search and refine the customer-facing catalogue.</p></div><span className="result-count">{loading ? "LOADING" : `PAGE ${page} / ${totalPages}`}</span></div>
+      <div className="page-heading-row"><div><span className="section-kicker">THE CATALOGUE</span><h1>Shop components</h1><p>Search and refine the customer-facing catalogue.</p></div><span className="result-count">{loading ? "LOADING" : `${totalCount} LISTINGS / PAGE ${page} OF ${totalPages}`}</span></div>
+      <section className="shop-discovery" aria-label="Shop highlights">
+        <div className="shop-discovery-copy"><span className="section-kicker">THE KUNDU COMPONENT STORE</span><h2>Find the right part.<br/><em>Build with confidence.</em></h2><p>Browse practical electronics components, robotics parts and tools selected for student projects and hands-on builds.</p><div className="shop-trust-points"><span>✓ Local product photography</span><span>✓ Published BDT prices</span><span>✓ Availability shown clearly</span></div></div>
+        <div className="shop-discovery-side"><span className="shop-discovery-index">KHULNA / BANGLADESH</span><strong>From first prototype<br/>to final assembly.</strong><Link href="/gallery">Explore the gallery <span aria-hidden="true">↗</span></Link></div>
+      </section>
+      <nav className="shop-category-shortcuts" aria-label="Browse categories"><span>QUICK CATEGORIES</span>{categories.slice(0,9).map((item)=><button type="button" key={item.id} onClick={()=>{setCategory(item.slug);setPage(1);}}>{item.name}</button>)}</nav>
+      <section className="shop-featured" aria-label="Featured in-stock components"><div className="shop-featured-heading"><div><span className="section-kicker">READY FOR YOUR NEXT BUILD</span><h2>Shop picks</h2></div><span>Selected from currently in-stock catalogue items</span></div><div className="shop-featured-grid">{featuredProducts.map((product)=><Link href={`/products/${product.slug}`} className="shop-featured-card" key={product.id}><div className="shop-featured-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug}/></div><span>{product.sku}</span><strong>{product.name}</strong><b>{formatPriceBdt(product.priceBdt)}</b></Link>)}</div></section>
       <div className="shop-layout">
         <aside className="filter-panel" aria-label="Product filters"><div className="filter-heading"><h2>Filters</h2><button type="button" onClick={clearFilters}>Clear all</button></div>
           <label className="filter-label" htmlFor="shop-search">Search</label><input id="shop-search" className="field" value={query} onChange={(event) => resetPage(() => setQuery(event.target.value))} placeholder="Name, SKU or keyword" />
