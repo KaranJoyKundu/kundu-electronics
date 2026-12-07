@@ -12,7 +12,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const [{ result }, supabase] = await Promise.all([searchParams, createServerSupabaseClient()]);
   if (!supabase) return <section className="simple-page"><h1>Products</h1><p>Connect Supabase to manage catalogue records.</p></section>;
   const [productsResult, categoriesResult] = await Promise.all([
-    supabase.from("products").select("id,sku,slug,name,brand,short_description,description,price_bdt,category_id,status,public_availability,orderable").order("updated_at", { ascending: false }),
+    supabase.from("products").select("id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,category_id,status,public_availability,orderable").order("updated_at", { ascending: false }),
     supabase.from("categories").select("id,name,slug,status").order("sort_order").order("name"),
   ]);
   if (productsResult.error || categoriesResult.error) return <section className="simple-page"><h1>Products</h1><p>Catalogue tables are unavailable. Apply the reviewed migration and verify staff permissions.</p></section>;
@@ -33,6 +33,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       <label>Category<select name="categoryId" defaultValue=""><option value="">No category</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.status})</option>)}</select></label>
       <label>Brand<input name="brand" maxLength={120} /></label>
       <label>Selling price (BDT)<input name="priceBdt" type="number" min="1" max="1000000000" step="1" placeholder="Leave blank if unconfirmed" /></label>
+      <label>Original price (BDT, optional)<input name="compareAtPriceBdt" type="number" min="2" max="1000000000" step="1" placeholder="Only for a genuine discount" /></label>
       <label>Short description<input name="shortDescription" maxLength={300} /></label>
       <label>Status<select name="status" defaultValue="draft">{statuses.map((value) => <option key={value}>{value}</option>)}</select></label>
       <label>Availability<select name="availability" defaultValue="unknown">{availability.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
@@ -43,7 +44,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Product</th><th>Price</th><th>Availability</th><th>Status</th><th>Edit</th></tr></thead><tbody>
       {products.length === 0 ? <tr><td colSpan={5}>No products yet. Import candidates remain unpublished until reviewed.</td></tr> : products.map((product) => <tr key={product.id}>
         <td><strong>{product.name}</strong><small>{product.sku || product.slug}</small></td>
-        <td>{product.price_bdt === null ? "Pending" : `৳${Number(product.price_bdt).toLocaleString("en-BD")}`}</td>
+        <td>{product.price_bdt === null ? "Pending" : `৳${Number(product.price_bdt).toLocaleString("en-BD")}`}{product.compare_at_price_bdt ? <small>Was ৳{Number(product.compare_at_price_bdt).toLocaleString("en-BD")}</small> : null}</td>
         <td>{product.public_availability.replaceAll("_", " ")}</td><td>{product.status}</td>
         <td><Link href={`/admin/products/${product.id}/images`}>Images</Link> · <Link href={`/admin/products/${product.id}/variants`}>Options</Link> · <details><summary>Edit</summary><form action={updateProduct} className="admin-inline-form">
           <input type="hidden" name="id" value={product.id} />
@@ -53,6 +54,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           <label>Category<select name="categoryId" defaultValue={product.category_id ?? ""}><option value="">No category</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name} ({item.status})</option>)}</select></label>
           <label>Brand<input name="brand" defaultValue={product.brand ?? ""} maxLength={120} /></label>
           <label>Selling price (BDT)<input name="priceBdt" type="number" min="1" max="1000000000" step="1" defaultValue={product.price_bdt ?? ""} /></label>
+          <label>Original price (BDT)<input name="compareAtPriceBdt" type="number" min="2" max="1000000000" step="1" defaultValue={product.compare_at_price_bdt ?? ""} placeholder="Blank = no discount" /></label>
           <label>Short description<input name="shortDescription" defaultValue={product.short_description ?? ""} maxLength={300} /></label>
           <label>Status<select name="status" defaultValue={product.status}>{statuses.map((value) => <option key={value}>{value}</option>)}</select></label>
           <label>Availability<select name="availability" defaultValue={product.public_availability}>{availability.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
