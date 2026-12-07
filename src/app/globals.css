@@ -1608,3 +1608,8 @@ html[data-theme="dark"] .bulk-unit-note{background:var(--surface-alt);color:var(
 .home-ordering-row{grid-template-columns:repeat(5,minmax(0,1fr))}
 .founder-offer-grid article>span,.founder-promise-mark{display:none!important}
 @media(max-width:800px){.home-ordering-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Remove remaining template gradients and decorative glow treatments. */
+:where(.bench-visual,.visual-glow,.catalogue-state-section,.state-visual,.project-artwork,.project-artwork-concept,.product-artwork,.product-artwork-resistor,.product-artwork-ic,.product-artwork-led,.product-artwork-display,.product-artwork-power,.product-artwork-relay){background-image:none!important;box-shadow:none!important;filter:none!important}
+.bench-visual::before,.bench-visual::after,.state-visual::before,.state-visual::after{display:none!important}
+.project-artwork,.project-artwork-concept,.product-artwork,.state-visual{background:var(--surface-alt)!important;border-color:var(--line)!important;border-radius:3px!important}
