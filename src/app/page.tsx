@@ -81,8 +81,17 @@ export default async function HomePage() {
         <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.compareAtPriceBdt! - product.priceBdt!)}</span></Link>)}</div>
       </section>}
 
+      {homeKits.length > 0 && <section className="container home-kits-section" aria-labelledby="home-kits-title">
+        <div className="section-heading"><div><h2 id="home-kits-title">Project kits</h2><p className="catalogue-scroll-hint">Complete packages for line follower, soccer bot and RC builds.</p></div><Link href="/projects" className="underlined-link">Compare all kits <ArrowRightIcon /></Link></div>
+        <div className="home-kits-grid">{homeKits.map((product) => <article className="home-kit-card" key={product.id}>
+          <Link href={"/products/" + product.slug} className="home-kit-link"><div className="home-kit-image"><ProjectArtwork kind={kitKinds[product.sku ?? ""]} /></div><h3>{product.name}</h3></Link>
+          <div className="home-kit-meta"><strong>{formatPriceBdt(product.priceBdt)}</strong><span>Build to order</span></div>
+          <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled || product.orderable !== true} preorder={true} variants={[]} />
+        </article>)}</div>
+      </section>}
+
       <section className="container home-projects-section" aria-labelledby="home-projects-title">
-        <div className="section-heading"><div><h2 id="home-projects-title">Project kits and technical support</h2><p className="catalogue-scroll-hint">Line follower, soccer bot and RC builds, plus help planning a custom project.</p></div><Link href="/projects" className="underlined-link">View project kits <ArrowRightIcon /></Link></div>
+        <div className="section-heading"><div><h2 id="home-projects-title">Projects from the workshop</h2><p className="catalogue-scroll-hint">See completed builds and the work behind our project kits.</p></div><Link href="/projects" className="underlined-link">Explore projects <ArrowRightIcon /></Link></div>
         <HomeProjectShowcase />
       </section>
 
