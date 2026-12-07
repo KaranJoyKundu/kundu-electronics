@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AccountIcon, CartIcon, CloseIcon, MenuIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/components/cart/cart-provider";
 
 const primaryLinks = [
@@ -41,6 +42,7 @@ export function SiteHeader() {
           </Link>
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
+            <ThemeToggle />
             <Link href="/account" className="account-link" onClick={() => setMenuOpen(false)} aria-label={signedIn ? "Open your customer account" : "Sign in to your customer account"}><AccountIcon /><span>{signedIn ? "My account" : "Sign in"}</span></Link>
             <Link href="/cart" className="cart-link"><CartIcon /><span>Cart</span><span className="cart-count">{itemCount}</span></Link>
             <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
