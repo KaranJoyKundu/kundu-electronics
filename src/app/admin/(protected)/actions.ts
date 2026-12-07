@@ -122,6 +122,8 @@ export async function createProduct(form: FormData) {
   const shortDescription = optionalText(form, "shortDescription", 300);
   const description = optionalText(form, "description", 5000);
   const priceRaw = text(form, "priceBdt", 20);
+  const compareRaw = text(form, "compareAtPriceBdt", 20);
+  const compareAtPrice = compareRaw === null || compareRaw === "" ? null : integer(form, "compareAtPriceBdt", 2, 1_000_000_000);
   const status = text(form, "status", 20);
   const availability = text(form, "availability", 40);
   const price = priceRaw === null || priceRaw === "" ? null : integer(form, "priceBdt", 1, 1_000_000_000);
@@ -129,6 +131,7 @@ export async function createProduct(form: FormData) {
   if (!name || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
     || sku === undefined || categoryId === undefined || brand === undefined || shortDescription === undefined
     || description === undefined || (priceRaw !== null && priceRaw !== "" && price === null)
+    || (compareRaw !== null && compareRaw !== "" && (compareAtPrice === null || price === null || compareAtPrice <= price))
     || !status || !CATALOGUE_STATUSES.has(status) || !availability || !AVAILABILITY.has(availability)) {
     finish("/admin/products", "invalid");
   }
@@ -136,7 +139,7 @@ export async function createProduct(form: FormData) {
 
   const { error } = await supabase.from("products").insert({
     name, slug, sku, category_id: categoryId, brand, short_description: shortDescription,
-    description, price_bdt: price, status, public_availability: availability,
+    description, price_bdt: price, compare_at_price_bdt: compareAtPrice, status, public_availability: availability,
     orderable: form.get("orderable") === "on" && availability !== "unknown" && availability !== "discontinued",
   });
   if (error) finish("/admin/products", "save-failed");
@@ -154,12 +157,15 @@ export async function updateProduct(form: FormData) {
   const shortDescription = optionalText(form, "shortDescription", 300);
   const description = optionalText(form, "description", 5000);
   const priceRaw = text(form, "priceBdt", 20);
+  const compareRaw = text(form, "compareAtPriceBdt", 20);
+  const compareAtPrice = compareRaw === null || compareRaw === "" ? null : integer(form, "compareAtPriceBdt", 2, 1_000_000_000);
   const status = text(form, "status", 20);
   const availability = text(form, "availability", 40);
   const price = priceRaw === null || priceRaw === "" ? null : integer(form, "priceBdt", 1, 1_000_000_000);
   if (!id || !name || !slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)
     || sku === undefined || categoryId === undefined || brand === undefined || shortDescription === undefined
     || description === undefined || (priceRaw !== null && priceRaw !== "" && price === null)
+    || (compareRaw !== null && compareRaw !== "" && (compareAtPrice === null || price === null || compareAtPrice <= price))
     || !status || !CATALOGUE_STATUSES.has(status) || !availability || !AVAILABILITY.has(availability)) {
     finish("/admin/products", "invalid");
   }
@@ -167,7 +173,7 @@ export async function updateProduct(form: FormData) {
 
   const { error } = await supabase.from("products").update({
     name, slug, sku, category_id: categoryId, brand, short_description: shortDescription,
-    description, price_bdt: price, status, public_availability: availability,
+    description, price_bdt: price, compare_at_price_bdt: compareAtPrice, status, public_availability: availability,
     orderable: form.get("orderable") === "on" && availability !== "unknown" && availability !== "discontinued",
   }).eq("id", id);
   if (error) finish("/admin/products", "save-failed");
