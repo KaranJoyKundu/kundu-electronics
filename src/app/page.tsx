@@ -30,7 +30,9 @@ export default async function HomePage() {
     getPublicCheckoutConfig(),
   ]);
   const kitKinds: Record<string, ProjectKind> = { "LFR-T1": "lfr", "SB-T1": "soccerbot", "RC-T1": "rc" };
-  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);\n  const paymentNames = checkout.paymentMethods.map((method) => method.method === "bkash" ? "bKash" : "Nagad");\n  const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
+  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);
+  const paymentNames = checkout.paymentMethods.map((method) => method.method === "bkash" ? "bKash" : "Nagad");
+  const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
   const inStock = catalogue.products
     .filter((product) => product.availability === "in_stock" && product.priceBdt !== null && !/duplicate/i.test(product.name))
     .slice(0, 12);
