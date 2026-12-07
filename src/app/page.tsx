@@ -24,7 +24,13 @@ const shopCategories = [
 ];
 
 export default async function HomePage() {
-  const [catalogue, kitProducts, checkout] = await Promise.all([\n    getStorefrontCatalogue(250, 1),\n    getStorefrontProductsBySkus(["LFR-T1", "SB-T1", "RC-T1"]),\n    getPublicCheckoutConfig(),\n  ]);\n  const kitKinds: Record<string, ProjectKind> = { "LFR-T1": "lfr", "SB-T1": "soccerbot", "RC-T1": "rc" };\n  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);
+  const [catalogue, kitProducts, checkout] = await Promise.all([
+    getStorefrontCatalogue(250, 1),
+    getStorefrontProductsBySkus(["LFR-T1", "SB-T1", "RC-T1"]),
+    getPublicCheckoutConfig(),
+  ]);
+  const kitKinds: Record<string, ProjectKind> = { "LFR-T1": "lfr", "SB-T1": "soccerbot", "RC-T1": "rc" };
+  const homeKits = kitProducts.filter((product) => product.sku && kitKinds[product.sku]);
   const inStock = catalogue.products
     .filter((product) => product.availability === "in_stock" && product.priceBdt !== null && !/duplicate/i.test(product.name))
     .slice(0, 12);
