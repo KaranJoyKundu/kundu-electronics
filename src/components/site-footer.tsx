@@ -3,7 +3,10 @@ import Image from "next/image";
 import { business } from "@/config/business";
 import { getPublicCheckoutConfig } from "@/data/storefront";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const checkout = await getPublicCheckoutConfig();
+  const paymentNames = checkout.paymentMethods.map((method) => method.method === "bkash" ? "bKash" : "Nagad");
+  const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
   return (
     <footer className="site-footer">
       <div className="container footer-main">
