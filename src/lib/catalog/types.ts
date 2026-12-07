@@ -33,6 +33,7 @@ export interface Product {
   summary?: string;
   description?: string;
   priceBdt: number | null;
+  compareAtPriceBdt?: number | null;
   categorySlug: string;
   availability: ProductAvailability;
   images: ProductImage[];
