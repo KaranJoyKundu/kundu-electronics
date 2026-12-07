@@ -307,11 +307,11 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                 {product?.sku ? <span>SKU: {product.sku}</span> : null}
                 {product?.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order") ? <span>Pre-order · next stock drop expected in 7–14 days</span> : null}
                 {rowVariantLabel(product, line.variantId) ? <span>Option: {rowVariantLabel(product, line.variantId)}</span> : null}
-                {product && price?.valid ? <span>{formatPriceBdt(price.priceBdt)} each</span> : product?.priceBdt === null ? <span>Price on request — confirm with the shop</span> : <span>{productsFailed ? "Product details could not be loaded. Retry the page." : "This product option is unavailable. Remove it before checkout."}</span>}
+                {product && price?.valid ? <span>{formatPriceBdt(price.priceBdt)} each</span> : product?.priceBdt === null ? <span>Price on request , confirm with the shop</span> : <span>{productsFailed ? "Product details could not be loaded. Retry the page." : "This product option is unavailable. Remove it before checkout."}</span>}
               </div>
               <div className="cart-row-actions">
                 <label>Quantity <input type="number" min="1" max="99" value={line.quantity} disabled={!product} onChange={(event) => setQuantity(line.productId, Number(event.target.value), line.variantId)} /></label>
-                <strong>{product && price?.valid ? formatPriceBdt(price.priceBdt * line.quantity) : "—"}</strong>
+                <strong>{product && price?.valid ? formatPriceBdt(price.priceBdt * line.quantity) : ","}</strong>
                 <button type="button" className="text-button" onClick={() => removeItem(line.productId, line.variantId)}>Remove</button>
               </div>
             </article>
