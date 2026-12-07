@@ -14,7 +14,7 @@ Two hardening gaps were addressed in the implementation accompanying this report
 - A baseline Content Security Policy was added to the global response headers. It retains `'unsafe-inline'` for Next.js compatibility, so it is a baseline policy rather than a strict nonce-based CSP.
 - The public email-domain verification endpoint now has a fail-closed limit of 20 checks per source IP per hour.
 
-The full npm dependency audit at the last completed main-branch CI run reported **one low-severity issue in the complete dependency tree**; the production dependency audit passed. The precise package/advisory must be rechecked by the new CI run before release.
+The full npm dependency audit at the last completed main-branch CI run reported **one low-severity issue**: nested `minimatch@11.0.9` under `@typescript-eslint/typescript-estree`, advisory [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w), CVSS 3.7. The production dependency audit passed. A dry-run identified a non-major update to `minimatch@11.0.10` as available; this is a development-tool dependency. It has not been applied pending confirmation that the lockfile-only update leaves lint/typecheck intact.
 
 ## Scope and safe methods
 
@@ -59,9 +59,9 @@ Safe production checks performed:
 ### SEC-03 — One low-severity dependency advisory in the full dependency tree
 - **Severity:** Low
 - **Affected:** Locked npm dependency tree / `package-lock.json`
-- **Evidence:** The last completed GitHub Actions run reported 1 low, 0 moderate, 0 high and 0 critical advisories in the full tree. The production-only dependency audit passed. The full-audit job failed because it is configured to fail on any known advisory.
+- **Evidence:** The last completed GitHub Actions run reported 1 low, 0 moderate, 0 high and 0 critical advisories. The affected node is `node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch`, version 11.0.9, affected range 11.0.6–11.0.9. The advisory is GHSA-3924-r96c-gp9w (CVSS 3.7). The production-only dependency audit passed. The full-audit job failed because it is configured to fail on any known advisory.
 - **Risk:** The affected transitive or development dependency may contain a known low-impact issue. Production exposure was not reported by the production-only audit.
-- **Fix:** Not changed blindly; inspect the exact advisory and compatible upgrade path in the current CI artifact before updating the lockfile.
+- **Fix:** A CI dry-run showed `minimatch` 11.0.9 → 11.0.10 as a compatible non-major update. No broad dependency upgrade was forced. Apply the targeted lockfile update only after running the full verification matrix.
 - **Fix status:** Open pending exact advisory/package confirmation and fresh audit.
 
 ### SEC-04 — Strict CSP and full browser-flow verification remain incomplete
