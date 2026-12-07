@@ -33,7 +33,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="announcement-bar"><span className="announcement-dot" /> Kundu Electronics <span className="announcement-divider">/</span> Khulna, Bangladesh</div>
+      <div className="announcement-bar"><span className="announcement-dot" /> Electronic components in Khulna <span className="announcement-divider">/</span> Kundu Electronics</div>
       <header className="site-header">
         <div className="header-main container">
           <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
@@ -53,7 +53,6 @@ export function SiteHeader() {
         <div className={`nav-row ${menuOpen ? "nav-row-open" : ""}`}>
           <nav className="container primary-nav" aria-label="Main navigation">
             {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
-            <span className="nav-note">Components for curious minds.</span>
           </nav>
         </div>
         {menuOpen && <button className="mobile-nav-backdrop" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
