@@ -40,8 +40,8 @@ App Router pages from main commit d6c837f40fd3806a2b37b5e030b700152121bcb3: home
 
 ## Quality assurance status (truthful)
 - Source-level route and CSS inventory performed; dark-mode selector coverage added to common surfaces.
-- GitHub Windows CI workflow was triggered on the current PR commit; wait for its terminal result before calling it passing.
-- Vercel staging/preview deployment requested for the latest branch SHA; wait for READY and smoke check pages if host allows.
+- GitHub Windows CI completed successfully on commit 15c0b731c5ffeb0a92dbbf8b9bff32e57a2df40b: typecheck, lint, test suite, production build, production dependency audit, and full npm audit all passed. The single low-severity minimatch finding was patched to 11.0.10 in the lockfile; final CI showed zero advisories.
+- Vercel staging deployment for commit 15c0b731c5ffeb0a92dbbf8b9bff32e57a2df40b reached READY. Text-rendered smoke checks passed on Home, Shop (208 products / 9 pages), Gallery, Projects, About, and Support. Product/project image paths surfaced as same-origin optimized image URLs. This is route/content smoke verification, not visual screenshot testing.
 - Live browser automation for clicking the theme toggle, desktop/tablet/mobile screenshots, and interaction/console QA was attempted, but its wallet balance was insufficient (-$0.248) and the run was rejected before starting. This means screenshot comparisons and actual in-browser contrast/overflow verification remain unverified, not claimed complete.
 - No production data, payments, orders or admin state touched.
 
