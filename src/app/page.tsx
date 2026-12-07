@@ -51,6 +51,15 @@ export default async function HomePage() {
         {discountedProducts.length > 0 ? <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.compareAtPriceBdt! - product.priceBdt!)}</span></Link>)}</div> : <div className="home-deals-empty"><div><strong>No active discounts just yet.</strong><p>When a product is genuinely marked down, it will appear here with its previous price and exact savings.</p></div><Link href="/shop" className="text-link">Browse the catalogue <ArrowRightIcon /></Link></div>}
       </section>
 
+      <section className="container principles-section">
+        <div className="section-heading"><div><h2>What you can expect</h2><p className="catalogue-scroll-hint">Straightforward information and careful order handling.</p></div></div>
+        <div className="principles-grid">
+          <article><span className="principle-number">01</span><h3>Clear product details</h3><p>Technical information is shown when available and verified—not guessed.</p></article>
+          <article><span className="principle-number">02</span><h3>Transparent pricing</h3><p>Customer-facing prices come from the approved selling-price catalogue.</p></article>
+          <article><span className="principle-number">03</span><h3>Payment checks</h3><p>Manual mobile payments stay pending until the transaction is checked by the shop.</p></article>
+        </div>
+      </section>
+
       <HomeReviews />
 
       <section className="help-strip"><div className="container help-strip-inner"><div><h2>Need help choosing a component?</h2><p>Tell us what you’re building. We can help you find the right part or check availability.</p></div><Link href="/contact" className="button button-outline">Ask the shop <ArrowRightIcon /></Link></div></section>
