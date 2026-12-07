@@ -126,6 +126,9 @@ Product imagery continues to use the committed local product-image paths. Existi
 - `src/data/storefront.ts`
 - `src/lib/supabase/catalog-search.ts`
 - `src/app/api/feedback/route.ts`
+- `src/app/admin/(protected)/reviews/page.tsx`
+- `src/app/admin/(protected)/payments/page.tsx`
+- `src/app/admin/(protected)/orders/page.tsx`
 
 ## Verification status
 
