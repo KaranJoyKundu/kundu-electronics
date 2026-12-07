@@ -53,3 +53,18 @@ html[data-theme="dark"] .delivery-speed-choice.delivery-speed-urgent.is-selected
 html[data-theme="dark"] .checkout-payment-provider{color:var(--ink-soft)}
 html[data-theme="dark"] .admin-table-action{background:#252d28;color:var(--ink-soft);border-color:var(--line-dark)}
 html[data-theme="dark"] .admin-page-count{color:var(--muted)}
+
+/* Hero and state illustrations: neutralize pastel blocks without touching photo pixels. */
+html[data-theme="dark"] :is(.visual-label,.floating-chip,.chip-a span,.chip-b i,.hero-footnote,.state-visual,.state-grid-mark span,.catalogue-state-card,.catalogue-state-section){color:var(--ink-soft)}
+html[data-theme="dark"] :is(.floating-chip,.chip-a span,.chip-b i,.state-grid-mark span){background:#252d28;border-color:#3b4740}
+html[data-theme="dark"] .state-visual{background:#1e2621}
+html[data-theme="dark"] .hero-footnote .status-pip{background:#9fbea6}
+html[data-theme="dark"] :is(.product-detail-image,.product-image-pending,.admin-image-card,.admin-image-missing,.catalogue-live-project-photo img.soccerbot-photo,.product-photo-open-licensed,.project-artwork-real-photo,.project-artwork-photo,.project-artwork-nano-photo,.bee-bom-nano-photo,.project-kit-photo-collage){background:#252c28;border-color:var(--line)}
+html[data-theme="dark"] :is(.catalogue-pagination .button,.catalogue-page-number,.catalogue-pagination .button-outline){background:#202522;color:var(--ink-soft);border-color:var(--line-dark)}
+html[data-theme="dark"] :is(.catalogue-page-number[aria-current="page"],.catalogue-pagination .button-outline:hover:not(:disabled)){background:#2a352d;color:var(--ink);border-color:#65786b}
+html[data-theme="dark"] .catalogue-pagination .button-outline:disabled{background:#191e1b;color:#77837b;border-color:#303832}
+html[data-theme="dark"] :is(.account-signout,.account-actions button,.mobile-menu-toggle,.review-rating-picker button){background:var(--surface);color:var(--ink-soft);border-color:var(--line-dark)}
+html[data-theme="dark"] :is(.account-signout:hover,.account-actions button:hover,.mobile-menu-toggle:hover,.review-rating-picker button:hover){background:var(--surface-muted);color:var(--ink)}
+html[data-theme="dark"] .account-alert{background:#332c20;color:#e7c992;border-color:#6a5838}
+html[data-theme="dark"] .checkout-payment-preview{background:#1a211c}
+html[data-theme="dark"] .checkout-payment-preview :is(p,span,small){color:var(--ink-soft)}
