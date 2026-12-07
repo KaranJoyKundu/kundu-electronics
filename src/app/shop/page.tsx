@@ -22,7 +22,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       initialCategory={initialCategory}
       initialPage={initialPage}
       featuredProducts={catalogue.products.filter((product) => product.availability === "in_stock").slice(0, 4)}
-      discountedProducts={catalogue.products.filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null && product.compareAtPriceBdt > product.priceBdt).slice(0, 4)}
+      discountedProducts={catalogue.products.filter((product) => typeof product.priceBdt === "number" && typeof product.compareAtPriceBdt === "number" && product.compareAtPriceBdt > product.priceBdt).slice(0, 4)}
       initialProducts={canUseServerProducts ? catalogue.products.slice((initialPage - 1) * 24, initialPage * 24) : []}
       initialTotalCount={canUseServerProducts ? catalogue.totalCount : 0}
       initialConfigured={catalogue.connected}
