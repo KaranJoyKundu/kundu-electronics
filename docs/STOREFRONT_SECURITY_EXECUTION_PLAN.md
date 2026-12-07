@@ -24,9 +24,9 @@
 - [x] Probe public pages and safe read-only API cases; avoid mutations.
 - [x] Add baseline Content Security Policy response header.
 - [x] Add fail-closed rate limiting to email-domain verification.
-- [ ] Run CI typecheck, lint, tests, production build and dependency audit for the new commit.
-- [ ] Deploy the exact verified `main` commit to Vercel production.
-- [ ] Verify the LFR kit cards, homepage discounts empty state, CSP and email-check behaviour on the deployed site.
+- [x] Run CI typecheck, lint, tests and production build; production dependency audit passed. Full-tree audit still fails only for one low-severity development dependency advisory (documented in the security report).
+- [x] Deploy the exact verified `main` commit `37ee8c4b330bba906ca9eabb8fcc0133269cf98f` to Vercel production.
+- [x] Verify LFR-T1/T2/T3, homepage discounts empty state and CSP on the deployed site. Email-check POST rate-limit behaviour remains pending a safe staging test.
 
 ## Acceptance criteria
 
@@ -42,3 +42,14 @@
 - Do not change live order/payment/inventory records as part of testing.
 - Do not expose secret values in reports, commits, screenshots or chat.
 - Mark anything requiring a signed-in test account, authenticated role, staging environment or external provider as **not verified**, not as passed.
+
+
+## Deployment record
+
+- **Production deployment:** `dpl_6eSwjXckCxdSL8fEfb1X3iAUL8a5`
+- **Production domain:** https://kundu-electronics.vercel.app
+- **Deployed commit:** `37ee8c4b330bba906ca9eabb8fcc0133269cf98f`
+- **Vercel state:** READY; production alias assigned
+- **CI application verification:** typecheck, lint, tests and production build passed
+- **Production checks:** homepage 200; projects index 200; line follower detail 200; catalogue API 200; invalid catalogue page 400; random non-existent order 404; `/.env` and `/.git/config` 404; CSP present on all sampled responses
+- **Discount data:** zero published products currently have `compare_at_price_bdt > price_bdt`; the homepage therefore displays the honest no-active-discounts state. The six-card layout is ready to populate when real discounts are recorded.
