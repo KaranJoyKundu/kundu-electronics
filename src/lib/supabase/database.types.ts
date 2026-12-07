@@ -922,6 +922,7 @@ export type Database = {
           category_id?: string | null
           created_at?: string
           description?: string | null
+          compare_at_price_bdt?: number | null
           id?: string
           name?: string
           orderable?: boolean
@@ -1074,6 +1075,7 @@ export type Database = {
       catalog_categories: {
         Row: {
           description: string | null
+          compare_at_price_bdt: number | null
           id: string | null
           name: string | null
           parent_id: string | null
