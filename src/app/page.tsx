@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HomeProjectShowcase } from "@/components/home-project-showcase";
 import { HomeProductCarousel } from "@/components/home-product-carousel";
 import { ArrowRightIcon } from "@/components/icons";
-import { getStorefrontCatalogue } from "@/data/storefront";
+import { getStorefrontShopPicks } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
@@ -11,16 +11,15 @@ import { HomeReviews } from "@/components/home-reviews";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const { products: catalogueProducts } = await getStorefrontCatalogue(250);
+  const catalogueProducts = await getStorefrontShopPicks(100);
   const inStock = catalogueProducts.filter((product) => product.availability === "in_stock");
-  const lowStock = catalogueProducts.filter((product) => product.availability === "low_stock");
-  const eligible = inStock.length >= 8 ? inStock : [...inStock, ...lowStock];
+  const eligible = inStock;
   const shuffled = [...eligible];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const swapIndex = randomInt(index + 1);
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
-  const products = shuffled.slice(0, 8);
+  const products = shuffled.slice(0, 24);
   const discountedProducts = catalogueProducts.filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt && product.availability !== "out_of_stock").slice(0, 4);
   return (
     <>
@@ -41,7 +40,7 @@ export default async function HomePage() {
         <div className="hero-bottom-rule"><div className="container"><span>COMPONENTS / PROTOTYPING / DISCOVERY</span><span>PARTS / BOARDS / TOOLS</span></div></div>
       </section>
 
-      {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><HomeProductCarousel>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</HomeProductCarousel><div className="home-explore-row"><Link className="home-explore-link" href="/shop">Explore more items <ArrowRightIcon /></Link></div></section>}
+      {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">SHOP PICKS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop" className="underlined-link">View all <ArrowRightIcon /></Link></div><HomeProductCarousel>{products.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</HomeProductCarousel></section>}
 
       {discountedProducts.length > 0 && <section className="container home-deals-section"><div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Genuine discounts on selected products. Prices shown in BDT.</p></div><Link href="/shop" className="underlined-link">Shop all <ArrowRightIcon /></Link></div><div className="home-deals-grid">{discountedProducts.map((product) => <Link href={`/products/${product.slug}`} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div></Link>)}</div></section>}
 
