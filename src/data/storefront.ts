@@ -35,57 +35,37 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
     return { products: fallback.slice(offset, offset + safeProductLimit), categories: getPublishedCategories(), connected: false, totalCount: fallback.length };
   }
 
-  const [categoryResult, productResult, countResult] = await Promise.all([
-    supabase.from("catalog_categories").select("id,parent_id,slug,name,description,sort_order").order("sort_order").order("name"),
-    supabase.from("catalog_products").select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,compare_at_price_bdt,public_availability,orderable,sort_order,published_at").order("sort_order").order("name").range(offset, offset + safeProductLimit - 1),
-    supabase.from("catalog_products").select("id", { count: "exact", head: true }),
+  const [{ data, error }, { data: countData, error: countError }] = await Promise.all([
+    supabase.rpc("get_public_catalogue_products", { p_limit: safeProductLimit, p_offset: offset }),
+    supabase.rpc("count_catalog_products", { p_query: "", p_category_slug: null, p_min_price_bdt: null, p_max_price_bdt: null }),
   ]);
+  if (error || countError || !Array.isArray(data)) return { products: [], categories: [], connected: true, totalCount: 0 };
 
-  // A failed public query does not fall back to stale or fabricated data.
-  if (categoryResult.error || productResult.error || countResult.error) {
-    return { products: [], categories: [], connected: true, totalCount: 0 };
-  }
-
-  const categoryRows = categoryResult.data ?? [];
-  const categoryById = new Map(categoryRows.map((row) => [row.id, row]));
-  const categories: Category[] = categoryRows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    description: row.description ?? undefined,
-    parentSlug: row.parent_id ? categoryById.get(row.parent_id)?.slug : undefined,
-    published: true,
-    sortOrder: row.sort_order,
-  }));
-
-  const productRows = productResult.data ?? [];
-  const productIds = productRows.map((row) => row.id);
-  const products: Product[] = productRows.flatMap((row) => {
-    const category = categoryById.get(row.category_id);
+  const categoryMap = new Map<string, Category>();
+  const products: Product[] = data.flatMap((row) => {
+    if (typeof row.id !== "string" || typeof row.slug !== "string" || typeof row.name !== "string"
+      || typeof row.category_id !== "string" || typeof row.category_slug !== "string" || typeof row.category_name !== "string") return [];
     const price = row.price_bdt === null ? null : Number(row.price_bdt);
-    if (!category || (price !== null && (!Number.isSafeInteger(price) || price <= 0))) return [];
+    const compareAt = row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt);
+    if ((price !== null && (!Number.isSafeInteger(price) || price <= 0))
+      || (compareAt !== null && (!Number.isSafeInteger(compareAt) || compareAt <= 0))) return [];
+    if (!categoryMap.has(row.category_id)) categoryMap.set(row.category_id, {
+      id: row.category_id, slug: row.category_slug, name: row.category_name, published: true, sortOrder: Number(row.sort_order) || 0,
+    });
     return [{
-      id: row.id,
-      sku: row.sku ?? "",
-      slug: row.slug,
-      name: row.name,
-      brand: row.brand ?? undefined,
-      summary: row.short_description ?? undefined,
-      description: row.description ?? undefined,
-      priceBdt: price,
-      compareAtPriceBdt: row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt),
-      categorySlug: category.slug,
-      availability: safeAvailability(row.public_availability),
-      images: localProductImages(row.sku, row.name),
-      published: true,
-      orderable: row.orderable === true,
-      updatedAt: row.published_at ?? "",
+      id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
+      brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
+      description: row.description ?? undefined, priceBdt: price,
+      compareAtPriceBdt: compareAt, categorySlug: row.category_slug,
+      availability: safeAvailability(row.public_availability), images: localProductImages(row.sku, row.name),
+      published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
     }];
   });
 
-  return { products, categories, connected: true, totalCount: countResult.count ?? 0 };
+  const totalCount = Number(countData);
+  if (!Number.isSafeInteger(totalCount) || totalCount < 0) return { products: [], categories: [], connected: true, totalCount: 0 };
+  return { products, categories: [...categoryMap.values()], connected: true, totalCount };
 }
-
 
 /** Fetch a small, explicit SKU set without depending on the general catalogue page window. */
 
