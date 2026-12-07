@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectArtwork, type ProjectKind } from "@/components/project-artwork";
-import { getStorefrontCatalogue } from "@/data/storefront";
+import { getStorefrontProductsBySkus } from "@/data/storefront";
 import { formatPriceBdt } from "@/lib/format";
 import { business } from "@/config/business";
 
@@ -40,7 +40,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 }
 export default async function ProjectDetailPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params; const project=projects.find(p=>p.slug===slug); if(!project) notFound();
- const {products}=await getStorefrontCatalogue(250,1);
+ const products=await getStorefrontProductsBySkus(project.kits ?? []);
  const bySku=new Map(products.map(p=>[p.sku,p]));
  return <section className="container simple-page project-detail-page">
   <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/projects">Projects</Link><span>/</span><span>{project.title}</span></div>
