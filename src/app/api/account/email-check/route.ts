@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { consumeRequestRateLimit, jsonError } from "@/lib/security/request";
 import { resolveMx } from "node:dns/promises";
 
 export const runtime = "nodejs";
@@ -23,6 +24,10 @@ function domainSuggestion(domain: string): string | null {
   return match?.candidate ?? null;
 }
 export async function POST(request: NextRequest) {
+  const limited = await consumeRequestRateLimit(request, "email-domain-check", 3600, 20);
+  if (limited === "limited") return jsonError(429, "Too many email checks. Please try again later.");
+  if (limited === "unavailable") return jsonError(503, "Email verification is temporarily unavailable. Please try again.");
+
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ valid:false, message:"Enter a valid email address." }, { status:400 }); }
   const email = body && typeof body === "object" && "email" in body && typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
