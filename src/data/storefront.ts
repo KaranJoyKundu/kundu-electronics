@@ -12,7 +12,7 @@ const availabilityValues = new Set<ProductAvailability>([
   "backorder", "discontinued", "build_to_order",
 ]);
 
-function localProductImages(sku: string | null | undefined, name: string) {
+function cleanProductText(value: string | null | undefined): string | undefined {\n  return typeof value === "string" ? value.replaceAll("—", ",").replace(/\\s+/g, " ").trim() : undefined;\n}\n\nfunction localProductImages(sku: string | null | undefined, name: string) {
   const src = getLocalProductImagePath(sku);
   return src ? [{ src, alt: name }] : [];
 }
@@ -53,9 +53,9 @@ export async function getStorefrontCatalogue(productLimit = 8, page = 1): Promis
       id: row.category_id, slug: row.category_slug, name: row.category_name, published: true, sortOrder: Number(row.sort_order) || 0,
     });
     return [{
-      id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
-      brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
-      description: row.description ?? undefined, priceBdt: price,
+      id: row.id, sku: row.sku ?? "", slug: row.slug, name: cleanProductText(row.name) ?? row.name,
+      brand: row.brand ?? undefined, summary: cleanProductText(row.short_description),
+      description: cleanProductText(row.description), priceBdt: price,
       compareAtPriceBdt: compareAt, categorySlug: row.category_slug,
       availability: safeAvailability(row.public_availability), images: localProductImages(row.sku, row.name),
       published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "",
@@ -80,8 +80,8 @@ export async function getStorefrontShopPicks(limit = 30): Promise<Product[]> {
   });
   if (error) return [];
   return parseCatalogSearchRows(data).map((row) => ({
-    id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name,
-    brand: row.brand ?? undefined, summary: row.short_description ?? undefined,
+    id: row.id, sku: row.sku ?? "", slug: row.slug, name: cleanProductText(row.name) ?? row.name,
+    brand: row.brand ?? undefined, summary: cleanProductText(row.short_description),
     priceBdt: row.price_bdt, categorySlug: row.category_slug,
     availability: safeAvailability(row.public_availability),
     images: localProductImages(row.sku, row.name), published: true, updatedAt: "",
@@ -106,8 +106,8 @@ export async function getStorefrontProductsBySkus(skus: readonly string[]): Prom
     const compareAtPriceBdt = row.compare_at_price_bdt === null ? null : Number(row.compare_at_price_bdt);
     if ((priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0))
       || (compareAtPriceBdt !== null && (!Number.isSafeInteger(compareAtPriceBdt) || compareAtPriceBdt <= 0))) return [];
-    return [{ id: row.id, sku: row.sku, slug: row.slug, name: row.name, brand: row.brand ?? undefined,
-      summary: row.short_description ?? undefined, description: row.description ?? undefined, priceBdt, compareAtPriceBdt,
+    return [{ id: row.id, sku: row.sku, slug: row.slug, name: cleanProductText(row.name) ?? row.name, brand: row.brand ?? undefined,
+      summary: cleanProductText(row.short_description), description: cleanProductText(row.description), priceBdt, compareAtPriceBdt,
       categorySlug: row.category_slug, availability: safeAvailability(row.public_availability),
       images: localProductImages(row.sku, row.name), published: true, orderable: row.orderable === true, updatedAt: row.published_at ?? "" }];
   }).sort((a, b) => wanted.indexOf(a.sku ?? "") - wanted.indexOf(b.sku ?? ""));
@@ -121,7 +121,7 @@ export async function getStorefrontCategories(): Promise<Category[]> {
   const rows = data ?? [];
   const categoryById = new Map(rows.map((row) => [row.id, row]));
   return rows.map((row) => ({
-    id: row.id, slug: row.slug, name: row.name, description: row.description ?? undefined,
+    id: row.id, slug: row.slug, name: cleanProductText(row.name) ?? row.name, description: cleanProductText(row.description),
     parentSlug: row.parent_id ? categoryById.get(row.parent_id)?.slug : undefined,
     published: true, sortOrder: row.sort_order,
   }));
@@ -138,8 +138,8 @@ export async function getStorefrontProduct(slug: string): Promise<Product | null
   if (priceBdt !== null && (!Number.isSafeInteger(priceBdt) || priceBdt <= 0)) return null;
   if (compareAtPriceBdt !== null && (!Number.isSafeInteger(compareAtPriceBdt) || compareAtPriceBdt <= 0)) return null;
   return {
-    id: row.id, sku: row.sku ?? "", slug: row.slug, name: row.name, brand: row.brand ?? undefined,
-    summary: row.short_description ?? undefined, description: row.description ?? undefined,
+    id: row.id, sku: row.sku ?? "", slug: row.slug, name: cleanProductText(row.name) ?? row.name, brand: row.brand ?? undefined,
+    summary: cleanProductText(row.short_description), description: cleanProductText(row.description),
     priceBdt, compareAtPriceBdt, categorySlug: row.category_slug,
     availability: safeAvailability(row.public_availability),
     images: localProductImages(row.sku, row.name),
@@ -166,7 +166,7 @@ export async function getStorefrontProductDetails(productId: string) {
       : {};
     const override = row.price_override_bdt === null ? null : Number(row.price_override_bdt);
     if (override !== null && (!Number.isSafeInteger(override) || override <= 0)) return [];
-    return [{ id: row.id, sku: row.sku ?? null, name: row.name, optionValues, priceOverrideBdt: override }];
+    return [{ id: row.id, sku: row.sku ?? null, name: cleanProductText(row.name) ?? row.name, optionValues, priceOverrideBdt: override }];
   });
 
   return {
@@ -194,7 +194,7 @@ export async function getPublicCheckoutConfig(): Promise<PublicCheckoutConfig> {
     const row = zone as Record<string, unknown>;
     const charge = Number(row.deliveryChargeBdt);
     if (typeof row.id !== "string" || typeof row.code !== "string" || typeof row.name !== "string" || !Number.isSafeInteger(charge) || charge < 0) return [];
-    return [{ id: row.id, code: row.code, name: row.name, description: typeof row.description === "string" ? row.description : null, deliveryChargeBdt: charge }];
+    return [{ id: row.id, code: row.code, name: cleanProductText(row.name) ?? row.name, description: typeof row.description === "string" ? row.description : null, deliveryChargeBdt: charge }];
   }) : [];
   const paymentMethods = parsePublicPaymentMethods(config.paymentMethods);
   const serverCheckoutReady = Boolean(parseHmacSecret(process.env.APP_HMAC_SECRET) && createAdminSupabaseClient());
