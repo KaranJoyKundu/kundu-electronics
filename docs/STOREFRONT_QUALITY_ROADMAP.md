@@ -192,3 +192,8 @@ The feed lists P120/P121 and P116/P117 as separate IDs; names alone are not enou
 - **Mobile viewport:** added dynamic viewport sizing, safe-area-aware max-height for overlays/dialog-like layers, narrower mobile gutters, and overflow containment across common cart/product/account/admin page layout classes.
 
 - **Required release validation:** apply the new migration before invoking the sync endpoint; verify first sync counts and compare the spreadsheet with live stock/prices. A production owner login and real checkout still require manual end-to-end verification using the owner's inbox and a safe test order; no live order/payment was created during code changes.
+
+### Live sync verification details
+- First manual reconciliation through the same restricted RPC synced 173 SKU/name/quantity-safe products; 140 rows included a numeric selling-price update.
+- Eight rows had blank/unrecorded stock and were left untouched. Five names failed the conservative similarity gate (P003, P117, P142, P188, P203); six feed IDs were not matched to a published product. These remain for owner/catalogue review.
+- Post-sync live DB query verified zero published products with positive tracked stock, a confirmed selling price, and orderable=false. There are still 28 published tracked products with positive quantity but no confirmed selling price; these remain non-orderable on purpose and should be handled as price-on-request/enquiry listings, not falsely labelled as physically out of stock.
