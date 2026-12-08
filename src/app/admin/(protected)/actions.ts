@@ -10,6 +10,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { verifiedProductImageExtension } from "@/lib/security/image-signature";
 import { syncTelegramOrderNotification } from "@/lib/orders/telegram-sync";
+import { syncDeliveredOrderToSalesLog } from "@/lib/orders/sales-log-sync";
 
 const CATALOGUE_STATUSES = new Set(["draft", "review", "published", "archived"]);
 const AVAILABILITY = new Set([
@@ -60,6 +61,18 @@ function scheduleTelegramOrderSync(orderId: string) {
     const result = await syncTelegramOrderNotification(orderId);
     if (!result.ok) {
       console.error("Admin order action saved, but Telegram notification sync failed.", {
+        orderId,
+        failureCode: result.failureCode ?? "unknown",
+      });
+    }
+  });
+}
+
+function scheduleSalesLogSync(orderId: string) {
+  after(async () => {
+    const result = await syncDeliveredOrderToSalesLog(orderId);
+    if (!result.ok) {
+      console.error("Delivered order saved, but Sales Log sync failed.", {
         orderId,
         failureCode: result.failureCode ?? "unknown",
       });
@@ -390,6 +403,7 @@ export async function updateFulfilment(form: FormData) {
 
   if (current.fulfilment_status === status) {
     scheduleTelegramOrderSync(orderId);
+    if (status === "delivered") scheduleSalesLogSync(orderId);
     finish("/admin/orders", "saved");
   }
   if (NEXT_FULFILMENT[current.fulfilment_status] !== status) {
@@ -415,6 +429,7 @@ export async function updateFulfilment(form: FormData) {
     }
   }
   scheduleTelegramOrderSync(orderId);
+  if (status === "delivered") scheduleSalesLogSync(orderId);
   finish("/admin/orders", "saved");
 }
 
