@@ -24,12 +24,16 @@ test("Sales Log sync sends only the minimum customer data and never supplier cos
   assert.match(syncSource, /Cost override intentionally remains blank/);
 });
 
-test("Apps Script validates the tab headers, preserves existing rows, and appends exactly nine columns", () => {
+test("Apps Script fills the first completely empty A:I row without overwriting manual data", () => {
   assert.match(appsScript, /getSheetByName\(SALES_LOG_TAB\)/);
   assert.match(appsScript, /SALES_LOG_HEADERS\.some/);
   assert.match(appsScript, /existingRefs\.includes\(payload\.orderRef\)/);
-  assert.match(appsScript, /Math\.max\(sheet\.getLastRow\(\) \+ 1, 6\)/);
-  assert.match(appsScript, /getRange\(appendAt, 1, validRows\.length, 9\)\.setValues\(validRows\)/);
+  assert.match(appsScript, /getRange\(firstDataRow, 1, scanCount, SALES_LOG_HEADERS\.length\)/);
+  assert.match(appsScript, /values\[offset\]\.every/);
+  assert.match(appsScript, /!formulas\[offset\]\[column\]/);
+  assert.match(appsScript, /emptyRows\.push\(firstDataRow \+ offset\)/);
+  assert.match(appsScript, /getRange\(emptyRows\[index\], 1, 1, SALES_LOG_HEADERS\.length\)\.setValues\(\[row\]\)/);
+  assert.doesNotMatch(appsScript, /Math\.max\(sheet\.getLastRow\(\) \+ 1, 6\)/);
   assert.match(appsScript, /constantTimeEqual_\(expected, envelope\.signature\.toLowerCase\(\)\)/);
 });
 
