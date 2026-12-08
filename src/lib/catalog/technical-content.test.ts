@@ -58,3 +58,15 @@ test("listing parser keeps ranges and physical formats intact", () => {
   assert.ok(content.specifications.some((item) => item.label === "Listed current" && item.value === "2 A"));
   assert.ok(content.specifications.some((item) => item.label === "Listed dimensions" && item.value === "20 × 30 mm"));
 });
+
+test("all project-kit families get project-specific guidance while preserving existing tier descriptions", () => {
+  const lineFollower = getTechnicalContent({ sku: "LFR-T1", name: "LFR Line Follower Robot — Tier 1: Entry / Participation Build", categorySlug: "project-kits", description: "Tier 1 line follower kit overview" });
+  assert.match(lineFollower.overview, /Tier 1 line follower kit overview/);
+  assert.match(lineFollower.applications.join(" "), /line-following robotics/i);
+
+  const rc = getTechnicalContent({ sku: "RC-T2", name: "RC Speed Battle — Tier 2: The Striker", categorySlug: "project-kits", description: undefined });
+  assert.match(rc.overview, /remote-controlled mobile robotics/i);
+
+  const soccer = getTechnicalContent({ sku: "SB-T3", name: "Soccer Bot — Tier 3: Optimized Juggernaut", categorySlug: "project-kits", description: undefined });
+  assert.match(soccer.applications.join(" "), /robot-soccer/i);
+});

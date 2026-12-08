@@ -19,7 +19,7 @@ Every published product detail page receives the same technical-information layo
 5. Compatibility and use notes
 6. Manufacturer/technical documentation link where a product-family reference is available
 
-The content helper includes 38 SKU-specific technical profiles for identifiable board, sensor, driver, display, communication and audio modules. The remaining products use 40 product-type-specific guides (for example motors, wheels, LEDs, passive components, battery accessories, connectors, gas sensors, workshop tools and mechanical mounts), with category-specific fallbacks for less identifiable listings. Specifications are also extracted directly from the product name (for example resistance, capacitance, labelled voltage, capacity, RPM, display size, wire gauge or listed quantity). Existing project-kit descriptions remain the authority for kit tiers and contents.
+The content helper includes 38 SKU-specific technical profiles for identifiable board, sensor, driver, display, communication and audio modules. The remaining products use 60 product-type-specific guides (for example motors, wheels, LEDs, passive components, battery accessories, connectors, gas sensors, workshop tools and mechanical mounts), with category-specific fallbacks for less identifiable listings. Specifications are also extracted directly from the product name (for example resistance, capacitance, labelled voltage, capacity, RPM, display size, wire gauge or listed quantity). Existing project-kit descriptions remain the authority for kit tiers and contents.
 
 ## Accuracy rules
 
