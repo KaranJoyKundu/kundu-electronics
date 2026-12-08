@@ -7,6 +7,7 @@ import { getStorefrontCatalogue, getStorefrontShopPicks } from "@/data/storefron
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
+import { HomeContactSection } from "@/components/home-contact-section";
 
 export const dynamic = "force-dynamic";
 
@@ -72,8 +73,7 @@ export default async function HomePage() {
       </section>
 
       <HomeReviews />
-
-      <section className="help-strip"><div className="container help-strip-inner"><div><span className="section-kicker">04 — NEED SOMETHING?</span><h2>Not sure which part you need?</h2><p>Get product guidance or ask about availability through the shop’s verified contact channels.</p></div><Link href="/contact" className="button button-outline">Contact the shop <ArrowRightIcon /></Link></div></section>
+      <HomeContactSection />
     </>
   );
 }
