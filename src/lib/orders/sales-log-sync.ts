@@ -24,16 +24,19 @@ export async function syncDeliveredOrderToSalesLog(orderId: string): Promise<{ o
   if (secret.length < 32) return { ok: false, failureCode: "sales-log-secret-too-short" };
   if (!admin) return { ok: false, failureCode: "server-database-unavailable" };
 
-  const [orderResult, itemsResult] = await Promise.all([
+  const [orderResult, itemsResult, paymentResult] = await Promise.all([
     admin.from("orders")
       .select("order_number,customer_name,payment_preference,fulfilment_status")
       .eq("id", orderId).maybeSingle(),
     admin.from("order_items")
-      .select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt")
+      .select("sku_snapshot,product_name_snapshot,variant_name_snapshot,unit_price_bdt,quantity,line_total_bdt")
       .eq("order_id", orderId),
+    admin.from("payment_submissions")
+      .select("method").eq("order_id", orderId).eq("status", "verified")
+      .order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
-  if (orderResult.error || !orderResult.data || itemsResult.error) {
+  if (orderResult.error || !orderResult.data || itemsResult.error || paymentResult.error) {
     return { ok: false, failureCode: "sales-log-order-snapshot-unavailable" };
   }
   const order = orderResult.data;
@@ -54,10 +57,10 @@ export async function syncDeliveredOrderToSalesLog(orderId: string): Promise<{ o
       String(order.order_number),
       productLabel,
       Number(item.quantity),
-      "", // Optional price override: do not invent a manual override.
+      Number(item.unit_price_bdt), // Snapshot selling unit price, not supplier cost.
       "", // Cost override intentionally remains blank; supplier costs stay private.
       "", // No line-discount snapshot exists in the order item record.
-      order.payment_preference === "cash_on_delivery" ? "Cash on Delivery" : String(order.payment_preference ?? "Online"),
+      order.payment_preference === "cash_on_delivery" ? "Cash on Delivery" : String(paymentResult.data?.method ?? "Online"),
       String(order.customer_name ?? "Customer"),
     ];
   });
