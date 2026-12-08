@@ -39,6 +39,12 @@ where sku = 'P190';
 -- P009's feed name ("65mm Blue Standard Plastic Wheel") does not match the
 -- live catalogue name ("Yellow BO Motor (Good)"). Do not trust the SKU match
 -- until the owner reconciles the physical product. Suppress numeric stock.
+-- Disable ordering before the inventory trigger sets public_availability to unknown,
+-- because the products constraint requires orderable products to have valid availability.
+update public.products
+set orderable = false, updated_at = now()
+where sku = 'P009' and status = 'published';
+
 update public.product_inventory i
 set tracking_mode = 'unknown', quantity_on_hand = null, updated_at = now()
 from public.products p
