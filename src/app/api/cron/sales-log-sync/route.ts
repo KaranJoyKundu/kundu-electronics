@@ -25,43 +25,44 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Auto-delivery reconciliation failed" }, { status: 503 });
   }
 
-  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  let scanned = 0;
-  let appendedOrAlreadySynced = 0;
+  const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const { data: orders, error } = await admin.from("orders")
+    .select("id")
+    .eq("fulfilment_status", "delivered")
+    .gte("updated_at", cutoff)
+    .order("updated_at", { ascending: false })
+    .limit(26);
+
+  if (error) {
+    console.error("Sales Log reconciliation could not list delivered orders.", error.code);
+    return NextResponse.json({ error: "Delivered orders could not be loaded" }, { status: 503 });
+  }
+
+  const selected = (orders ?? []).slice(0, 25);
+  let syncedOrDuplicate = 0;
   let failed = 0;
-  const failures: string[] = [];
+  const failureCodes: string[] = [];
 
-  for (let offset = 0; offset < 5000; offset += 100) {
-    const { data, error } = await admin.from("orders")
-      .select("id")
-      .eq("fulfilment_status", "delivered")
-      .gte("updated_at", cutoff)
-      .order("updated_at", { ascending: true })
-      .range(offset, offset + 99);
-    if (error) {
-      console.error("Sales Log reconciliation could not list delivered orders.", error.code);
-      return NextResponse.json({ error: "Delivered orders could not be loaded", scanned, failed }, { status: 503 });
-    }
-    if (!data?.length) break;
-
-    for (const order of data) {
-      scanned++;
-      const result = await syncDeliveredOrderToSalesLog(order.id);
-      if (result.ok) appendedOrAlreadySynced++;
+  // Small concurrent batches keep the daily job within its serverless time budget.
+  for (let offset = 0; offset < selected.length; offset += 5) {
+    const batch = selected.slice(offset, offset + 5);
+    const results = await Promise.all(batch.map((order) => syncDeliveredOrderToSalesLog(order.id)));
+    for (const result of results) {
+      if (result.ok) syncedOrDuplicate++;
       else {
         failed++;
-        if (failures.length < 10) failures.push(result.failureCode ?? "unknown");
+        if (failureCodes.length < 10) failureCodes.push(result.failureCode ?? "unknown");
       }
     }
-    if (data.length < 100) break;
   }
 
   return NextResponse.json({
     ok: failed === 0,
     autoDelivered: Number(autoDelivered ?? 0),
-    scanned,
-    syncedOrDuplicate: appendedOrAlreadySynced,
+    scanned: selected.length,
+    syncedOrDuplicate,
     failed,
-    failureCodes: failures,
+    truncated: (orders?.length ?? 0) > selected.length,
+    failureCodes,
   }, { headers: { "Cache-Control": "no-store" } });
 }
