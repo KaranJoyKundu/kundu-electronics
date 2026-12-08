@@ -31,7 +31,7 @@ export default async function HomePage() {
       <section className="hero-section">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-line" /> THE PROJECT WORKBENCH</div>
+            <div className="eyebrow"><span className="eyebrow-line" /> THE PROJECT WORKBENCH <span className="eyebrow-index">01 / 04</span></div>
             <h1>Need a hand with your next build?</h1>
             <p className="hero-description">Stuck on a project? Need help with a build, or getting close to a deadline? Let us help you turn the idea into something that works.</p>
             <div className="hero-actions">
@@ -53,17 +53,17 @@ export default async function HomePage() {
       </section>
 
       <section className="principles-section container">
-        <div className="section-kicker">THE KUNDU STANDARD</div>
+        <div className="section-kicker">03 — THE KUNDU STANDARD</div>
         <div className="principles-grid">
-          <article><h3>Clear product details</h3><p>Technical information will be shown when it is available and verified—not guessed.</p></article>
-          <article><h3>Transparent pricing</h3><p>Customer-facing prices will come from the approved selling-price catalogue.</p></article>
-          <article><h3>Human payment checks</h3><p>Manual mobile payments will remain pending until the transaction is checked by the shop.</p></article>
+          <article><span className="principle-number">01</span><h3>Clear product details</h3><p>Technical information will be shown when it is available and verified—not guessed.</p></article>
+          <article><span className="principle-number">02</span><h3>Transparent pricing</h3><p>Customer-facing prices will come from the approved selling-price catalogue.</p></article>
+          <article><span className="principle-number">03</span><h3>Human payment checks</h3><p>Manual mobile payments will remain pending until the transaction is checked by the shop.</p></article>
         </div>
       </section>
 
       <HomeReviews />
 
-      <section className="help-strip"><div className="container help-strip-inner"><div><span className="section-kicker">NEED SOMETHING?</span><h2>Not sure which part you need?</h2><p>Get product guidance or ask about availability through the shop’s verified contact channels.</p></div><Link href="/contact" className="button button-outline">Contact the shop <ArrowRightIcon /></Link></div></section>
+      <section className="help-strip"><div className="container help-strip-inner"><div><span className="section-kicker">04 — NEED SOMETHING?</span><h2>Not sure which part you need?</h2><p>Get product guidance or ask about availability through the shop’s verified contact channels.</p></div><Link href="/contact" className="button button-outline">Contact the shop <ArrowRightIcon /></Link></div></section>
     </>
   );
 }
