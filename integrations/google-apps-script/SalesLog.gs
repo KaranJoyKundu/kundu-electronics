@@ -9,7 +9,9 @@
  *   SALES_LOG_SPREADSHEET_ID = 1OhxLwXlNZZiWjSLo26ZOeGUgVL-BuSKj8OlGFkWJMOs
  *   SALES_LOG_HMAC_SECRET = same random secret as Vercel
  *
- * This script ONLY accesses the "Sales Log" worksheet and only appends rows.
+ * This script ONLY accesses the "Sales Log" worksheet and fills the first
+ * completely empty data row (A:I), scanning from row 2 downward. Existing
+ * manual entries and formulas are preserved wherever they are.
  */
 const SALES_LOG_TAB = "Sales Log";
 const SALES_LOG_HEADERS = [
@@ -64,7 +66,7 @@ function doPost(e) {
       }
 
       // The invoice reference is the idempotency key. Existing rows are read-only.
-      const lastRow = Math.max(sheet.getLastRow(), 5);
+      const lastRow = sheet.getLastRow();
       if (lastRow >= 2) {
         const existingRefs = sheet.getRange(2, 2, lastRow - 1, 1)
           .getDisplayValues().flat().map(String);
@@ -96,9 +98,29 @@ function doPost(e) {
         ];
       });
 
-      // First append is row 6 (rows 1–5 are never changed).
-      const appendAt = Math.max(sheet.getLastRow() + 1, 6);
-      sheet.getRange(appendAt, 1, validRows.length, 9).setValues(validRows);
+      // Find the first fully empty A:I row for each item, scanning from row 2.
+      // A formula is considered occupied even if its displayed result is blank.
+      const firstDataRow = 2;
+      const scanEndRow = Math.max(sheet.getLastRow(), firstDataRow - 1) + validRows.length;
+      const scanCount = scanEndRow - firstDataRow + 1;
+      const range = sheet.getRange(firstDataRow, 1, scanCount, SALES_LOG_HEADERS.length);
+      const values = range.getValues();
+      const formulas = range.getFormulas();
+      const emptyRows = [];
+
+      for (let offset = 0; offset < scanCount && emptyRows.length < validRows.length; offset++) {
+        const isEmpty = values[offset].every((value, column) =>
+          (value === "" || value === null) && !formulas[offset][column]
+        );
+        if (isEmpty) emptyRows.push(firstDataRow + offset);
+      }
+
+      // Write each item to its own first available empty row. Never overwrite
+      // manual data, even when the sheet contains gaps between populated rows.
+      validRows.forEach(function(row, index) {
+        sheet.getRange(emptyRows[index], 1, 1, SALES_LOG_HEADERS.length).setValues([row]);
+      });
+
       return json_({ ok: true, duplicate: false, appended: validRows.length });
     } finally {
       lock.releaseLock();
