@@ -1743,3 +1743,24 @@ html[data-theme="dark"] .product-technical{background:var(--surface);border-colo
 
 /* Highlight only the word “build” in the homepage hero headline. */
 .hero-copy h1 .hero-build-highlight { color: var(--brand); }
+
+
+/* Homepage project photos: let the intrinsic 3:2 image dimensions set the height. */
+.home-project-showcase .project-showcase-slide .project-artwork-real-photo {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.home-project-showcase .project-showcase-slide .project-artwork-real-photo img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: unset;
+  object-position: initial;
+}
