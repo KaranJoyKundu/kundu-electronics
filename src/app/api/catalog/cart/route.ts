@@ -26,29 +26,28 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ products: [], configured: false }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const { data: rows, error } = await supabase.from("catalog_products")
-    .select("id,category_id,sku,slug,name,brand,short_description,description,price_bdt,public_availability,orderable,published_at")
-    .in("id", ids);
-  if (error) return jsonError(503, "Cart product details are temporarily unavailable.");
+  // Use the same owner-approved SECURITY DEFINER catalogue RPC as Shop and
+  // product details. Direct reads from catalog_products can be filtered by view
+  // grants/RLS and silently omit valid cart IDs.
+  const { data: rows, error } = await supabase.rpc("get_public_catalogue_products", {
+    p_limit: 250,
+    p_offset: 0,
+  });
+  if (error || !Array.isArray(rows)) return jsonError(503, "Cart product details are temporarily unavailable.");
 
-  const visibleRows = rows ?? [];
+  const requestedIds = new Set(ids);
+  const visibleRows = rows.filter((row) => requestedIds.has(row.id));
   const productIds = visibleRows.map((row) => row.id);
-  const categoryIds = [...new Set(visibleRows.map((row) => row.category_id))];
-  const [
-    { data: categories, error: categoriesError },
-    { data: variantRows, error: variantsError },
-  ] = await Promise.all([
-    categoryIds.length
-      ? supabase.from("catalog_categories").select("id,slug").in("id", categoryIds)
-      : Promise.resolve({ data: [], error: null }),
+  const [{ data: variantRows, error: variantsError }] = await Promise.all([
     productIds.length
       ? supabase.from("catalog_product_variants").select("id,product_id,sku,name,option_values,price_override_bdt,sort_order")
           .in("product_id", productIds).order("sort_order")
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (categoriesError || variantsError) return jsonError(503, "Cart product details are temporarily unavailable.");
+  if (variantsError) return jsonError(503, "Cart product details are temporarily unavailable.");
 
-  const categoryById = new Map((categories ?? []).map((row) => [row.id, row.slug]));
+  // The public RPC already supplies each product's published category slug.
+  const categoryById = new Map(visibleRows.map((row) => [row.category_id, row.category_slug]));
   const variantsByProduct = new Map<string, NonNullable<Product["variants"]>>();
   for (const row of variantRows ?? []) {
     const optionValues = row.option_values && typeof row.option_values === "object" && !Array.isArray(row.option_values)
