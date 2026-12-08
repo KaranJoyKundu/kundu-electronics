@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { FacebookReviewInvite } from "@/components/facebook-review-invite";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 import "./theme-overrides.css";
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <main>{children}</main>
           <SiteFooter />
           <FacebookReviewInvite />
+          <PwaRegister />
         </CartProvider>
       </body>
     </html>
