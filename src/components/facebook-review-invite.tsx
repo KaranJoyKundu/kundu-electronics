@@ -12,13 +12,20 @@ export function FacebookReviewInvite() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    setVisible(false);
-    if (pathname.startsWith("/admin") || pathname.startsWith("/cart") || pathname.startsWith("/orders") || pathname.startsWith("/account")) return;
+    // Defer the visibility reset to a timer callback to avoid a synchronous
+    // state update during the effect. This also hides the invite on route changes.
+    const reset = window.setTimeout(() => setVisible(false), 0);
+    if (pathname.startsWith("/admin") || pathname.startsWith("/cart") || pathname.startsWith("/orders") || pathname.startsWith("/account")) {
+      return () => window.clearTimeout(reset);
+    }
     let dismissedUntil = 0;
     try { dismissedUntil = Number(window.localStorage.getItem(DISMISS_KEY)) || 0; } catch { /* Storage can be unavailable. */ }
-    if (dismissedUntil > Date.now()) return;
+    if (dismissedUntil > Date.now()) return () => window.clearTimeout(reset);
     const timeout = window.setTimeout(() => setVisible(true), 90_000);
-    return () => window.clearTimeout(timeout);
+    return () => {
+      window.clearTimeout(reset);
+      window.clearTimeout(timeout);
+    };
   }, [pathname]);
 
   function dismiss() {
