@@ -34,7 +34,7 @@ export function HomeProductCarousel({ children }: { children: ReactNode }) {
   return (
     <div className="home-product-carousel-shell" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}>
       <button type="button" className="shop-picks-arrow shop-picks-previous" aria-label="Show previous products" onClick={() => move(-1)}>←</button>
-      <div ref={viewportRef} className="product-preview-grid" role="region" aria-label="In-stock catalogue picks. Swipe or scroll to browse." tabIndex={0} onPointerDown={() => setPaused(true)} onTouchStart={() => setPaused(true)}>
+      <div ref={viewportRef} className="product-preview-grid" role="region" aria-label="In-stock catalogue picks. Swipe or scroll to browse." tabIndex={0} onPointerDown={() => setPaused(true)} onPointerUp={() => setPaused(false)} onPointerCancel={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
         <div className="product-preview-track"><div className="product-preview-group">{items}</div></div>
       </div>
       <button type="button" className="shop-picks-arrow shop-picks-next" aria-label="Show next products" onClick={() => move(1)}>→</button>
