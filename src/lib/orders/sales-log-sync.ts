@@ -1,16 +1,11 @@
 import "server-only";
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 type SalesLogRow = [
   string, string, string, number, string, string, string, string, string,
 ];
-
-function safeEqualHex(left: string, right: string): boolean {
-  if (!/^[a-f0-9]{64}$/i.test(left) || !/^[a-f0-9]{64}$/i.test(right)) return false;
-  return timingSafeEqual(Buffer.from(left, "hex"), Buffer.from(right, "hex"));
-}
 
 /**
  * Append a delivered order to the Sales Log through a signed Apps Script endpoint.
