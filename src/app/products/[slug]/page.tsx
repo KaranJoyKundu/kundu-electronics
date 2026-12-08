@@ -8,14 +8,14 @@ import { ProductPhoto } from "@/components/product-photo";
 import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
 
 const availabilityLabels: Record<string, string> = {
-  unknown: "Availability not confirmed",
+  unknown: "Contact us to confirm availability",
   availability_on_request: "Contact us to confirm availability",
   in_stock: "In stock",
   low_stock: "Low stock",
   out_of_stock: "Out of stock",
   backorder: "Backorder",
   discontinued: "Discontinued",
-  build_to_order: "Pre-order · next stock drop in 7–14 days",
+  build_to_order: "Pre-order, next stock drop in 7 to 14 days",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -47,6 +47,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
+  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
+    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
+    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
+    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
+    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
+    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
+    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
+    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
+    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
+    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
+  };
+  const promotion = homepagePromotions[product.sku ?? ""];
   const imageAttribution = getProductImageAttribution(product.sku ?? "");
 
   return (
@@ -61,20 +73,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <span className="section-kicker">{product.categorySlug.replaceAll("-", " ")}</span>
           <h1>{product.name}</h1>
           {product.sku ? <p className="product-sku">SKU: {product.sku}</p> : null}
-          <p className={product.categorySlug === "project-kits" ? "product-price project-preorder-price" : "product-price"}>{formatPriceBdt(product.priceBdt)}</p>
+          {promotion ? <div className="product-promotion-prices" aria-label="Special offer">
+            <p className="product-price product-promotion-current">{formatPriceBdt(promotion.discountedPriceBdt)}</p>
+            <p className="product-promotion-previous"><del>{formatPriceBdt(promotion.previousPriceBdt)}</del><span className="product-promotion-badge">{Math.round((1 - promotion.discountedPriceBdt / promotion.previousPriceBdt) * 100)}% OFF</span></p>
+            <p className="product-promotion-saving">You save {formatPriceBdt(promotion.previousPriceBdt - promotion.discountedPriceBdt)}</p>
+          </div> : <p className={product.categorySlug === "project-kits" ? "product-price project-preorder-price" : "product-price"}>{formatPriceBdt(product.priceBdt)}</p>}
           {isPreorder ? <p className="project-preorder-note">You can pre-order this {product.categorySlug === "project-kits" ? "kit" : "item"} now. The next stock drop is expected in 7–14 days, and your order reserves it from that drop. Online payment becomes available when the stock arrives.</p> : null}
           <p className="product-availability">{isPreorder ? "Pre-order · next stock drop in 7–14 days" : availabilityLabels[product.availability] ?? availabilityLabels.unknown}</p>
           {product.summary ? <p className="simple-lead">{product.summary}</p> : null}
           {productDescription ? <p className={product.categorySlug === "project-kits" ? "project-kit-description" : undefined}>{productDescription}</p> : null}
           {!product.summary && !product.description && details.specifications.length === 0 ? (
-            <div className="notice-panel product-details-pending">
-              <strong>Technical details not published yet</strong>
-              <p>Only the basic catalogue information is currently available online. Contact the shop to confirm the exact version, specifications, compatibility and current availability before purchasing.</p>
-            </div>
+            <p className="product-details-pending">Need more information? Contact us to confirm the exact version, specifications and compatibility before ordering.</p>
           ) : null}
+          {product.sku === "P091" ? <p className="bulk-unit-note">This 1kΩ resistor listing is labelled as a 5,000-piece box and currently shows ৳1. Please confirm whether ৳1 is per resistor or for the full box before ordering.</p> : /(box|kit|bundle|pack|pcs|assorted|roll)/i.test(product.name) ? <p className="bulk-unit-note">For this pack or set, please contact us to confirm the included quantity and whether the listed price is per piece or per pack before ordering.</p> : null}
           <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} />
           <Link className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask about this product on WhatsApp ↗</Link>
-          <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status comes from the shop inventory workbook and can change. Please reconfirm availability with the shop before travelling. Inventory counts are not displayed publicly."}</p>
+          <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status can change. Please contact us before visiting to confirm availability."}</p>
           {details.specifications.length > 0 ? <section className="product-detail-section"><h2>Specifications</h2><dl>{details.specifications.map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.value}{item.unit ? ` ${item.unit}` : ""}</dd></div>)}</dl></section> : null}
         </div>
       </div>

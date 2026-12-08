@@ -172,7 +172,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
         </div>
         <div className="order-line-list">
           {order.items.map((item, index) => <div className="order-line" key={`${item.sku ?? item.name}-${index}`}>
-            <span>{item.name}{item.variant ? ` · ${item.variant}` : ""} × {item.quantity}</span>
+            <span>{item.name.replaceAll("—", ",")}{item.variant ? ` · ${item.variant.replaceAll("—", ",")}` : ""} × {item.quantity}</span>
             <strong>{formatPriceBdt(item.lineTotalBdt)}</strong>
           </div>)}
         </div>
@@ -195,7 +195,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
       ) : null}
 
       {order.paymentStatus === "pending_verification" ? (
-        <section className="notice-panel payment-pending"><strong>Payment details received — verification pending</strong><p>Your transaction reference has been recorded. The order is not marked as paid until an authorized shop administrator verifies the transfer.</p></section>
+        <section className="notice-panel payment-pending"><strong>Payment details received , verification pending</strong><p>Your transaction reference has been recorded. The order is not marked as paid until an authorized shop administrator verifies the transfer.</p></section>
       ) : null}
       {order.paymentStatus === "verified" ? (
         <section className="notice-panel payment-verified"><strong>Payment verified</strong><p>The shop has verified the submitted transaction. Fulfilment status will update separately.</p></section>

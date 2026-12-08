@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AccountIcon, CartIcon, CloseIcon, MenuIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/components/cart/cart-provider";
 
 const primaryLinks = [
@@ -32,7 +33,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="announcement-bar"><span className="announcement-dot" /> Kundu Electronics <span className="announcement-divider">/</span> Khulna, Bangladesh</div>
+      <div className="announcement-bar"><span className="announcement-dot" /> Electronic components in Khulna <span className="announcement-divider">/</span> Kundu Electronics</div>
       <header className="site-header">
         <div className="header-main container">
           <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
@@ -41,6 +42,7 @@ export function SiteHeader() {
           </Link>
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
+            <ThemeToggle />
             <Link href="/account" className="account-link" onClick={() => setMenuOpen(false)} aria-label={signedIn ? "Open your customer account" : "Sign in to your customer account"}><AccountIcon /><span>{signedIn ? "My account" : "Sign in"}</span></Link>
             <Link href="/cart" className="cart-link"><CartIcon /><span>Cart</span><span className="cart-count">{itemCount}</span></Link>
             <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
@@ -51,7 +53,6 @@ export function SiteHeader() {
         <div className={`nav-row ${menuOpen ? "nav-row-open" : ""}`}>
           <nav className="container primary-nav" aria-label="Main navigation">
             {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
-            <span className="nav-note">Components for curious minds.</span>
           </nav>
         </div>
         {menuOpen && <button className="mobile-nav-backdrop" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}

@@ -64,10 +64,10 @@ export function parseCatalogSearchRows(value: unknown): CatalogSearchRow[] {
     return [{
       id: candidate.id,
       slug: candidate.slug,
-      name: candidate.name,
+      name: candidate.name.replaceAll("—", ","),
       sku: candidate.sku,
       brand: candidate.brand,
-      short_description: candidate.short_description,
+      short_description: candidate.short_description?.replaceAll("—", ",") ?? null,
       price_bdt: price,
       public_availability: availability,
       category_slug: candidate.category_slug,

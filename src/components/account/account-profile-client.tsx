@@ -165,7 +165,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   return (
     <div className="account-dashboard">
       <div className="account-dashboard-intro">
-        <div><span className="section-kicker">YOUR CUSTOMER SPACE</span><h2>Account overview</h2><p>Your details, delivery addresses and every order — together in one place.</p></div>
+        <div><span className="section-kicker">YOUR CUSTOMER SPACE</span><h2>Account overview</h2><p>Your details, delivery addresses and every order , together in one place.</p></div>
         <div className="account-member-chip"><span className="account-member-dot" /> Signed in as <strong>{email}</strong></div>
       </div>
       {error && <div className="account-alert" role="alert"><span>{error}</span><button type="button" onClick={() => void load()}>Try again</button></div>}
