@@ -9,32 +9,6 @@ export async function SiteFooter() {
   const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
   return (
     <>
-      <section className="footer-contact-band" aria-label="Pickup, payment and contact information">
-        <div className="footer-service-strip">
-          <div className="container footer-service-grid">
-            <div><strong>Pickup</strong><span>Pocket Gate, KUET, Khulna</span></div>
-            <div><strong>Opening hours</strong><span>{business.contact.openingHours}</span></div>
-            <div><strong>Payment</strong><span>{paymentLabel}</span></div>
-            <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>
-            <div><strong>At delivery</strong><span>Check your order before accepting it</span></div>
-          </div>
-        </div>
-        <div className="container footer-contact-cta">
-          <div className="footer-contact-copy">
-            <h2>Looking for a part?</h2>
-            <p>Send us the part number, a photo or your project details. We will help you find the right component and check availability.</p>
-          </div>
-          <div className="footer-contact-actions">
-            <a className="button button-dark" href={business.contact.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp us <span aria-hidden="true">→</span></a>
-            <Link className="text-link" href="/contact">Contact details <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className="footer-contact-meta">
-            <a href={`tel:${business.contact.publicPhone}`}>{business.contact.publicPhoneDisplay}</a>
-            <span>{business.contact.publicAddress}</span>
-            <a href={`mailto:${business.contact.publicEmail}`}>{business.contact.publicEmail}</a>
-          </div>
-        </div>
-      </section>
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand-column">
