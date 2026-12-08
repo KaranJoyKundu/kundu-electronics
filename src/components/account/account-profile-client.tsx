@@ -172,7 +172,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
       {notice && <p className="account-notice" role="status">{notice}</p>}
       <div className="account-profile-grid">
         <section className="account-panel account-profile-card">
-          <div className="account-panel-heading"><div><span className="account-overline">PERSONAL DETAILS</span><h2>Your profile</h2></div><span className="account-panel-icon">01</span></div>
+          <div className="account-panel-heading"><div><span className="account-overline">PERSONAL DETAILS</span><h2>Your profile</h2></div></div>
           <div className="account-profile-identity">
             <div className="account-avatar">{avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <span>{(name.trim() || email).slice(0, 1).toUpperCase()}</span>}</div>
             <div><strong>{name || "Add your name"}</strong><span>{email}</span></div>
