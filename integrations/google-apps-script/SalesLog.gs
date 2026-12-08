@@ -84,6 +84,7 @@ function doPost(e) {
           payload.orderRef,
           String(row[2]).slice(0, 250),
           qty,
+          row[4] === "" ? "" : Number(row[4]),
           "", // Never accept or expose cost overrides from the website.
           "",
           row[6] === "" ? "" : Number(row[6]),
