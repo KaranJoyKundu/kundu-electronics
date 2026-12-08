@@ -9,7 +9,8 @@
  *   SALES_LOG_SPREADSHEET_ID = 1OhxLwXlNZZiWjSLo26ZOeGUgVL-BuSKj8OlGFkWJMOs
  *   SALES_LOG_HMAC_SECRET = same random secret as Vercel
  *
- * This script ONLY accesses the "Sales Log" worksheet and only appends rows.
+ * This script ONLY accesses the "Sales Log" worksheet and only writes to
+ * completely empty rows. Existing manually entered rows are preserved.
  */
 const SALES_LOG_TAB = "Sales Log";
 const SALES_LOG_HEADERS = [
@@ -63,8 +64,8 @@ function doPost(e) {
         return json_({ ok: false, error: "sales-log-headers-mismatch" });
       }
 
-      // The invoice reference is the idempotency key. Existing rows are read-only.
-      const lastRow = Math.max(sheet.getLastRow(), 5);
+      // Invoice reference is the idempotency key. Existing rows are read-only.
+      const lastRow = sheet.getLastRow();
       if (lastRow >= 2) {
         const existingRefs = sheet.getRange(2, 2, lastRow - 1, 1)
           .getDisplayValues().flat().map(String);
@@ -96,10 +97,32 @@ function doPost(e) {
         ];
       });
 
-      // First append is row 6 (rows 1–5 are never changed).
-      const appendAt = Math.max(sheet.getLastRow() + 1, 6);
-      sheet.getRange(appendAt, 1, validRows.length, 9).setValues(validRows);
-      return json_({ ok: true, duplicate: false, appended: validRows.length });
+      // Search from row 2 every time. A row is available only when ALL A:I
+      // cells are empty, so manually entered partial rows are never overwritten.
+      // If several product rows are needed, reserve distinct empty rows.
+      const firstDataRow = 2;
+      const scanThrough = Math.max(lastRow, firstDataRow - 1);
+      const existingGrid = scanThrough >= firstDataRow
+        ? sheet.getRange(firstDataRow, 1, scanThrough - firstDataRow + 1, 9).getValues()
+        : [];
+      const emptyRows = [];
+      for (let i = 0; i < existingGrid.length && emptyRows.length < validRows.length; i++) {
+        const isEmpty = existingGrid[i].every(function(cell) {
+          return cell === "" || cell === null;
+        });
+        if (isEmpty) emptyRows.push(firstDataRow + i);
+      }
+
+      let nextRow = Math.max(lastRow + 1, firstDataRow);
+      while (emptyRows.length < validRows.length) {
+        emptyRows.push(nextRow++);
+      }
+
+      validRows.forEach(function(values, index) {
+        sheet.getRange(emptyRows[index], 1, 1, 9).setValues([values]);
+      });
+
+      return json_({ ok: true, duplicate: false, appended: validRows.length, rows: emptyRows });
     } finally {
       lock.releaseLock();
     }
