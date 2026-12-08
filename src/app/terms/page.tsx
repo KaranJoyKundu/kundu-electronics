@@ -27,7 +27,7 @@ export default function TermsPage() {
       <p>Delivery options, estimates and inspection instructions are described in our <Link href="/shipping-returns">Shipping & returns policy</Link> and at checkout. Delivery estimates depend on address eligibility, stock confirmation and delivery capacity.</p>
 
       <h2>Responsible use</h2>
-      <p>Use the website lawfully and do not attempt to interfere with its security, availability, accounts, payment process or other customers' information. Product information is provided to help customers select components; customers remain responsible for checking electrical ratings, polarity, wiring and safe use in their own projects.</p>
+      <p>Use the website lawfully and do not attempt to interfere with its security, availability, accounts, payment process or other customers&apos; information. Product information is provided to help customers select components; customers remain responsible for checking electrical ratings, polarity, wiring and safe use in their own projects.</p>
 
       <h2>Contact</h2>
       <p>For questions about these terms or an order, contact {business.name} in {business.locationLabel} at <a href={`mailto:${business.contact.publicEmail}`}>{business.contact.publicEmail}</a> or <a href={`tel:${business.contact.publicPhone}`}>{business.contact.publicPhoneDisplay}</a>.</p>
