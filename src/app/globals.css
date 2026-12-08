@@ -1709,3 +1709,10 @@ html[data-theme="dark"] .home-service-grid>div{border-color:var(--line)}
 html[data-theme="dark"] .home-service-grid strong{color:var(--ink)}
 @media(max-width:800px){.home-service-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:17px}.home-service-grid>div:nth-child(4){border-left:0;padding-left:0}.home-contact-cta{grid-template-columns:1fr}.home-contact-actions{justify-content:flex-start}.home-reviews-page{padding-block:54px}}
 @media(max-width:560px){.home-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:17px}.home-service-grid>div{padding-inline:10px}.home-service-grid>div:nth-child(odd){border-left:0;padding-left:0}.home-contact-cta{padding-block:30px 22px}.home-contact-actions{flex-wrap:wrap;gap:16px}.home-contact-meta{display:grid;gap:9px}.home-reviews-page{padding-block:40px}.home-reviews-page .reviews-page-topline{align-items:flex-start;flex-direction:column;gap:17px}.home-reviews-page .reviews-page-topline>.underlined-link{margin:0}}
+
+
+/* Final homepage polish: one trust section, highlighted lead word, sharper project photo. */
+.home-reviews-page .reviews-page-topline h2 span{color:var(--brand)}
+.home-project-showcase .project-artwork-real-photo{padding:0;min-height:0;overflow:hidden;background:#f5f4ef;border:1px solid var(--line);border-radius:0}
+.home-project-showcase .project-artwork-real-photo img{display:block;width:100%;height:clamp(250px,28vw,340px);object-fit:cover;object-position:center 52%;image-rendering:auto}
+@media(max-width:760px){.home-project-showcase .project-artwork-real-photo img{height:clamp(220px,62vw,320px)}}
