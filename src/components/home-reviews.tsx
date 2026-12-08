@@ -28,10 +28,11 @@ export async function HomeReviews() {
           </div>
           <Link href="/shop" className="underlined-link">Shop components ↗</Link>
         </div>
-        <div className="reviews-stats-grid" aria-label="Store review statistics">
-          <article><span>COMPLETED ORDERS</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
-          <article><span>CUSTOMERS</span><strong>{stats.customers.toLocaleString("en-BD")}</strong></article>
-          <article><span>PUBLISHED REVIEWS</span><strong>{stats.verifiedReviews.toLocaleString("en-BD")}</strong></article>
+        <div className="reviews-stats-grid home-business-stats" aria-label="Kundu Electronics first-year cumulative business statistics">
+          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{ownerProvidedStats.completedOrders.toLocaleString("en-BD")}</strong></article>
+          <article><span>CUSTOMERS · YEAR ONE</span><strong>{ownerProvidedStats.customers.toLocaleString("en-BD")}</strong></article>
+          <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong>{ownerProvidedStats.publishedReviews.toLocaleString("en-BD")}</strong></article>
+          <article><span>PROJECTS BUILT</span><strong>{ownerProvidedStats.projectsBuilt.toLocaleString("en-BD")}</strong></article>
         </div>
         {reviews.length ? (
           <div className="reviews-published-grid">
