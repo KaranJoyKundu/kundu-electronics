@@ -47,6 +47,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
+  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
+    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
+    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
+    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
+    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
+    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
+    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
+    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
+    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
+    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
+  };
+  const promotion = homepagePromotions[product.sku ?? ""];
   const imageAttribution = getProductImageAttribution(product.sku ?? "");
 
   return (
@@ -61,7 +73,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <span className="section-kicker">{product.categorySlug.replaceAll("-", " ")}</span>
           <h1>{product.name}</h1>
           {product.sku ? <p className="product-sku">SKU: {product.sku}</p> : null}
-          <p className={product.categorySlug === "project-kits" ? "product-price project-preorder-price" : "product-price"}>{formatPriceBdt(product.priceBdt)}</p>
+          {promotion ? <div className="product-promotion-prices" aria-label="Special offer">
+            <p className="product-price product-promotion-current">{formatPriceBdt(promotion.discountedPriceBdt)}</p>
+            <p className="product-promotion-previous"><del>{formatPriceBdt(promotion.previousPriceBdt)}</del><span className="product-promotion-badge">{Math.round((1 - promotion.discountedPriceBdt / promotion.previousPriceBdt) * 100)}% OFF</span></p>
+            <p className="product-promotion-saving">You save {formatPriceBdt(promotion.previousPriceBdt - promotion.discountedPriceBdt)}</p>
+          </div> : <p className={product.categorySlug === "project-kits" ? "product-price project-preorder-price" : "product-price"}>{formatPriceBdt(product.priceBdt)}</p>}
           {isPreorder ? <p className="project-preorder-note">You can pre-order this {product.categorySlug === "project-kits" ? "kit" : "item"} now. The next stock drop is expected in 7–14 days, and your order reserves it from that drop. Online payment becomes available when the stock arrives.</p> : null}
           <p className="product-availability">{isPreorder ? "Pre-order · next stock drop in 7–14 days" : availabilityLabels[product.availability] ?? availabilityLabels.unknown}</p>
           {product.summary ? <p className="simple-lead">{product.summary}</p> : null}
