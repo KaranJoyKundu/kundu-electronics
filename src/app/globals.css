@@ -1764,3 +1764,22 @@ html[data-theme="dark"] .product-technical{background:var(--surface);border-colo
   object-fit: unset;
   object-position: initial;
 }
+
+
+/* Storefront upgrade: owner-supplied cumulative milestones, mobile carousel controls and legal/review affordances. */
+.home-business-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-business-stats article{min-width:0}
+.home-business-stats article span{line-height:1.5}
+.home-product-carousel-shell{position:relative;min-width:0}
+.home-product-carousel-shell .product-preview-grid{display:block;overflow-x:auto!important;overflow-y:hidden;padding:0 2px 14px;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;touch-action:pan-x}
+.home-product-carousel-shell .product-preview-track{display:flex;width:max-content;animation:none!important;transform:none!important;will-change:auto}
+.home-product-carousel-shell .product-preview-group{display:flex;flex:0 0 auto;gap:16px;padding-right:0}
+.home-product-carousel-shell .preview-product{scroll-snap-align:start}
+.shop-picks-arrow{position:absolute;z-index:2;top:42%;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-dark);border-radius:50%;background:var(--white);color:var(--ink);font-size:20px;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.shop-picks-previous{left:-15px}.shop-picks-next{right:-15px}
+.shop-picks-arrow:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.account-order-review-link{display:inline-flex;margin:7px 12px 0 0;color:var(--brand-dark);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.legal-page h2{margin-top:30px}.legal-page p,.legal-page li{max-width:78ch;line-height:1.8}
+@media(max-width:800px){.home-business-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-business-stats{gap:7px}.home-business-stats article{min-height:100px;padding:13px 11px;gap:12px}.home-business-stats article span{font-size:8px}.home-business-stats article strong{font-size:23px}.shop-picks-arrow{width:32px;height:32px;top:38%}.shop-picks-previous{left:-9px}.shop-picks-next{right:-9px}.home-product-carousel-shell .product-preview-grid{padding-inline:0}}
+html[data-theme="dark"] .shop-picks-arrow{background:var(--surface);color:var(--ink);border-color:var(--line-dark)}
