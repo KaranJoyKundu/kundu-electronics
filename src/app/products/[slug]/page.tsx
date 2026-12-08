@@ -7,6 +7,7 @@ import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
 import { getTechnicalContent } from "@/lib/catalog/technical-content";
+import { PRODUCT_IMAGE_PATHS } from "@/lib/product-image-paths";
 
 const availabilityLabels: Record<string, string> = {
   unknown: "Contact us to confirm availability",
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!product) return { title: "Product not found" };
 
   const availabilityCopy = product.availability === "in_stock" ? "Available to order" : product.availability === "low_stock" ? "Limited stock" : product.availability === "out_of_stock" ? "Currently out of stock" : "Contact the shop to confirm availability";
-  const description = `${product.name} price in Bangladesh. ${availabilityCopy} from Kundu Electronics in Khulna. ${product.summary ?? "Check product details and compatibility before ordering."}`.slice(0, 300);
+  const description = `${product.name} price in Bangladesh. ${availabilityCopy} from Kundu Electronics in Khulna. ${product.summary ?? "Check product details and compatibility before ordering."}`.slice(0, 300);\n  const productImage = PRODUCT_IMAGE_PATHS[product.sku ?? ""] ?? product.images?.[0]?.src ?? "/images/brand/logo.png";
   return {
     title: product.name,
     description,
@@ -33,9 +34,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${product.name} | Kundu Electronics`,
       description,
       type: "website",
-      images: [{ url: product.images?.[0]?.src ?? "/images/brand/logo.png", alt: product.name }],
+      images: [{ url: productImage, alt: product.name }],
     },
-    twitter: { card: "summary_large_image", title: `${product.name} | Kundu Electronics`, description, images: [product.images?.[0]?.src ?? "/images/brand/logo.png"] },
+    twitter: { card: "summary_large_image", title: `${product.name} | Kundu Electronics`, description, images: [productImage] },
   };
 }
 
@@ -70,7 +71,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="breadcrumb"><a href="/shop">Shop</a><span>/</span><span>{product.name}</span></div>
       <div className="product-detail-grid">
         <div className="product-gallery">
-          <div className="product-detail-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div>
+          <div className="product-detail-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} sizes="(max-width: 760px) 100vw, 50vw" /></div>
           {imageAttribution ? <details className="product-image-attribution"><summary>Photo attribution</summary><p>{imageAttribution.name}. Photo by {imageAttribution.author}, {imageAttribution.license}. <a href={imageAttribution.source} target="_blank" rel="noopener noreferrer">Source</a>{imageAttribution.licenseUrl ? <> · <a href={imageAttribution.licenseUrl} target="_blank" rel="noopener noreferrer">Licence</a></> : null}. Cropped from the original image.</p></details> : null}
         </div>
         <div className="product-information">
