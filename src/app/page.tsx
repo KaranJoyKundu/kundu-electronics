@@ -73,8 +73,6 @@ export default async function HomePage() {
       </section>
 
       <HomeReviews />
-
-      <HomeReviews />
       <HomeContactSection />
     </>
   );
