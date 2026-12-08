@@ -3,7 +3,7 @@ import { ProductArtwork } from "@/components/product-artwork";
 import { PRODUCT_IMAGE_PATHS } from "@/lib/product-image-paths";
 import { PROJECT_PHOTO_SOURCES } from "@/lib/project-photo-sources";
 
-type ProductPhotoProps = { sku?: string | null; name: string; category?: string | null; imageSrc?: string | null };
+type ProductPhotoProps = { sku?: string | null; name: string; category?: string | null; imageSrc?: string | null; sizes?: string };
 
 /** SKU is authoritative. Never render a database/supplier URL as an image source. */
 const PROJECT_LIVE_BUILD_PHOTOS: Record<string, { src: string; alt: string }> = {
@@ -25,10 +25,10 @@ function LiveProjectPhoto({ projectKey, productName }: { projectKey: keyof typeo
   </div>;
 }
 
-export function ProductPhoto({ sku, name, category }: ProductPhotoProps) {
+export function ProductPhoto({ sku, name, category, sizes = "(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px" }: ProductPhotoProps) {
   const projectKey = sku ? projectPhotoByKitSku[sku] : undefined;
   if (projectKey) return <LiveProjectPhoto projectKey={projectKey} productName={name} />;
   const localImage = sku ? PRODUCT_IMAGE_PATHS[sku] : undefined;
-  if (localImage) return <Image className="product-photo-real" src={localImage} alt={name} width={800} height={800} sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px" loading="lazy" decoding="async" />;
+  if (localImage) return <Image className="product-photo-real" src={localImage} alt={name} width={800} height={800} sizes={sizes} loading="lazy" decoding="async" />;
   return <ProductArtwork name={name} sku={sku} category={category} />;
 }
