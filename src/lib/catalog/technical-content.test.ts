@@ -60,8 +60,9 @@ test("listing parser keeps ranges and physical formats intact", () => {
 });
 
 test("all project-kit families get project-specific guidance while preserving existing tier descriptions", () => {
-  const lineFollower = getTechnicalContent({ sku: "LFR-T1", name: "LFR Line Follower Robot — Tier 1: Entry / Participation Build", categorySlug: "project-kits", description: "Tier 1 line follower kit overview" });
-  assert.match(lineFollower.overview, /Tier 1 line follower kit overview/);
+  const lineFollower = getTechnicalContent({ sku: "LFR-T1", name: "LFR Line Follower Robot — Tier 1: Entry / Participation Build", categorySlug: "project-kits", description: "Entry-level complete line follower robot kit. COMPLETE BILL OF MATERIALS 1 × Arduino Nano; ESTIMATED PACKAGE COST: ৳4,999" });
+  assert.match(lineFollower.overview, /Entry-level complete line follower robot kit/);
+  assert.doesNotMatch(lineFollower.overview, /BILL OF MATERIALS|4,999/);
   assert.match(lineFollower.applications.join(" "), /line-following robotics/i);
 
   const rc = getTechnicalContent({ sku: "RC-T2", name: "RC Speed Battle — Tier 2: The Striker", categorySlug: "project-kits", description: undefined });
@@ -69,4 +70,13 @@ test("all project-kit families get project-specific guidance while preserving ex
 
   const soccer = getTechnicalContent({ sku: "SB-T3", name: "Soccer Bot — Tier 3: Optimized Juggernaut", categorySlug: "project-kits", description: undefined });
   assert.match(soccer.applications.join(" "), /robot-soccer/i);
+});
+
+test("verified development-board and sensor specifications are rendered in tables", () => {
+  const uno = getTechnicalContent({ sku: "P019", name: "Arduino Uno SMD", categorySlug: "microcontrollers-development-boards", description: undefined });
+  assert.ok(uno.specifications.some((item) => item.label === "Microcontroller" && item.value.includes("ATmega328P")));
+  assert.ok(uno.specifications.some((item) => item.label === "Clock speed" && item.value === "16 MHz"));
+
+  const ultrasonic = getTechnicalContent({ sku: "P036", name: "HC-SR04 Ultrasonic Distance Sensor Module", categorySlug: "sensors-modules", description: undefined });
+  assert.ok(ultrasonic.specifications.some((item) => item.label === "Typical measuring range" && item.value === "2–400 cm"));
 });

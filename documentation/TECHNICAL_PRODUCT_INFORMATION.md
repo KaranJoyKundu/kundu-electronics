@@ -6,20 +6,20 @@
 - 208 published products across 18 categories.
 - 199 individual component/accessory SKUs and 9 project-kit listings.
 - Existing `product_specifications` table and public catalogue view were already present; no schema change is required.
-- The live specification table was empty at audit time. This change does not write to production data or apply a migration.
+- The live specification table was empty at audit time. This change does not write to production data or apply a migration; curated technical content is kept in source control and displayed by the product page.
 
 ## What the storefront now renders
 
 Every published product detail page receives the same technical-information layout:
 
 1. Overview
-2. Technical specifications when values are available from the listing name or existing verified specification rows
+2. Technical specifications from curated model references, listing labels or existing verified specification rows
 3. Key features
 4. Typical applications
 5. Compatibility and use notes
 6. Manufacturer/technical documentation link where a product-family reference is available
 
-The content helper includes 38 SKU-specific technical profiles for identifiable board, sensor, driver, display, communication and audio modules. The remaining products use 60 product-type-specific guides (for example motors, wheels, LEDs, passive components, battery accessories, connectors, gas sensors, workshop tools and mechanical mounts), with category-specific fallbacks for less identifiable listings. Specifications are also extracted directly from the product name (for example resistance, capacitance, labelled voltage, capacity, RPM, display size, wire gauge or listed quantity). Existing project-kit descriptions remain the authority for kit tiers and contents.
+The content helper includes 38 SKU-specific technical profiles, including 37 structured specification tables for models with source-verifiable ratings for identifiable board, sensor, driver, display, communication and audio modules. The remaining products use 60 product-type-specific guides (for example motors, wheels, LEDs, passive components, battery accessories, connectors, gas sensors, workshop tools and mechanical mounts), with category-specific fallbacks for less identifiable listings. Specifications are also extracted directly from the product name (for example resistance, capacitance, labelled voltage, capacity, RPM, display size, wire gauge or listed quantity). Existing project-kit descriptions remain the authority for kit tiers and contents.
 
 ## Accuracy rules
 
