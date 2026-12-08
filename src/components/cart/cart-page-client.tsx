@@ -170,7 +170,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
     event.preventDefault();
     setError("");
     if (!everyItemOrderable || !selectedZone || !checkoutReady) {
-      setError("Checkout is not ready. Confirm product availability and delivery details.");
+      setError("An item in your cart is not eligible for online checkout yet. Its selling price or stock record may need reconciliation. Refresh the cart, or request confirmation from the shop.");
       return;
     }
 
@@ -457,7 +457,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                 <label>Reference (optional)<input maxLength={160} value={form.reference} onChange={(e) => updateField("reference", e.target.value)} placeholder="Who referred you or where did you find us?" /></label>
                 <label className="checkout-note">Suggestions / feedback (optional)<textarea maxLength={500} value={form.suggestions} onChange={(e) => updateField("suggestions", e.target.value)} rows={3} placeholder="What could we have done better?" /></label>
               </div>
-              {!everyItemOrderable ? <p className="form-error">One or more cart items are unpublished or not currently orderable. Remove them before checkout.</p> : null}
+              {!everyItemOrderable ? <p className="form-error">One or more items cannot be checked out online yet. This may mean the selling price is unconfirmed or its inventory record needs reconciliation. Refresh the cart or request a price/availability confirmation from the shop.</p> : null}
               {error ? <p className="form-error" role="alert">{error}</p> : null}
               <button className="button button-primary" type="submit" disabled={submitting || productsLoading || productsFailed || !everyItemOrderable || !selectedZone || (paymentChoice === "online_payment" && !selectedPaymentMethod)}>
                 {submitting ? "Saving your order…" : hasPreorderItems ? (paymentChoice === "online_payment" ? "Place pre-order · pay after restock" : "Place pre-order · cash on delivery") : paymentChoice === "online_payment" ? "Continue to online payment" : "Place order · Cash on delivery"}
