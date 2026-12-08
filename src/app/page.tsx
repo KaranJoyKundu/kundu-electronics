@@ -36,12 +36,27 @@ export default async function HomePage() {
   const inStock = catalogue.products
     .filter((product) => product.availability === "in_stock" && product.priceBdt !== null && !/duplicate/i.test(product.name))
     .slice(0, 12);
+  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
+    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
+    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
+    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
+    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
+    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
+    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
+    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
+    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
+    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
+  };
   const discountedProducts = catalogue.products
-    .filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null
-      && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt
+    .filter((product) => homepagePromotions[product.sku ?? ""] !== undefined
       && product.availability !== "out_of_stock" && product.availability !== "discontinued")
-    .sort((a, b) => ((b.compareAtPriceBdt! - b.priceBdt!) / b.compareAtPriceBdt!) - ((a.compareAtPriceBdt! - a.priceBdt!) / a.compareAtPriceBdt!))
-    .slice(0, 6);
+    .map((product) => ({
+      ...product,
+      dealPreviousPriceBdt: homepagePromotions[product.sku ?? ""].previousPriceBdt,
+      dealDiscountedPriceBdt: homepagePromotions[product.sku ?? ""].discountedPriceBdt,
+    }))
+    .sort((a, b) => ((b.dealPreviousPriceBdt - b.dealDiscountedPriceBdt) / b.dealPreviousPriceBdt)
+      - ((a.dealPreviousPriceBdt - a.dealDiscountedPriceBdt) / a.dealPreviousPriceBdt));
 
   return (
     <>
@@ -78,7 +93,7 @@ export default async function HomePage() {
 
       {discountedProducts.length > 0 && <section className="container home-deals-section" aria-label="Discounted products">
         <div className="section-heading"><div><h2>Special offers</h2><p className="catalogue-scroll-hint">Reduced prices on selected components.</p></div><Link href="/shop" className="underlined-link">Shop all offers <ArrowRightIcon /></Link></div>
-        <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.compareAtPriceBdt! - product.priceBdt!)}</span></Link>)}</div>
+        <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.dealDiscountedPriceBdt / product.dealPreviousPriceBdt) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.dealDiscountedPriceBdt)}</strong><del>{formatPriceBdt(product.dealPreviousPriceBdt)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.dealPreviousPriceBdt - product.dealDiscountedPriceBdt)}</span></Link>)}</div>
       </section>}
 
       {homeKits.length > 0 && <section className="container home-kits-section" aria-labelledby="home-kits-title">
