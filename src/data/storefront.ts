@@ -153,9 +153,9 @@ export async function getStorefrontProduct(slug: string): Promise<Product | null
 
 export async function getStorefrontProductDetails(productId: string) {
   const supabase = createPublicSupabaseClient();
-  if (!supabase) return { variants: [], specifications: [] };
+  if (!supabase) return { variants: [], specifications: [], availableQuantity: null as number | null };
 
-  const [variantResult, specificationResult] = await Promise.all([
+  const [variantResult, specificationResult, inventoryResult] = await Promise.all([
     supabase.from("catalog_product_variants")
       .select("id,product_id,sku,name,option_values,price_override_bdt,sort_order")
       .eq("product_id", productId).order("sort_order"),
