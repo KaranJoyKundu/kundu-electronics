@@ -110,7 +110,8 @@ function doPost(e) {
 
 function safeCell_(value) {
   const text = String(value == null ? "" : value);
-  return /^[=+\\-@\\t\\r]/.test(text) ? "'" + text : text;
+  const first = text.charAt(0);
+  return first === "=" || first === "+" || first === "-" || first === "@" ? "'" + text : text;
 }
 
 function formatSalesDate_(iso) {
