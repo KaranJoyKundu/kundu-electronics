@@ -1634,8 +1634,3 @@ html[data-theme="dark"] .home-kit-image{background:var(--surface-alt)}
 .product-promotion-previous { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--muted); font-size: 13px; }
 .product-promotion-badge { display: inline-flex; align-items: center; padding: 4px 7px; background: #fce8e5; color: #a33224; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
 .product-promotion-saving { margin: 0; color: #236348; font-size: 12px; font-weight: 700; }
-
-
-/* Requested editorial accent and removal of decorative numeric markers. */
-.reviews-heading-accent { color: #b85f45; }
-:is(.eyebrow-index,.principle-number,.account-panel-icon,.founder-promise-mark,.founder-offer-grid article>span,.feedback-aside>div>span) { display: none !important; }
