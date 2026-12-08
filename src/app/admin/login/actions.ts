@@ -27,8 +27,15 @@ function readEmail(formData: FormData): string {
 
 async function checkRateLimits(email: string, action: "request" | "verify") {
   const requestHeaders = await headers();
-  const address = requestHeaders.get("x-real-ip")?.trim()
-    ?? (process.env.NODE_ENV === "development" ? "local-development" : "");
+  const realIp = requestHeaders.get("x-real-ip")?.trim();
+  const forwardedLastHop = requestHeaders.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean).at(-1);
+  const candidate = realIp || forwardedLastHop || (process.env.NODE_ENV === "development" ? "local-development" : null);
+  // Server Actions may not expose x-real-ip on every Vercel path. The owner-email
+  // limiter remains active if no edge IP is available; use a bounded shared bucket
+  // instead of making the legitimate owner sign-in unavailable.
+  const address = candidate && candidate.length <= 64 && /^[0-9a-fA-F:.]+$/.test(candidate)
+    ? candidate.toLowerCase()
+    : "unknown-proxy";
 
   const [emailLimit, addressLimit] = await Promise.all([
     consumeIdentifierRateLimit(`admin-login-${action}-email`, email, 900, action === "request" ? 5 : 10),
