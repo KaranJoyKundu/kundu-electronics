@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/inventory-sync",
       "schedule": "10 0 * * *"
+    },
+    {
+      "path": "/api/cron/sales-log-sync",
+      "schedule": "20 0 * * *"
     }
   ]
 }

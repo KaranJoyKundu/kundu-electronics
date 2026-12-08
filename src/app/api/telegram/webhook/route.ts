@@ -8,6 +8,7 @@ import {
   formatTelegramOrderMessage,
   sendTelegramMessage,
 } from "@/lib/orders/telegram";
+import { syncDeliveredOrderToSalesLog } from "@/lib/orders/sales-log-sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -276,6 +277,17 @@ export async function POST(request: NextRequest) {
   }
 
   const currentOrder = orderResult.data;
+  // Telegram is also an owner-controlled fulfilment channel. Sync here as well
+  // so deliveries made from inline buttons are not missed.
+  if (currentOrder.fulfilment_status === "delivered" && (action.startsWith("ful_") || action === "cod_paid")) {
+    const salesLogResult = await syncDeliveredOrderToSalesLog(orderId);
+    if (!salesLogResult.ok) {
+      console.error("Telegram order action saved, but Sales Log sync failed.", {
+        orderId,
+        failureCode: salesLogResult.failureCode ?? "unknown",
+      });
+    }
+  }
   const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
   const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString();
   const completionNotes: Record<string, string> = {
