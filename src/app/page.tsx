@@ -43,7 +43,7 @@ export default async function HomePage() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-line" /> THE PROJECT WORKBENCH <span className="eyebrow-index">01 / 04</span></div>
-            <h1>Need a hand with your next build?</h1>
+            <h1>Need a hand with your next <span className="hero-build-highlight">build</span>?</h1>
             <p className="hero-description">Stuck on a project? Need help with a build, or getting close to a deadline? Let us help you turn the idea into something that works.</p>
             <div className="hero-actions">
               <Link href="/projects" className="button button-primary">Explore projects <ArrowRightIcon /></Link>
