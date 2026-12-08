@@ -1764,3 +1764,44 @@ html[data-theme="dark"] .product-technical{background:var(--surface);border-colo
   object-fit: unset;
   object-position: initial;
 }
+
+
+/* Mobile viewport containment: use the dynamic browser viewport and prevent
+   narrow screens from inheriting desktop-width overflow. */
+html, body { min-height: 100%; }
+body { min-height: 100dvh; }
+main { min-width: 0; }
+img, video, canvas, svg { max-width: 100%; }
+@media (max-width: 640px) {
+  html, body { width: 100%; overflow-x: clip; }
+  body { min-height: 100dvh; }
+  .container { width: min(calc(100% - 32px), var(--max-width)); }
+  main, main > * { min-width: 0; }
+  .simple-page, .product-page, .cart-page, .checkout-page, .account-page,
+  .admin-login-page, .admin-page, .shop-page, .projects-page {
+    max-width: 100%;
+  }
+  .product-detail-grid, .cart-layout, .checkout-layout, .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-information, .product-gallery, .checkout-form, .cart-summary,
+  .account-login-card, .admin-login-flow {
+    min-width: 0;
+    width: 100%;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+  textarea, select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .button, button { max-width: 100%; }
+  .product-technical, .cart-item, .checkout-form, .account-login-card {
+    overflow-wrap: anywhere;
+  }
+  table { max-width: 100%; }
+  [role="dialog"], .dialog, .modal, .drawer, .sheet, .overlay-panel {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
