@@ -15,7 +15,7 @@ export function ProjectArtwork({ kind }: { kind: ProjectKind; showSourceLink?: b
   const photo = artwork[kind];
   return (
     <div className={["project-artwork", "project-artwork-real-photo", photo.className].filter(Boolean).join(" ")} role="img" aria-label={photo.alt}>
-      <Image src={photo.src} alt={photo.alt} width={1200} height={800} sizes="(max-width: 768px) 100vw, 50vw" loading="lazy" />
+      <Image src={photo.src} alt={photo.alt} width={1200} height={800} sizes="(max-width: 768px) 100vw, 60vw" quality={92} loading="lazy" />
     </div>
   );
 }
