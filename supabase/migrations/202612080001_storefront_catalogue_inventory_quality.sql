@@ -2,7 +2,7 @@
 -- This migration deliberately preserves product/order IDs and does not merge records.
 
 update public.products
-set status = 'archived', updated_at = now()
+set status = 'archived', orderable = false, updated_at = now()
 where sku = 'P121' and status = 'published';
 
 update public.products
