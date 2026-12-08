@@ -23,7 +23,7 @@ export async function HomeReviews() {
         <div className="reviews-page-topline">
           <div>
             <span className="reviews-eyebrow">CUSTOMER FEEDBACK / REAL ORDERS</span>
-            <h2><span>Built</span> trust, one order at a time.</h2>
+            <h2><span>Built trust</span>, one order at a time.</h2>
             <p>Feedback from customers with completed orders, published after moderation.</p>
           </div>
           <Link href="/shop" className="underlined-link">Shop components ↗</Link>
