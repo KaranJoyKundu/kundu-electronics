@@ -76,19 +76,23 @@ function doPost(e) {
       const validRows = payload.rows.map(function(row) {
         if (!Array.isArray(row) || row.length !== 9) throw new Error("invalid-row");
         const qty = Number(row[3]);
-        if (!Number.isFinite(qty) || qty <= 0 || !String(row[2] || "").trim()) {
+        const price = row[4] === "" ? "" : Number(row[4]);
+        const discount = row[6] === "" ? "" : Number(row[6]);
+        if (!Number.isInteger(qty) || qty <= 0 || !String(row[2] || "").trim() ||
+            (price !== "" && (!Number.isFinite(price) || price < 0)) ||
+            (discount !== "" && (!Number.isFinite(discount) || discount < 0))) {
           throw new Error("invalid-row-values");
         }
         return [
           formatSalesDate_(payload.deliveredAt),
-          payload.orderRef,
-          String(row[2]).slice(0, 250),
+          safeCell_(payload.orderRef),
+          safeCell_(String(row[2]).slice(0, 250)),
           qty,
-          row[4] === "" ? "" : Number(row[4]),
+          price,
           "", // Never accept or expose cost overrides from the website.
-          row[6] === "" ? "" : Number(row[6]),
-          String(row[7] || "").slice(0, 80),
-          String(row[8] || "").slice(0, 120)
+          discount,
+          safeCell_(String(row[7] || "").slice(0, 80)),
+          safeCell_(String(row[8] || "").slice(0, 120))
         ];
       });
 
@@ -102,6 +106,11 @@ function doPost(e) {
   } catch (error) {
     return json_({ ok: false, error: String(error && error.message || "internal-error") });
   }
+}
+
+function safeCell_(value) {
+  const text = String(value == null ? "" : value);
+  return /^[=+\\-@\\t\\r]/.test(text) ? "'" + text : text;
 }
 
 function formatSalesDate_(iso) {
