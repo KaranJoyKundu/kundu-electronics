@@ -12,7 +12,7 @@ export default function ReviewsPage() {
     <main className="simple-page">
       <section className="container">
         <div className="section-kicker">CUSTOMER FEEDBACK / VERIFIED ORDERS</div>
-        <h1><span className="reviews-heading-accent">Built</span> trust, one order at a time.</h1>
+        <h1>Customer reviews</h1>
         <p>Reviews are submitted from a customer’s order page after delivery and appear here once approved.</p>
         <p><Link className="underlined-link" href="/shop">Browse the catalogue ↗</Link></p>
       </section>
