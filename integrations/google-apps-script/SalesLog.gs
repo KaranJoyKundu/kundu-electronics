@@ -86,7 +86,6 @@ function doPost(e) {
           qty,
           row[4] === "" ? "" : Number(row[4]),
           "", // Never accept or expose cost overrides from the website.
-          "",
           row[6] === "" ? "" : Number(row[6]),
           String(row[7] || "").slice(0, 80),
           String(row[8] || "").slice(0, 120)
