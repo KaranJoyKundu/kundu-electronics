@@ -162,8 +162,23 @@ Test 320, 360, 390, 430, 768 and desktop widths. Include long product names, lon
 ## 10. Known Agent Feed caveats
 
 The feed contains blank prices for multiple SKUs and blank/unrecorded quantities for P062, P152, P155, P166, P182 and P197. These remain unknown. High quantities (e.g. P033 190, P091 5,000, P141 1,000) must remain numeric.
-The feed lists P120/P121 and P116/P117 as separate IDs; names alone are not enough to safely merge or split inventory. Do not fabricate new stock rows for 7805/7808/7812.
+The feed lists P120/P121 and P116/P117 as separate IDs; names alone are not enough to safely merge or split inventory. Do not fabricate new stock rows for 7805/7808/7812.\n\nA full CSV reconciliation against the live inventory table found two discrepancies: P009 is named “65mm Blue Standard Plastic Wheel” in the sheet but “Yellow BO Motor (Good)” in the live catalogue (SKU mapping is therefore unsafe; its public stock is set to unknown in the migration), and P190 is 1 in the database but 0 in the sheet (the migration synchronizes it to zero because no quantity is reserved). Six feed rows have blank/Not Recorded stock and are left unknown. All other numeric stock quantities matched at reconciliation time.
 
 ## Change log
 - Initial roadmap recorded from owner catalogue, product page, homepage, mobile, PWA, reviews, Facebook and localization requirements.
 - Agent Feed sheet opened from owner-supplied Google Sheets URL; CSV export retrieved for all rows. Inventory mapping is by Product ID.
+
+
+## Current PR implementation notes
+
+- Added this roadmap as the governing implementation checklist.
+- Added a safe PWA manifest and static-only service worker. Private account, admin, order, cart, checkout and API routes are deliberately excluded from caching.
+- Added first-year owner-provided milestone figures (507 completed orders, 377 customers, 5 published reviews, 23 projects built), clearly labelled as cumulative rather than live counters.
+- Added previous/next buttons and horizontal touch scrolling to the auto-rotating catalogue picks; auto-rotation pauses during pointer/focus interaction and respects reduced-motion.
+- Added a delivered-order review link to the account order-history list; the existing order-detail page already had a delivered-order review action.
+- Added a frequency-capped, dismissible Facebook invitation after 90 seconds on eligible public pages. It is suppressed on admin, account, order and checkout journeys and opens the KunduElectronicsBD page.
+- Added a Terms & Conditions page and footer link. The page explicitly states that it is an operational summary requiring owner/legal review.
+- Added product-specific descriptions, Open Graph/Twitter images and a public-safe inventory quantity RPC. The RPC exposes only available quantity for published products; it does not expose costs or other private inventory fields.
+- Added catalogue corrections and redirects: archive P121 without deleting its historical record; correct P131 and P117 names/slugs; normalize P104/P108 slugs; reconcile P190 stock; mark P009 stock unknown until its SKU/product mismatch is resolved.
+- Deferred regulator family split (7805/7808/7809/7812) until there are distinct verified SKU/price/quantity rows. P116 remains combined because the feed contains only one 100-unit stock row for that family.
+- Deferred exact numeric stock display until the Supabase migration is applied; the UI only renders “Only N left” when the public inventory RPC returns a verified positive count.
