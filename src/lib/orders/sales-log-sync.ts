@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 type SalesLogRow = [
-  string, string, string, number, string, string, string, string, string,
+  string, string, string, number, number, string, string, string, string,
 ];
 
 /**
