@@ -6,6 +6,7 @@ import { getPublicCheckoutConfig, getStorefrontProduct, getStorefrontProductDeta
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
+import { getTechnicalContent } from "@/lib/catalog/technical-content";
 
 const availabilityLabels: Record<string, string> = {
   unknown: "Contact us to confirm availability",
@@ -60,6 +61,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
   const promotion = homepagePromotions[product.sku ?? ""];
   const imageAttribution = getProductImageAttribution(product.sku ?? "");
+  const technical = getTechnicalContent(product, details.specifications.map((item) => ({ label: item.label, value: item.value, unit: item.unit ?? undefined })));
 
   return (
     <section className="container simple-page product-page">
@@ -89,9 +91,32 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} />
           <Link className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask about this product on WhatsApp ↗</Link>
           <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status can change. Please contact us before visiting to confirm availability."}</p>
-          {details.specifications.length > 0 ? <section className="product-detail-section"><h2>Specifications</h2><dl>{details.specifications.map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.value}{item.unit ? ` ${item.unit}` : ""}</dd></div>)}</dl></section> : null}
         </div>
       </div>
+      <section className="product-technical" aria-labelledby="product-technical-title">
+        <div className="product-technical-heading">
+          <p>Product information</p>
+          <h2 id="product-technical-title">Technical details</h2>
+          <span>Specifications and practical guidance for selecting and using this component.</span>
+        </div>
+        <div className="product-technical-overview">
+          <h3>Overview</h3>
+          <p>{technical.overview}</p>
+        </div>
+        {technical.specifications.length > 0 ? <section className="product-technical-specs">
+          <h3>Technical specifications</h3>
+          <dl>{technical.specifications.map((item, index) => <div key={item.label + index}><dt>{item.label}</dt><dd>{item.value}{item.unit ? " " + item.unit : ""}</dd></div>)}</dl>
+        </section> : null}
+        <div className="product-technical-columns">
+          <section><h3>Key features</h3><ul>{technical.features.map((item) => <li key={item}>{item}</li>)}</ul></section>
+          <section><h3>Typical applications</h3><ul>{technical.applications.map((item) => <li key={item}>{item}</li>)}</ul></section>
+          <section><h3>Compatibility &amp; use notes</h3><ul>{technical.compatibility.map((item) => <li key={item}>{item}</li>)}</ul></section>
+        </div>
+        {technical.documentation ? <div className="product-technical-docs">
+          <div><h3>Documentation</h3><p>Manufacturer or technical reference for this component family.</p></div>
+          <a href={technical.documentation.url} target="_blank" rel="noopener noreferrer">{technical.documentation.label} ↗</a>
+        </div> : null}
+      </section>
     </section>
   );
 }
