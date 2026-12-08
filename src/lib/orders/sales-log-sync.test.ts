@@ -24,12 +24,15 @@ test("Sales Log sync sends only the minimum customer data and never supplier cos
   assert.match(syncSource, /Cost override intentionally remains blank/);
 });
 
-test("Apps Script validates the tab headers, preserves existing rows, and appends exactly nine columns", () => {
+test("Apps Script validates headers, deduplicates invoices, and writes only to completely empty rows", () => {
   assert.match(appsScript, /getSheetByName\(SALES_LOG_TAB\)/);
   assert.match(appsScript, /SALES_LOG_HEADERS\.some/);
   assert.match(appsScript, /existingRefs\.includes\(payload\.orderRef\)/);
-  assert.match(appsScript, /Math\.max\(sheet\.getLastRow\(\) \+ 1, 6\)/);
-  assert.match(appsScript, /getRange\(appendAt, 1, validRows\.length, 9\)\.setValues\(validRows\)/);
+  assert.match(appsScript, /Search from row 2 every time/);
+  assert.match(appsScript, /existingGrid\[i\]\.every\(function\(cell\)/);
+  assert.match(appsScript, /emptyRows\.push\(firstDataRow \+ i\)/);
+  assert.match(appsScript, /sheet\.getRange\(emptyRows\[index\], 1, 1, 9\)\.setValues\(\[values\]\)/);
+  assert.doesNotMatch(appsScript, /Math\.max\(sheet\.getLastRow\(\) \+ 1, 6\)/);
   assert.match(appsScript, /constantTimeEqual_\(expected, envelope\.signature\.toLowerCase\(\)\)/);
 });
 
