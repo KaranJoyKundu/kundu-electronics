@@ -1714,7 +1714,7 @@ html[data-theme="dark"] .home-service-grid strong{color:var(--ink)}
 /* Final homepage polish: one trust section, highlighted lead word, sharper project photo. */
 .home-reviews-page .reviews-page-topline h2 span{color:var(--brand)}
 .home-project-showcase .project-artwork-real-photo{padding:0;min-height:0;overflow:hidden;background:#f5f4ef;border:1px solid var(--line);border-radius:0}
-.home-project-showcase .project-artwork-real-photo img{display:block;width:100%;height:clamp(250px,28vw,340px);object-fit:contain;object-position:center;background:#f5f4ef;image-rendering:auto}
+.home-project-showcase .project-artwork-real-photo img{display:block;width:100%;height:clamp(250px,28vw,340px);object-fit:cover;object-position:center 52%;image-rendering:auto}
 @media(max-width:760px){.home-project-showcase .project-artwork-real-photo img{height:clamp(220px,62vw,320px)}}
 
 
