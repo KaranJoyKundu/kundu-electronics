@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await getStorefrontProduct(slug);
   if (!product) return { title: "Product not found" };
 
-  const description = product.summary
-    ?? `View ${product.name} (${product.sku}) in the Kundu Electronics catalogue. Confirm the latest price, exact version and availability with the shop before ordering.`;
+  const availabilityCopy = product.availability === "in_stock" ? "Available to order" : product.availability === "low_stock" ? "Limited stock" : product.availability === "out_of_stock" ? "Currently out of stock" : "Contact the shop to confirm availability";
+  const description = `${product.name} price in Bangladesh. ${availabilityCopy} from Kundu Electronics in Khulna. ${product.summary ?? "Check product details and compatibility before ordering."}`.slice(0, 300);
   return {
     title: product.name,
     description,
@@ -33,7 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${product.name} | Kundu Electronics`,
       description,
       type: "website",
+      images: [{ url: product.images?.[0]?.src ?? "/images/brand/logo.png", alt: product.name }],
     },
+    twitter: { card: "summary_large_image", title: `${product.name} | Kundu Electronics`, description, images: [product.images?.[0]?.src ?? "/images/brand/logo.png"] },
   };
 }
 
