@@ -14,7 +14,7 @@
 const SALES_LOG_TAB = "Sales Log";
 const SALES_LOG_HEADERS = [
   "Date", "Invoice / Ref", "Product", "Qty Sold",
-  "Price Override (৳)", "Cost Override (৳) optional",
+  "Price Override (৳) optional", "Cost Override (৳) optional",
   "Discount (৳)", "Payment Method", "Customer / Notes"
 ];
 
