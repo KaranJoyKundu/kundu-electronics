@@ -33,7 +33,7 @@ from public.products p
 where p.id = i.product_id and p.sku = 'P190' and i.quantity_reserved = 0;
 
 update public.products
-set public_availability = 'out_of_stock', updated_at = now()
+set public_availability = 'out_of_stock', orderable = false, updated_at = now()
 where sku = 'P190';
 
 -- P009's feed name ("65mm Blue Standard Plastic Wheel") does not match the
@@ -45,7 +45,7 @@ from public.products p
 where p.id = i.product_id and p.sku = 'P009' and i.quantity_reserved = 0;
 
 update public.products
-set public_availability = 'unknown', updated_at = now()
+set public_availability = 'unknown', orderable = false, updated_at = now()
 where sku = 'P009';
 
 create or replace function public.get_public_inventory_quantity(p_product_id uuid)
