@@ -27,3 +27,18 @@ test("every catalogue category has a useful category-specific fallback", () => {
     assert.ok(content.compatibility.length >= 2);
   }
 });
+
+test("common product types receive specific guidance beyond the category fallback", () => {
+  const motor = getTechnicalContent({ sku: "P006", name: "N20 Gear Motor 6V 300 RPM", categorySlug: "robotics-parts-mechanical", description: undefined });
+  assert.match(motor.overview, /reduction gearbox/i);
+  assert.match(motor.features.join(" "), /brushed DC motor/i);
+  assert.match(motor.specifications.map((item) => item.value).join(" "), /300 RPM/);
+
+  const led = getTechnicalContent({ sku: "P141", name: "5mm LED — Red", categorySlug: "passive-components-misc", description: undefined });
+  assert.match(led.overview, /emits light/i);
+  assert.match(led.checks.join(" "), /current-limiting resistor/i);
+
+  const capacitor = getTechnicalContent({ sku: "P106", name: "470µF 25V Electrolytic Capacitor", categorySlug: "capacitors", description: undefined });
+  assert.match(capacitor.overview, /stores electrical charge/i);
+  assert.deepEqual(capacitor.specifications.map((item) => item.label), ["Capacitance", "Listed voltage"]);
+});
