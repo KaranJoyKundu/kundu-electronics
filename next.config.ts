@@ -31,7 +31,15 @@ const nextConfig: NextConfig = {
     // tsconfig that excludes it explicitly.
     useTypeScriptCli: false,
   },
-  async redirects() {\n    return [\n      { source: "/products/common-cathod-7-segment-display-p131", destination: "/products/common-cathode-7-segment-display-p131", permanent: true },\n      { source: "/products/7809-p117", destination: "/products/7809-voltage-regulator-ic-p117", permanent: true },\n      { source: "/products/10f-electrolytic-capacitor-p104", destination: "/products/10uf-electrolytic-capacitor-p104", permanent: true },\n      { source: "/products/10-f-25v-electrolytic-capacitor-p108", destination: "/products/10uf-25v-electrolytic-capacitor-p108", permanent: true },\n    ];\n  },\n  async headers() {
+  async redirects() {
+    return [
+      { source: "/products/common-cathod-7-segment-display-p131", destination: "/products/common-cathode-7-segment-display-p131", permanent: true },
+      { source: "/products/7809-p117", destination: "/products/7809-voltage-regulator-ic-p117", permanent: true },
+      { source: "/products/10f-electrolytic-capacitor-p104", destination: "/products/10uf-electrolytic-capacitor-p104", permanent: true },
+      { source: "/products/10-f-25v-electrolytic-capacitor-p108", destination: "/products/10uf-25v-electrolytic-capacitor-p108", permanent: true },
+    ];
+  },
+  async headers() {
     return [{
       source: "/:path*",
       headers: [
