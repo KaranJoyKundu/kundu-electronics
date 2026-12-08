@@ -20,12 +20,22 @@ export default async function HomePage() {
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
   const products = shuffled.slice(0, 24);
-  const discountedProducts = fullCatalogue.products
-    .filter((product) => product.priceBdt !== null && product.compareAtPriceBdt !== null
-      && product.compareAtPriceBdt !== undefined && product.compareAtPriceBdt > product.priceBdt
-      && product.availability !== "out_of_stock" && product.availability !== "discontinued")
-    .sort((a, b) => ((b.compareAtPriceBdt! - b.priceBdt!) / b.compareAtPriceBdt!) - ((a.compareAtPriceBdt! - a.priceBdt!) / a.compareAtPriceBdt!))
-    .slice(0, 6);
+  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
+    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
+    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
+    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
+    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
+    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
+    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
+    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
+    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
+    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
+  };
+  const discountedProducts = fullCatalogue.products.flatMap((product) => {
+    const promotion = homepagePromotions[product.sku ?? ""];
+    if (!promotion || product.availability === "out_of_stock" || product.availability === "discontinued") return [];
+    return [{ product, ...promotion }];
+  });
   return (
     <>
       <section className="hero-section">
@@ -49,7 +59,7 @@ export default async function HomePage() {
 
       <section className="container home-deals-section" aria-label="Discounted products">
         <div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Up to six genuine product discounts, with clear savings and current prices.</p></div><Link href="/shop" className="underlined-link">Shop all <ArrowRightIcon /></Link></div>
-        {discountedProducts.length > 0 ? <div className="home-deals-grid">{discountedProducts.map((product) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - product.priceBdt! / product.compareAtPriceBdt!) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(product.priceBdt!)}</strong><del>{formatPriceBdt(product.compareAtPriceBdt!)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(product.compareAtPriceBdt! - product.priceBdt!)}</span></Link>)}</div> : <div className="home-deals-empty"><div><strong>No active discounts just yet.</strong><p>When a product is genuinely marked down, it will appear here with its previous price and exact savings.</p></div><Link href="/shop" className="text-link">Browse the catalogue <ArrowRightIcon /></Link></div>}
+        {discountedProducts.length > 0 ? <div className="home-deals-grid">{discountedProducts.map(({ product, previousPriceBdt, discountedPriceBdt }) => <Link href={"/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - discountedPriceBdt / previousPriceBdt) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(discountedPriceBdt)}</strong><del>{formatPriceBdt(previousPriceBdt)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(previousPriceBdt - discountedPriceBdt)}</span></Link>)}</div> : <div className="home-deals-empty"><div><strong>No active discounts just yet.</strong><p>When a product is genuinely marked down, it will appear here with its previous price and exact savings.</p></div><Link href="/shop" className="text-link">Browse the catalogue <ArrowRightIcon /></Link></div>}
       </section>
 
       <section className="principles-section container">
