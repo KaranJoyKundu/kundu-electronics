@@ -58,6 +58,47 @@ const profiles: Record<string, Profile> = {
 };
 
 
+
+const verifiedSpecifications: Record<string, TechnicalSpec[]> = {
+  P019: [{label:"Microcontroller",value:"ATmega328P (SMD)"},{label:"Operating logic voltage",value:"5 V"},{label:"Clock speed",value:"16 MHz"},{label:"Digital I/O",value:"14 pins"},{label:"PWM outputs",value:"6 pins"},{label:"Analog inputs",value:"6 pins"},{label:"Flash memory",value:"32 KB"},{label:"SRAM",value:"2 KB"},{label:"EEPROM",value:"1 KB"}],
+  P020: [{label:"Microcontroller",value:"ATmega328P (DIP)"},{label:"Operating logic voltage",value:"5 V"},{label:"Clock speed",value:"16 MHz"},{label:"Digital I/O",value:"14 pins"},{label:"PWM outputs",value:"6 pins"},{label:"Analog inputs",value:"6 pins"},{label:"Flash memory",value:"32 KB"},{label:"SRAM",value:"2 KB"},{label:"EEPROM",value:"1 KB"}],
+  P021: [{label:"Microcontroller",value:"ATmega328P family"},{label:"Operating logic voltage",value:"5 V"},{label:"Clock speed",value:"16 MHz"},{label:"PWM outputs",value:"6 pins"},{label:"Analog inputs",value:"8 pins"},{label:"Flash memory",value:"32 KB"},{label:"SRAM",value:"2 KB"},{label:"EEPROM",value:"1 KB"}],
+  P023: [{label:"Microcontroller family",value:"Espressif ESP32"},{label:"Logic voltage",value:"3.3 V"},{label:"Wireless",value:"2.4 GHz Wi-Fi and Bluetooth (variant-dependent)"}],
+  P025: [{label:"Microcontroller",value:"ESP32-S3 family"},{label:"CPU",value:"Dual-core Xtensa LX7, up to 240 MHz"},{label:"Logic voltage",value:"3.3 V"},{label:"Wireless",value:"2.4 GHz Wi-Fi and Bluetooth LE"},{label:"Flash / PSRAM",value:"Depends on fitted module suffix"}],
+  P026: [{label:"Microcontroller",value:"STM32F103C8 family"},{label:"CPU core",value:"Arm Cortex-M3"},{label:"Maximum clock",value:"72 MHz"},{label:"Operating voltage",value:"2.0–3.6 V (MCU supply)"},{label:"SRAM",value:"20 KB"},{label:"Flash",value:"64 KB nominal device variant; verify fitted chip marking"}],
+  P028: [{label:"Microcontroller",value:"Espressif ESP8266 family"},{label:"Logic voltage",value:"3.3 V"},{label:"Wireless",value:"2.4 GHz Wi-Fi 802.11 b/g/n"}],
+  P035: [{label:"Sensor type",value:"Digital temperature and relative-humidity sensor"},{label:"Supply voltage",value:"3.3–5.5 V (sensor specification)"},{label:"Temperature range",value:"0 to 50 °C"},{label:"Temperature accuracy",value:"±2 °C (datasheet specification)"},{label:"Humidity range",value:"20–90 %RH"},{label:"Humidity accuracy",value:"±5 %RH (datasheet specification)"},{label:"Sampling rate",value:"Up to 1 reading per second"}],
+  P036: [{label:"Supply voltage",value:"5 V DC"},{label:"Ultrasonic frequency",value:"40 kHz"},{label:"Typical measuring range",value:"2–400 cm"},{label:"Trigger pulse",value:"At least 10 µs TTL pulse"},{label:"Signal interface",value:"TRIG input and ECHO pulse output"}],
+  P040: [{label:"Sensing axes",value:"3-axis accelerometer + 3-axis gyroscope"},{label:"Host interface",value:"I²C"},{label:"Sensor IC supply",value:"2.375–3.46 V"},{label:"I²C addresses",value:"0x68 or 0x69 (AD0 selection)"}],
+  P041: [{label:"Sensor type",value:"Passive infrared (PIR)"},{label:"Module supply",value:"4.5–20 V (common HC-SR501 module range)"},{label:"Typical detection distance",value:"Approximately 3–7 m; lens and adjustment dependent"},{label:"Output",value:"Digital trigger, approximately 3.3 V on common modules"}],
+  P044: [{label:"RTC IC",value:"DS3231 temperature-compensated real-time clock"},{label:"Supply range",value:"2.3–5.5 V (IC)"},{label:"Host interface",value:"I²C"},{label:"I²C address",value:"0x68"},{label:"Functions",value:"Calendar, timekeeping and alarms"}],
+  P052: [{label:"Sensor channels",value:"8 analog reflectance channels"},{label:"Sensor type",value:"IR emitter / phototransistor array"},{label:"Host interface",value:"8 analog outputs"},{label:"Supply",value:"5 V recommended for the QTR-8A array"}],
+  P053: [{label:"Sensor type",value:"940 nm time-of-flight ranging sensor"},{label:"Host interface",value:"I²C"},{label:"Maximum ranging distance",value:"Up to 4 m under suitable target and ambient conditions"},{label:"Sensor IC supply",value:"2.6–3.5 V"}],
+  P055: [{label:"Sensor type",value:"Barometric pressure and temperature"},{label:"Pressure range",value:"300–1100 hPa"},{label:"Sensor IC supply",value:"1.8–3.6 V"},{label:"Host interface",value:"I²C or SPI at IC level; common modules expose I²C"}],
+  P056: [{label:"Sensor type",value:"Capacitive touch switch"},{label:"IC operating range",value:"2.0–5.5 V"},{label:"Output",value:"Digital touch state"},{label:"Interface",value:"Single digital output"}],
+  P057: [{label:"RF frequency",value:"13.56 MHz"},{label:"Reader IC",value:"NXP MFRC522 family"},{label:"Supported card family",value:"ISO/IEC 14443 Type A"},{label:"Host interfaces",value:"SPI, I²C or UART at IC level"},{label:"IC supply",value:"2.5–3.3 V"}],
+  P063: [{label:"Driver IC",value:"L298 dual full-bridge driver"},{label:"Motor channels",value:"2 DC motor channels or one bipolar stepper"},{label:"Control",value:"Direction inputs and enable/PWM inputs"},{label:"Note",value:"Module output current and thermal capability depend on heatsink and PCB"}],
+  P064: [{label:"Driver IC",value:"TB6612FNG dual H-bridge"},{label:"Motor supply",value:"2.5–13.5 V"},{label:"Logic supply",value:"2.7–5.5 V"},{label:"Average output current",value:"1.2 A per channel (IC rating)"},{label:"Peak output current",value:"3.2 A per channel (short-duration IC rating)"}],
+  P065: [{label:"Driver family",value:"BTS7960 half-bridge ICs arranged as an H-bridge on common modules"},{label:"Operating voltage",value:"5.5–27.5 V (IC family)"},{label:"Peak current label",value:"43 A refers to the IC family headline rating, not guaranteed continuous module current"}],
+  P070: [{label:"PWM channels",value:"16"},{label:"Resolution",value:"12-bit"},{label:"Host interface",value:"I²C"},{label:"PWM frequency",value:"Programmable; depends on prescale setting"}],
+  P072: [{label:"Regulator IC",value:"LM2596 step-down switching regulator"},{label:"IC input range",value:"4.5–40 V"},{label:"Adjustable output range",value:"1.23–37 V"},{label:"Switch current rating",value:"Up to 3 A for the IC; module thermal limits vary"}],
+  P073: [{label:"Regulator IC",value:"MT3608 boost converter"},{label:"IC input range",value:"2–24 V"},{label:"Maximum output voltage",value:"Up to 28 V (IC limit)"},{label:"Converter type",value:"Step-up / boost"}],
+  P074: [{label:"Regulator IC",value:"MP1584EN step-down converter"},{label:"IC input range",value:"4.5–28 V"},{label:"Adjustable output",value:"0.8–25 V (IC range)"},{label:"Switch current",value:"3 A peak switch rating; module continuous output depends on thermal design"}],
+  P075: [{label:"Regulator IC",value:"XL4015 step-down converter"},{label:"IC input range",value:"8–36 V"},{label:"Adjustable output",value:"1.25–32 V"},{label:"Current rating",value:"5 A IC headline rating; module cooling and board layout limit continuous current"}],
+  P029: [{label:"Display size",value:"0.96 inch (listing)"},{label:"Interface",value:"I²C (listing)"},{label:"Display technology",value:"Monochrome OLED"},{label:"Controller",value:"Confirm exact controller from the supplied module revision"}],
+  P030: [{label:"Display format",value:"16 columns × 2 rows"},{label:"Interface",value:"I²C backpack (listing)"},{label:"Display type",value:"Character LCD"}],
+  P031: [{label:"Display format",value:"8 × 8 LED matrix"},{label:"Driver IC",value:"MAX7219"},{label:"Host interface",value:"3-wire serial interface"},{label:"Logic supply",value:"5 V module supply commonly used"}],
+  P032: [{label:"Display size",value:"2.8 inch (listing)"},{label:"Controller",value:"ILI9341"},{label:"Resolution",value:"240 × 320 pixels"},{label:"Display type",value:"TFT colour display with touch layer"}],
+  P175: [{label:"Wireless standard",value:"Bluetooth Classic serial link (HC-05 firmware family)"},{label:"Host interface",value:"UART"},{label:"Radio logic level",value:"3.3 V"},{label:"Breakout supply",value:"Depends on onboard regulator and board revision"}],
+  P176: [{label:"Receiver family",value:"u-blox NEO-6M GPS"},{label:"GNSS band",value:"GPS L1, 1575.42 MHz"},{label:"Host interface",value:"UART NMEA output on common breakout boards"}],
+  P177: [{label:"Transceiver IC",value:"Semtech SX1278"},{label:"RF frequency range",value:"137–525 MHz (IC family; module is frequency-specific)"},{label:"Host interface",value:"SPI"},{label:"Modulation",value:"LoRa and FSK"}],
+  P179: [{label:"Storage interface",value:"MicroSD card"},{label:"Host interface",value:"SPI on common modules"},{label:"Card signal level",value:"3.3 V; breakout level shifting varies"}],
+  P180: [{label:"Modem",value:"SIMCom SIM800L GSM/GPRS"},{label:"Radio bands",value:"850 / 900 / 1800 / 1900 MHz"},{label:"Module supply",value:"3.4–4.4 V"},{label:"Transmit burst current",value:"Can approach 2 A; use a low-impedance supply"}],
+  P207: [{label:"Microphone type",value:"Digital MEMS microphone"},{label:"Audio interface",value:"I²S"},{label:"Data format",value:"24-bit digital audio"},{label:"Supply range",value:"1.8–3.3 V"}],
+  P208: [{label:"Amplifier IC",value:"PAM8403 Class-D stereo amplifier"},{label:"Supply range",value:"2.5–5.5 V"},{label:"Output channels",value:"2 (stereo)"},{label:"Output power",value:"Up to 3 W per channel at 4 Ω and 5 V under specified distortion conditions"}],
+  P211: [{label:"Playback module",value:"DFPlayer Mini family"},{label:"Supply range",value:"3.2–5 V (module reference)"},{label:"Storage",value:"MicroSD card"},{label:"Host control",value:"UART serial commands or standalone key inputs"}]
+};
+
 const nameGuides: Array<{ match: RegExp; overview: string; features: string[]; applications: string[]; checks: string[] }> = [
   {match:/\b(N20|BO motor|GA25|GA37|geared DC motor|gear motor)\b/i,overview:"A geared brushed-DC motor converts electrical power into rotary motion through a reduction gearbox. The listed voltage and speed identify the advertised variant; torque, stall current, shaft details and loaded speed must be confirmed for the exact motor.",features:["Brushed DC motor with a reduction gearbox","Speed and torque trade-off is set by the gearbox ratio","Direction can be reversed by reversing motor polarity"],applications:["Differential-drive robot chassis","Small mobile robots and mechanisms","Actuator prototypes"],checks:["Check shaft diameter, shaft length and gearbox mounting pattern","Use a motor driver rated for startup and stall current","Do not use the listed RPM as a guaranteed loaded speed"]},
   {match:/\b(servo|SG90|MG995)\b/i,overview:"A hobby servo combines a motor, reduction gears, position feedback and control electronics to move to a commanded angle. The exact travel, torque and pulse range vary by model and clone.",features:["Position-controlled actuator","PWM-style command signal on common hobby servos","Integrated motor and gear train"],applications:["Robot steering and linkages","Pan/tilt mechanisms","Small grippers and articulated prototypes"],checks:["Use a separate supply sized for servo stall current","Confirm voltage, connector pinout and travel range for the exact unit","Never power a high-current servo from a microcontroller GPIO pin"]},
@@ -210,8 +251,10 @@ export function getTechnicalContent(product: Pick<Product, "sku" | "name" | "cat
     checks:["Confirm the exact part number and package before wiring","Check voltage, current, polarity and pinout in the manufacturer's datasheet","The product name alone may not identify every electrical or mechanical rating"]
   };
   const name = tidy(product.name);
-  const projectDescription = product.categorySlug === "project-kits" && product.description ? tidy(product.description) : undefined;
-  const overview = profile?.overview ?? (projectDescription ?? (nameGuide?.overview ?? (name + " is listed in the " + product.categorySlug.replace(/-/g," ") + " range. " + guide.purpose)));
+  const projectDescription = product.categorySlug === "project-kits" && product.description
+    ? tidy(product.description.split(/COMPLETE BILL OF MATERIALS|ESTIMATED PACKAGE COST/i)[0])
+    : undefined;
+  const overview = profile?.overview ?? (projectDescription || nameGuide?.overview || (name + " is listed in the " + product.categorySlug.replace(/-/g," ") + " range. " + guide.purpose));
   const features = profile?.features ?? nameGuide?.features ?? [
     "Product type and model are identified by the published listing name",
     "Technical ratings are included only when the exact value is present in the listing or verified product documentation",
@@ -220,7 +263,7 @@ export function getTechnicalContent(product: Pick<Product, "sku" | "name" | "cat
   const applications = profile?.applications ?? nameGuide?.applications ?? guide.uses;
   const compatibility = profile?.compatibility ?? nameGuide?.checks ?? guide.checks;
   const parsed = nameSpecifications(name);
-  const merged = [...parsed, ...storedSpecs];
+  const merged = [...storedSpecs, ...(product.sku ? verifiedSpecifications[product.sku] ?? [] : []), ...parsed];
   const seen = new Set<string>();
   const specifications = merged.filter((spec) => {
     const key = spec.label.toLowerCase();
