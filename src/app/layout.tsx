@@ -4,6 +4,7 @@ import Script from "next/script";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { FacebookReviewInvite } from "@/components/facebook-review-invite";
 import "./globals.css";
 import "./theme-overrides.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <SiteHeader />
           <main>{children}</main>
           <SiteFooter />
+          <FacebookReviewInvite />
         </CartProvider>
       </body>
     </html>
