@@ -36,7 +36,7 @@ test("common product types receive specific guidance beyond the category fallbac
 
   const led = getTechnicalContent({ sku: "P141", name: "5mm LED — Red", categorySlug: "passive-components-misc", description: undefined });
   assert.match(led.overview, /emits light/i);
-  assert.match(led.checks.join(" "), /current-limiting resistor/i);
+  assert.match(led.compatibility.join(" "), /current-limiting resistor/i);
 
   const capacitor = getTechnicalContent({ sku: "P106", name: "470µF 25V Electrolytic Capacitor", categorySlug: "capacitors", description: undefined });
   assert.match(capacitor.overview, /stores electrical charge/i);
@@ -46,10 +46,10 @@ test("common product types receive specific guidance beyond the category fallbac
 test("sensor and accessory names receive model-aware usage and safety guidance", () => {
   const gas = getTechnicalContent({ sku: "P043", name: "MQ-2 Gas Sensor", categorySlug: "sensors-modules", description: undefined });
   assert.match(gas.overview, /metal-oxide gas-sensor/i);
-  assert.match(gas.checks.join(" "), /life-safety/i);
+  assert.match(gas.compatibility.join(" "), /life-safety/i);
 
   const fingerprint = getTechnicalContent({ sku: "P059", name: "Fingerprint Sensor (R305 / GT521F32)", categorySlug: "sensors-modules", description: undefined });
-  assert.match(fingerprint.checks.join(" "), /R305 and GT521F32/i);
+  assert.match(fingerprint.compatibility.join(" "), /R305 and GT521F32/i);
 });
 
 test("listing parser keeps ranges and physical formats intact", () => {
