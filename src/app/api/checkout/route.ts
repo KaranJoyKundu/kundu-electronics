@@ -153,6 +153,8 @@ export async function POST(request: NextRequest) {
       ? "An item in your cart does not have a confirmed selling price, so it cannot be checked out online. Please request its price from the shop."
       : databaseMessage.includes("inventory state")
       ? "An item in your cart has no configured stock record. Please contact the shop to confirm availability."
+      : databaseMessage.includes("insufficient available stock")
+      ? "The latest available quantity is lower than the quantity in your cart. Reduce the quantity or contact the shop to confirm stock."
       : databaseMessage.includes("product option")
       ? "The selected product option is no longer available. Refresh the cart and choose an available option."
       : "The order could not be placed. Please refresh your cart and confirm the delivery details before trying again.";
