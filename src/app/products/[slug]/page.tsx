@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="product-promotion-saving">You save {formatPriceBdt(promotion.previousPriceBdt - promotion.discountedPriceBdt)}</p>
           </div> : <p className={product.categorySlug === "project-kits" ? "product-price project-preorder-price" : "product-price"}>{formatPriceBdt(product.priceBdt)}</p>}
           {isPreorder ? <p className="project-preorder-note">You can pre-order this {product.categorySlug === "project-kits" ? "kit" : "item"} now. The next stock drop is expected in 7–14 days, and your order reserves it from that drop. Online payment becomes available when the stock arrives.</p> : null}
-          <p className="product-availability">{isPreorder ? "Pre-order · next stock drop in 7–14 days" : availabilityLabels[product.availability] ?? availabilityLabels.unknown}</p>
+          <p className="product-availability">{isPreorder ? "Pre-order · next stock drop in 7–14 days" : product.availability === "low_stock" && details.availableQuantity !== null && details.availableQuantity > 0 ? `Only ${details.availableQuantity.toLocaleString("en-BD")} left` : availabilityLabels[product.availability] ?? availabilityLabels.unknown}</p>
           {product.summary ? <p className="simple-lead">{product.summary}</p> : null}
           {productDescription ? <p className={product.categorySlug === "project-kits" ? "project-kit-description" : undefined}>{productDescription}</p> : null}
           {!product.summary && !product.description && details.specifications.length === 0 ? (
