@@ -51,3 +51,10 @@ test("sensor and accessory names receive model-aware usage and safety guidance",
   const fingerprint = getTechnicalContent({ sku: "P059", name: "Fingerprint Sensor (R305 / GT521F32)", categorySlug: "sensors-modules", description: undefined });
   assert.match(fingerprint.checks.join(" "), /R305 and GT521F32/i);
 });
+
+test("listing parser keeps ranges and physical formats intact", () => {
+  const content = getTechnicalContent({ sku: "PTEST", name: "DC Converter 7–12V 2A 20x30mm", categorySlug: "power-management-converters", description: undefined });
+  assert.ok(content.specifications.some((item) => item.label === "Listed voltage" && item.value === "7–12 V"));
+  assert.ok(content.specifications.some((item) => item.label === "Listed current" && item.value === "2 A"));
+  assert.ok(content.specifications.some((item) => item.label === "Listed dimensions" && item.value === "20 × 30 mm"));
+});

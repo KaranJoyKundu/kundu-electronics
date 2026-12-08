@@ -138,16 +138,20 @@ function nameSpecifications(name: string): TechnicalSpec[] {
   if (resistance) add("Resistance", resistance[1] + resistance[2].replace(/ohm/i,"Ω"));
   const capacitance = name.match(/(\d+(?:\.\d+)?)\s*(µF|uF|nF|pF)/i);
   if (capacitance) add("Capacitance", capacitance[1] + capacitance[2]);
-  const voltage = name.match(/(\d+(?:\.\d+)?)\s*V\b/i);
-  if (voltage) add("Listed voltage", voltage[1] + " V");
-  const current = name.match(/(\d+(?:\.\d+)?)\s*A\b/i);
-  if (current) add("Listed current", current[1] + " A");
+  const voltage = name.match(/(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)\s*V\b/i);
+  if (voltage) add("Listed voltage", voltage[1].replace(/\s*[-–]\s*/g, "–") + " V");
+  const current = name.match(/(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)\s*A\b/i);
+  if (current) add("Listed current", current[1].replace(/\s*[-–]\s*/g, "–") + " A");
   const rpm = name.match(/(\d+)\s*RPM/i);
   if (rpm) add("Listed no-load/nominal speed", rpm[1] + " RPM (listing label; load condition not specified)");
   const display = name.match(/(\d+(?:\.\d+)?)\s*(?:inch|inches|\")/i);
   if (display) add("Display size", display[1] + " inch");
-  const dimensions = name.match(/(\d+(?:\.\d+)?\s*x\s*\d+(?:\.\d+)?(?:\s*x\s*\d+(?:\.\d+)?)?)\s*cm/i);
-  if (dimensions) add("Listed dimensions", dimensions[1].replace(/\s*x\s*/gi," × ") + " cm");
+  const dimensions = name.match(/(\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?(?:\s*[x×]\s*\d+(?:\.\d+)?)?)\s*(mm|cm)\b/i);
+  if (dimensions) add("Listed dimensions", dimensions[1].replace(/\s*[x×]\s*/gi," × ") + " " + dimensions[2]);
+  const resolution = name.match(/(\d{1,4}\s*[x×]\s*\d{1,4})\s*(?:px|pixels)?/i);
+  if (resolution) add("Listed resolution/format", resolution[1].replace(/\s*[x×]\s*/gi," × "));
+  const frequency = name.match(/(\d+(?:\.\d+)?\s*(?:kHz|MHz|GHz))\b/i);
+  if (frequency) add("Listed frequency", frequency[1].replace(/\s+/g, ""));
   const awg = name.match(/(\d+)\s*AWG/i);
   if (awg) add("Wire gauge", awg[1] + " AWG");
   const capacity = name.match(/(\d+)\s*mAh/i);
@@ -158,7 +162,7 @@ function nameSpecifications(name: string): TechnicalSpec[] {
   if (cRate) add("Listed discharge rating", cRate[1] + "C (listing label)");
   const wattage = name.match(/(\d+(?:\.\d+)?)\s*W\b/i);
   if (wattage) add("Listed power", wattage[1] + " W");
-  const quantity = name.match(/(\d+)\s*(?:pcs|pieces|pin|slot)/i);
+  const quantity = name.match(/(\d+)\s*(?:pcs|pieces|pins?|slots?)/i);
   if (quantity) add("Listed quantity/format", quantity[1] + " (as stated in product name)");
   return specs;
 }
