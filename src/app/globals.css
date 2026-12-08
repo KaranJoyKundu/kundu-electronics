@@ -1783,3 +1783,18 @@ html[data-theme="dark"] .product-technical{background:var(--surface);border-colo
 @media(max-width:800px){.home-business-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-business-stats{gap:7px}.home-business-stats article{min-height:100px;padding:13px 11px;gap:12px}.home-business-stats article span{font-size:8px}.home-business-stats article strong{font-size:23px}.shop-picks-arrow{width:32px;height:32px;top:38%}.shop-picks-previous{left:-9px}.shop-picks-next{right:-9px}.home-product-carousel-shell .product-preview-grid{padding-inline:0}}
 html[data-theme="dark"] .shop-picks-arrow{background:var(--surface);color:var(--ink);border-color:var(--line-dark)}
+
+
+/* Non-blocking, frequency-capped Facebook review invitation. */
+.facebook-review-invite{position:fixed;z-index:80;right:22px;bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;width:min(520px,calc(100vw - 32px));padding:22px 24px;border:1px solid var(--line-dark);background:var(--white);color:var(--ink);box-shadow:0 14px 48px rgba(18,28,24,.18)}
+.facebook-review-invite-copy{display:grid;gap:7px;padding-right:12px}
+.facebook-review-invite-copy .section-kicker{font-size:9px;color:var(--brand);font-weight:800;letter-spacing:.14em}
+.facebook-review-invite-copy strong{font:500 21px/1.18 Georgia,serif}
+.facebook-review-invite-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.facebook-review-invite-actions{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:11px;padding-right:12px}
+.facebook-review-invite-actions a{color:var(--brand-dark);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.facebook-review-invite-actions button{padding:0;border:0;background:none;color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:3px}
+.facebook-review-invite-close{position:absolute;top:8px;right:10px;width:28px;height:28px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1}
+html[data-theme="dark"] .facebook-review-invite{background:var(--surface);border-color:var(--line-dark);box-shadow:0 14px 48px rgba(0,0,0,.4)}
+@media(max-width:560px){.facebook-review-invite{right:10px;bottom:10px;grid-template-columns:1fr;padding:18px 18px 16px}.facebook-review-invite-actions{flex-direction:row;align-items:center;gap:18px}.facebook-review-invite-copy strong{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.facebook-review-invite{scroll-behavior:auto}}
