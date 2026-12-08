@@ -2,20 +2,18 @@ import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PublicReview = { id: string; reviewer_display_name: string | null; rating: number; review_text: string | null; created_at: string };
-type PublicStats = { completedOrders: number; customers: number; verifiedReviews: number };
+const ownerProvidedStats = { completedOrders: 507, customers: 377, publishedReviews: 5, projectsBuilt: 23 };
 
 export async function HomeReviews() {
   const supabase = await createServerSupabaseClient();
-  let stats: PublicStats = { completedOrders: 0, customers: 0, verifiedReviews: 0 };
+
   let reviews: PublicReview[] = [];
 
   if (supabase) {
-    const [statsResult, reviewsResult] = await Promise.all([
-      supabase.rpc("get_public_store_stats"),
+    const [reviewsResult] = await Promise.all([
       supabase.from("customer_reviews").select("id,reviewer_display_name,rating,review_text,created_at")
         .eq("status", "approved").order("created_at", { ascending: false }).limit(6),
     ]);
-    if (!statsResult.error && statsResult.data) stats = statsResult.data as PublicStats;
     if (!reviewsResult.error && reviewsResult.data) reviews = reviewsResult.data as PublicReview[];
   }
 
