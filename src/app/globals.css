@@ -1884,7 +1884,7 @@ img, video, canvas, svg { max-width: 100%; }
   .reviews-stats-grid, .reviews-published-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .reviews-page-topline h1 span,
-.home-reviews .reviews-page-topline h2 span { color: #c62828 !important; }
+.home-reviews-page .reviews-page-topline h2 span { color: #c62828 !important; }
 @media (max-width: 640px) {
   html, body { max-width: 100%; overflow-x: clip; }
   .container, .simple-page, .shop-page, .product-page { min-width: 0; max-width: 100%; }
