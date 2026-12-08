@@ -1740,3 +1740,7 @@ html[data-theme="dark"] .home-service-grid strong{color:var(--ink)}
 .product-technical-docs a{color:var(--brand-dark);font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 html[data-theme="dark"] .product-technical{background:var(--surface);border-color:var(--line)}
 @media(max-width:700px){.product-technical{margin:38px 0 55px;padding:20px}.product-technical-specs dl{grid-template-columns:1fr}.product-technical-columns{grid-template-columns:1fr;gap:20px}.product-technical-docs{align-items:flex-start;flex-direction:column}}
+
+
+/* Highlight only the word “build” in the homepage hero headline. */
+.hero-copy h1 .hero-build-highlight { color: var(--brand); }
