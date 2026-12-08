@@ -13,18 +13,14 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   const supabase=createBrowserSupabaseClient();if(!supabase){setError("Customer sign-in is not configured yet.");return}
   setBusy(true);
   try {
-   const emailCheck=await fetch("/api/account/email-check",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({email:normalized})});
-   const result=await emailCheck.json().catch(()=>null) as {valid?:boolean;suggestion?:string;message?:string}|null;
-   if(!emailCheck.ok||!result?.valid){
-    setError(result?.suggestion?`Did you mean ${result.suggestion}?`:result?.message??"We could not verify this email domain. Check the spelling and try again.");
-    return;
-   }
+   // DNS/MX preflight can fail transiently even for valid inboxes. Let Supabase Auth
+   // be authoritative; it performs its own address validation and delivery checks.
    const redirectTo = new URL(`/auth/callback?next=${encodeURIComponent(safeNext)}`, window.location.origin).toString();
    const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true,emailRedirectTo:redirectTo}});
    if(sendError){setError("We could not send a code. Please wait a moment and try again.");return}
    setEmail(normalized);setCode("");setStep("otp");setCooldown(60);setMessage("Check your inbox. Enter the eight-digit code if shown, or open the sign-in link to finish signing in.");
   } catch {
-   setError("We could not verify this email right now. Please try again.");
+   setError("We could not start email sign-in. Check your connection and try again.");
   } finally { setBusy(false); }
  }
  async function verifyCode(event:FormEvent<HTMLFormElement>){

@@ -143,8 +143,22 @@ export async function POST(request: NextRequest) {
   });
 
   if (error || !Array.isArray(data) || !data[0]) {
-    // Do not echo database errors: they may contain identifiers or implementation details.
-    return jsonError(422, "The order could not be placed. Check product availability and delivery details, then try again.");
+    // Map known database validation outcomes to useful, non-sensitive customer copy.
+    // Do not expose raw SQL, identifiers, or implementation details.
+    const databaseMessage = error?.message?.toLowerCase() ?? "";
+    const customerMessage = databaseMessage.includes("not currently orderable")
+      || databaseMessage.includes("no longer available")
+      ? "An item in your cart is not enabled for online checkout yet. Its catalogue price or stock record may need reconciliation. Refresh your cart; if this continues, contact Kundu Electronics."
+      : databaseMessage.includes("selling price")
+      ? "An item in your cart does not have a confirmed selling price, so it cannot be checked out online. Please request its price from the shop."
+      : databaseMessage.includes("inventory state")
+      ? "An item in your cart has no configured stock record. Please contact the shop to confirm availability."
+      : databaseMessage.includes("insufficient available stock")
+      ? "The latest available quantity is lower than the quantity in your cart. Reduce the quantity or contact the shop to confirm stock."
+      : databaseMessage.includes("product option")
+      ? "The selected product option is no longer available. Refresh the cart and choose an available option."
+      : "The order could not be placed. Please refresh your cart and confirm the delivery details before trying again.";
+    return jsonError(422, customerMessage);
   }
 
   const order = data[0] as {

@@ -2,20 +2,18 @@ import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PublicReview = { id: string; reviewer_display_name: string | null; rating: number; review_text: string | null; created_at: string };
-type PublicStats = { completedOrders: number; customers: number; verifiedReviews: number };
+const ownerProvidedStats = { completedOrders: 507, customers: 377, publishedReviews: 5, projectsBuilt: 23 };
 
 export async function HomeReviews() {
   const supabase = await createServerSupabaseClient();
-  let stats: PublicStats = { completedOrders: 0, customers: 0, verifiedReviews: 0 };
+
   let reviews: PublicReview[] = [];
 
   if (supabase) {
-    const [statsResult, reviewsResult] = await Promise.all([
-      supabase.rpc("get_public_store_stats"),
+    const [reviewsResult] = await Promise.all([
       supabase.from("customer_reviews").select("id,reviewer_display_name,rating,review_text,created_at")
         .eq("status", "approved").order("created_at", { ascending: false }).limit(6),
     ]);
-    if (!statsResult.error && statsResult.data) stats = statsResult.data as PublicStats;
     if (!reviewsResult.error && reviewsResult.data) reviews = reviewsResult.data as PublicReview[];
   }
 
@@ -30,10 +28,11 @@ export async function HomeReviews() {
           </div>
           <Link href="/shop" className="underlined-link">Shop components ↗</Link>
         </div>
-        <div className="reviews-stats-grid" aria-label="Store review statistics">
-          <article><span>COMPLETED ORDERS</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
-          <article><span>CUSTOMERS</span><strong>{stats.customers.toLocaleString("en-BD")}</strong></article>
-          <article><span>PUBLISHED REVIEWS</span><strong>{stats.verifiedReviews.toLocaleString("en-BD")}</strong></article>
+        <div className="reviews-stats-grid home-business-stats" aria-label="Kundu Electronics first-year cumulative business statistics">
+          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{ownerProvidedStats.completedOrders.toLocaleString("en-BD")}</strong></article>
+          <article><span>CUSTOMERS · YEAR ONE</span><strong>{ownerProvidedStats.customers.toLocaleString("en-BD")}</strong></article>
+          <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong>{ownerProvidedStats.publishedReviews.toLocaleString("en-BD")}</strong></article>
+          <article><span>PROJECTS BUILT</span><strong>{ownerProvidedStats.projectsBuilt.toLocaleString("en-BD")}</strong></article>
         </div>
         {reviews.length ? (
           <div className="reviews-published-grid">
@@ -48,8 +47,8 @@ export async function HomeReviews() {
           </div>
         ) : (
           <div className="reviews-empty-state">
-            <strong>No published reviews yet</strong>
-            <p>Completed customer feedback will appear here after moderation.</p>
+            <strong>Customer feedback, shared with care</strong>
+            <p>Verified feedback is shown here when available. You can also visit our Facebook page to see the shop and share your experience.</p>
           </div>
         )}
         <div className="reviews-page-links">
