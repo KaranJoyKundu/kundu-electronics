@@ -47,8 +47,8 @@ export async function HomeReviews() {
           </div>
         ) : (
           <div className="reviews-empty-state">
-            <strong>No published reviews yet</strong>
-            <p>Completed customer feedback will appear here after moderation.</p>
+            <strong>Customer feedback, shared with care</strong>
+            <p>Verified feedback is shown here when available. You can also visit our Facebook page to see the shop and share your experience.</p>
           </div>
         )}
         <div className="reviews-page-links">
