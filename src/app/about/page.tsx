@@ -33,15 +33,16 @@ export default function AboutPage() {
           <span className="section-kicker">THE IDEA</span>
           <h2>Make common parts easier to get.</h2>
           <p>Keep useful components close to campus, reduce waiting and shipping hassle, and make project work a little less stressful.</p>
+          <span className="founder-promise-mark">01 / KUET</span>
         </aside>
       </div>
       <section className="founder-content-section">
         <span className="section-kicker">WHAT YOU CAN FIND</span>
         <h2>Useful components for learning and building.</h2>
         <div className="founder-offer-grid">
-          <article><h3>Lab essentials</h3><p>Logic gate ICs, common electronic components and the small parts needed for practical lab work.</p></article>
-          <article><h3>Microcontrollers & robotics</h3><p>Arduino and microcontroller parts, sensors, modules, connectors and small tools.</p></article>
-          <article><h3>Special requests</h3><p>When a part is not on the shelf, Ask us about sourcing a part that is not currently listed.</p></article>
+          <article><span>01</span><h3>Lab essentials</h3><p>Logic gate ICs, common electronic components and the small parts needed for practical lab work.</p></article>
+          <article><span>02</span><h3>Microcontrollers & robotics</h3><p>Arduino and microcontroller parts, sensors, modules, connectors and small tools.</p></article>
+          <article><span>03</span><h3>Special requests</h3><p>When a part is not on the shelf, Ask us about sourcing a part that is not currently listed.</p></article>
         </div>
       </section>
       <section className="founder-content-section founder-support-section">
