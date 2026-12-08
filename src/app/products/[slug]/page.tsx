@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!product) return { title: "Product not found" };
 
   const availabilityCopy = product.availability === "in_stock" ? "Available to order" : product.availability === "low_stock" ? "Limited stock" : product.availability === "out_of_stock" ? "Currently out of stock" : "Contact the shop to confirm availability";
-  const description = `${product.name} price in Bangladesh. ${availabilityCopy} from Kundu Electronics in Khulna. ${product.summary ?? "Check product details and compatibility before ordering."}`.slice(0, 300);\n  const productImage = PRODUCT_IMAGE_PATHS[product.sku ?? ""] ?? product.images?.[0]?.src ?? "/images/brand/logo.png";
+  const description = `${product.name} price in Bangladesh. ${availabilityCopy} from Kundu Electronics in Khulna. ${product.summary ?? "Check product details and compatibility before ordering."}`.slice(0, 300);
+  const productImage = PRODUCT_IMAGE_PATHS[product.sku ?? ""] ?? product.images?.[0]?.src ?? "/images/brand/logo.png";
   return {
     title: product.name,
     description,
