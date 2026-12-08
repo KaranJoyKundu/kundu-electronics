@@ -1,0 +1,130 @@
+/**
+ * Kundu Electronics — delivered-order Sales Log receiver.
+ *
+ * Deploy as a Web App that executes as the spreadsheet owner. Access may be set
+ * to Anyone because every request is authenticated with the shared HMAC secret.
+ * Keep the secret in Script Properties, never in this source file.
+ *
+ * Required Script Properties:
+ *   SALES_LOG_SPREADSHEET_ID = 1OhxLwXlNZZiWjSLo26ZOeGUgVL-BuSKj8OlGFkWJMOs
+ *   SALES_LOG_HMAC_SECRET = same random secret as Vercel
+ *
+ * This script ONLY accesses the "Sales Log" worksheet and only appends rows.
+ */
+const SALES_LOG_TAB = "Sales Log";
+const SALES_LOG_HEADERS = [
+  "Date", "Invoice / Ref", "Product", "Qty Sold",
+  "Price Override (৳)", "Cost Override (৳) optional",
+  "Discount (৳)", "Payment Method", "Customer / Notes"
+];
+
+function doPost(e) {
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return json_({ ok: false, error: "empty-request" });
+    }
+    const envelope = JSON.parse(e.postData.contents);
+    if (!envelope || !envelope.payload || typeof envelope.signature !== "string") {
+      return json_({ ok: false, error: "invalid-envelope" });
+    }
+
+    const props = PropertiesService.getScriptProperties();
+    const secret = props.getProperty("SALES_LOG_HMAC_SECRET");
+    const spreadsheetId = props.getProperty("SALES_LOG_SPREADSHEET_ID");
+    if (!secret || secret.length < 32 || !spreadsheetId) {
+      return json_({ ok: false, error: "server-not-configured" });
+    }
+
+    const canonicalPayload = JSON.stringify(envelope.payload);
+    const expected = hex_(Utilities.computeHmacSha256Signature(canonicalPayload, secret));
+    if (!constantTimeEqual_(expected, envelope.signature.toLowerCase())) {
+      return json_({ ok: false, error: "unauthorized" });
+    }
+
+    const payload = envelope.payload;
+    if (payload.version !== 1 || payload.event !== "order.delivered" ||
+        typeof payload.orderId !== "string" || !payload.orderId ||
+        typeof payload.orderRef !== "string" || !payload.orderRef ||
+        !Array.isArray(payload.rows) || payload.rows.length < 1 ||
+        payload.rows.length > 100) {
+      return json_({ ok: false, error: "invalid-payload" });
+    }
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+      const sheet = spreadsheet.getSheetByName(SALES_LOG_TAB);
+      if (!sheet) return json_({ ok: false, error: "sales-log-tab-not-found" });
+
+      const header = sheet.getRange(1, 1, 1, SALES_LOG_HEADERS.length).getDisplayValues()[0];
+      if (SALES_LOG_HEADERS.some((expectedHeader, index) =>
+          String(header[index] || "").trim() !== expectedHeader)) {
+        return json_({ ok: false, error: "sales-log-headers-mismatch" });
+      }
+
+      // The invoice reference is the idempotency key. Existing rows are read-only.
+      const lastRow = Math.max(sheet.getLastRow(), 5);
+      if (lastRow >= 2) {
+        const existingRefs = sheet.getRange(2, 2, lastRow - 1, 1)
+          .getDisplayValues().flat().map(String);
+        if (existingRefs.includes(payload.orderRef)) {
+          return json_({ ok: true, duplicate: true, appended: 0 });
+        }
+      }
+
+      const validRows = payload.rows.map(function(row) {
+        if (!Array.isArray(row) || row.length !== 9) throw new Error("invalid-row");
+        const qty = Number(row[3]);
+        if (!Number.isFinite(qty) || qty <= 0 || !String(row[2] || "").trim()) {
+          throw new Error("invalid-row-values");
+        }
+        return [
+          formatSalesDate_(payload.deliveredAt),
+          payload.orderRef,
+          String(row[2]).slice(0, 250),
+          qty,
+          "", // Never accept or expose cost overrides from the website.
+          "",
+          row[6] === "" ? "" : Number(row[6]),
+          String(row[7] || "").slice(0, 80),
+          String(row[8] || "").slice(0, 120)
+        ];
+      });
+
+      // First append is row 6 (rows 1–5 are never changed).
+      const appendAt = Math.max(sheet.getLastRow() + 1, 6);
+      sheet.getRange(appendAt, 1, validRows.length, 9).setValues(validRows);
+      return json_({ ok: true, duplicate: false, appended: validRows.length });
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (error) {
+    return json_({ ok: false, error: String(error && error.message || "internal-error") });
+  }
+}
+
+function formatSalesDate_(iso) {
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) throw new Error("invalid-delivered-date");
+  return Utilities.formatDate(date, "Asia/Dhaka", "dd-MMM-yyyy");
+}
+
+function hex_(bytes) {
+  return bytes.map(function(byte) {
+    const value = (byte < 0 ? byte + 256 : byte).toString(16);
+    return value.length === 1 ? "0" + value : value;
+  }).join("");
+}
+
+function constantTimeEqual_(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function json_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}
