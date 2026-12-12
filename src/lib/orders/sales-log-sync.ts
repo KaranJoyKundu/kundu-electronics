@@ -90,7 +90,11 @@ export async function syncDeliveredOrderToSalesLog(orderId: string): Promise<{ o
       // Apps Script returns stable, non-sensitive error codes. Preserve only a
       // tightly allowlisted code so production logs can diagnose config failures
       // without ever logging response bodies, payloads, customer data, or secrets.
-      const receiverError = "error" in result && typeof result.error === "string" ? result.error : "unknown";
+      let receiverError = "unknown";
+      if (typeof result === "object" && result !== null && "error" in result) {
+        const errorValue = (result as { error?: unknown }).error;
+        if (typeof errorValue === "string") receiverError = errorValue;
+      }
       const safeReceiverErrors = new Set([
         "empty-request", "invalid-envelope", "server-not-configured", "unauthorized",
         "invalid-payload", "sales-log-tab-not-found", "sales-log-headers-mismatch",
