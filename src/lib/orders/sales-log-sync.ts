@@ -87,7 +87,21 @@ export async function syncDeliveredOrderToSalesLog(orderId: string): Promise<{ o
     if (!response.ok) return { ok: false, failureCode: `sales-log-http-${response.status}` };
     const result: unknown = await response.json();
     if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true) {
-      return { ok: false, failureCode: "sales-log-rejected" };
+      // Apps Script returns stable, non-sensitive error codes. Preserve only a
+      // tightly allowlisted code so production logs can diagnose config failures
+      // without ever logging response bodies, payloads, customer data, or secrets.
+      const receiverError = "error" in result && typeof result.error === "string" ? result.error : "unknown";
+      const safeReceiverErrors = new Set([
+        "empty-request", "invalid-envelope", "server-not-configured", "unauthorized",
+        "invalid-payload", "sales-log-tab-not-found", "sales-log-headers-mismatch",
+        "invalid-row", "invalid-row-values", "invalid-delivered-date", "internal-error",
+      ]);
+      return {
+        ok: false,
+        failureCode: safeReceiverErrors.has(receiverError)
+          ? `sales-log-rejected-${receiverError}`
+          : "sales-log-rejected",
+      };
     }
     return { ok: true };
   } catch {
