@@ -1616,6 +1616,13 @@ export type Database = {
           p_submission_id: string
         }
         Returns: undefined
+      },
+      verify_manual_payment_from_telegram_override: {
+        Args: {
+          p_note?: string
+          p_submission_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
