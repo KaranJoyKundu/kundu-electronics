@@ -45,6 +45,15 @@ export function isAllowedMutationOrigin(request: NextRequest): boolean {
   try {
     const incomingUrl = new URL(requestOrigin);
     const incomingOrigin = incomingUrl.origin;
+
+    // Accept strict same-origin mutations on the host that served the page.
+    // This covers canonical, deployment, and domain aliases without allowing
+    // cross-origin requests. In production, require HTTPS.
+    if (
+      incomingOrigin === request.nextUrl.origin
+      && (process.env.NODE_ENV !== "production" || incomingUrl.protocol === "https:")
+    ) return true;
+
     if (configuredOrigin && incomingOrigin === new URL(configuredOrigin).origin) return true;
 
     // Vercel's immutable deployment URL is a legitimate same-deployment origin,
