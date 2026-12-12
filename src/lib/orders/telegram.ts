@@ -132,6 +132,7 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
       { text: "✅ Verify bKash/Nagad", callback_data: `pay_yes:${order.paymentSubmissionId}` },
       { text: "✖ Reject payment", callback_data: `pay_no:${order.paymentSubmissionId}` },
     ]);
+    rows.push([{ text: "⚠️ Override: approve payment", callback_data: `pay_force_yes:${order.paymentSubmissionId}` }]);
   } else if (order.orderStatus === "confirmed") {
     const next: Record<string, string> = { unfulfilled: "processing", processing: "packed", packed: "shipped", shipped: "delivered" };
     const nextStatus = order.fulfilmentStatus ? next[order.fulfilmentStatus] : undefined;
