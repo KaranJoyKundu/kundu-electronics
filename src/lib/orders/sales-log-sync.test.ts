@@ -15,6 +15,8 @@ test("Sales Log sync is server-only and signs payloads with HMAC", () => {
   assert.match(syncSource, /createHmac\("sha256"/);
   assert.match(syncSource, /GOOGLE_SHEETS_SALES_LOG_WEBHOOK_SECRET/);
   assert.doesNotMatch(syncSource, /NEXT_PUBLIC_GOOGLE_SHEETS/);
+  assert.match(syncSource, /safeReceiverErrors\.has\(receiverError\)/);
+  assert.match(syncSource, /sales-log-rejected-\$\{receiverError\}/);
 });
 
 test("Sales Log sync sends only the minimum customer data and never supplier costs", () => {
