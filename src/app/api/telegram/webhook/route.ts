@@ -65,7 +65,7 @@ function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?:
     return order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery"
       && order.payment_status === "not_submitted";
   }
-  if (action === "pay_yes") return paymentStatus === "verified";
+  if (action === "pay_yes" || action === "pay_force_yes") return paymentStatus === "verified";
   if (action === "pay_no") return paymentStatus === "rejected";
   if (action.startsWith("ful_")) return order.fulfilment_status === action.slice(4);
   if (action === "cod_paid") {
@@ -95,6 +95,8 @@ function actionIsStale(action: string, order: OrderState, paymentStatus?: string
   }
   if ((action === "pay_yes" || action === "pay_no")
     && (paymentStatus !== "pending_verification" || order.order_status !== "awaiting_payment")) return true;
+  if (action === "pay_force_yes"
+    && (paymentStatus !== "pending_verification" || !["awaiting_payment", "confirmed"].includes(order.order_status))) return true;
   if (action === "stk_yes" || action === "stk_no") {
     return order.order_status !== "pending_stock_confirmation" || order.stock_status !== "pending_confirmation";
   }
@@ -139,7 +141,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_force_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
   if (!match) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
     return NextResponse.json({ ok: true });
@@ -188,7 +190,7 @@ export async function POST(request: NextRequest) {
 
   let associatedOrderId: string | null = null;
   let paymentSubmissionStatus: string | null = null;
-  if (action === "pay_yes" || action === "pay_no") {
+  if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
     const { data: paymentSubmission } = await admin.from("payment_submissions")
       .select("order_id,status").eq("id", id).maybeSingle();
     associatedOrderId = paymentSubmission?.order_id ?? null;
@@ -222,6 +224,11 @@ export async function POST(request: NextRequest) {
       ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
         p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
       }));
+    } else if (action === "pay_force_yes") {
+      ({ error } = await admin.rpc("verify_manual_payment_from_telegram_override", {
+        p_submission_id: id,
+        p_note: "Payment explicitly approved by owner using Telegram override.",
+      }));
     } else if (action === "pay_yes" || action === "pay_no") {
       ({ error } = await admin.rpc("verify_manual_payment", {
         p_submission_id: id,
@@ -251,7 +258,7 @@ export async function POST(request: NextRequest) {
         .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
         .eq("id", orderId).maybeSingle();
       let afterPaymentStatus = paymentSubmissionStatus;
-      if (action === "pay_yes" || action === "pay_no") {
+      if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
         const { data: paymentAfter } = await admin.from("payment_submissions")
           .select("status").eq("id", id).maybeSingle();
         afterPaymentStatus = paymentAfter?.status ?? null;
@@ -295,6 +302,7 @@ export async function POST(request: NextRequest) {
     stk_no: "Order marked as unfulfillable and reserved stock released.",
     cod: "Cash-on-delivery order accepted. The next delivery action is available.",
     pay_yes: "Payment verified against the receiving wallet.",
+    pay_force_yes: "Payment approved using the owner override. The order is confirmed.",
     pay_no: "Payment submission rejected.",
     ful_processing: "Fulfilment moved to processing.",
     ful_packed: "Order marked packed.",
