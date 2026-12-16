@@ -113,7 +113,7 @@ export function SearchBox() {
                 <Link
                   key={product.id}
                   id={`product-search-option-${index}`}
-                  href={`/products/${product.slug}`}
+                  href={`/shop/products/${product.slug}`}
                   className="suggestion"
                   role="option"
                   aria-selected={activeIndex === index}

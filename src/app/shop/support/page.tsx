@@ -12,8 +12,8 @@ export default function SupportPage() {
       <p className="simple-lead">Need help choosing a component or understanding a project requirement? Get in touch with the shop.</p>
       <div className="support-cards">
         <Link href="/shop/contact"><strong>Contact the shop</strong><span>{business.contact.publicPhoneDisplay} · {business.contact.publicEmail}</span></Link>
-        <Link href="/shipping-returns"><strong>Shipping & returns</strong><span>Read delivery and return information. →</span></Link>
-        <Link href="/feedback"><strong>Share feedback or a suggestion</strong><span>Tell us what worked well or what we can improve. →</span></Link>
+        <Link href="/shop/shipping-returns"><strong>Shipping & returns</strong><span>Read delivery and return information. →</span></Link>
+        <Link href="/shop/feedback"><strong>Share feedback or a suggestion</strong><span>Tell us what worked well or what we can improve. →</span></Link>
       </div>
       <div className="notice-panel">
         <strong>{business.consultationLabel}</strong>
