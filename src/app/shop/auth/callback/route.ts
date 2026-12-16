@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 function safeInternalPath(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/shop/admin";
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/shop/account";
   return value;
 }
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
-    return NextResponse.redirect(new URL("/shop/admin/login?error=auth", requestUrl.origin));
+    return NextResponse.redirect(new URL(authErrorPath, requestUrl.origin));
   }
 
   return NextResponse.redirect(destination);

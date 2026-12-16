@@ -83,7 +83,7 @@ function scheduleSalesLogSync(orderId: string) {
 function finish(path: string, result = "saved"): never {
   revalidatePath(path);
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`${path}?result=${result}`);
 }
 
@@ -121,7 +121,7 @@ export async function uploadProductImage(form: FormData) {
   }
   revalidatePath(`/shop/admin/products/${productId}/images`);
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`/shop/admin/products/${productId}/images?result=image-saved`);
 }
 
@@ -233,7 +233,7 @@ export async function createProductVariant(form: FormData) {
   revalidatePath(`/shop/admin/products/${productId}/variants`);
   revalidatePath(`/products`);
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`/shop/admin/products/${productId}/variants?result=variant-saved`);
 }
 
@@ -258,7 +258,7 @@ export async function updateProductVariant(form: FormData) {
   if (error) finish(`/shop/admin/products/${productId}/variants`, "variant-failed");
   revalidatePath(`/shop/admin/products/${productId}/variants`);
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`/shop/admin/products/${productId}/variants?result=variant-saved`);
 }
 
@@ -616,7 +616,7 @@ export async function setPrimaryProductImage(form: FormData) {
   if (error) finish(`/shop/admin/products/${productId}/images`, "image-failed");
   revalidatePath(`/shop/admin/products/${productId}/images`);
   revalidatePath(`/products`);
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`/shop/admin/products/${productId}/images?result=primary-saved`);
 }
 
@@ -642,7 +642,7 @@ export async function deleteProductImage(form: FormData) {
   }
   revalidatePath(`/shop/admin/products/${productId}/images`);
   revalidatePath("/shop");
-  revalidatePath("/");
+  revalidatePath("/shop");
   redirect(`/shop/admin/products/${productId}/images?result=${storageError ? "image-orphan-cleanup" : "image-deleted"}`);
 }
 
