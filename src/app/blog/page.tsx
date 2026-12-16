@@ -1,0 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Journal", description: "Engineering notes and updates from Kundu.tech." };
+export default function Blog(){return <div className="page-shell"><div className="page-hero"><span className="eyebrow">05 / THE JOURNAL</span><h1>Notes from<br /><em>the process.</em></h1><p>Build logs, lessons learned and practical explanations. Articles will appear here as projects are documented.</p></div><div className="journal-empty"><span className="journal-mark">✳</span><span className="eyebrow">FIRST ENTRY IN PROGRESS</span><h2>Good documentation takes<br />the time it takes.</h2><p>For now, explore the projects and lab notes. The journal will be updated with real build logs — not filler.</p></div></div>}
