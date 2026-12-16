@@ -11,10 +11,10 @@ import { useCart } from "@/components/cart/cart-provider";
 
 const primaryLinks = [
   { href: "/shop", label: "Shop" },
-  { href: "/projects", label: "Projects" },
-  { href: "/gallery", label: "Photo gallery" },
-  { href: "/support", label: "Support" },
-  { href: "/about", label: "About the Founder" },
+  { href: "/shop/projects", label: "Projects" },
+  { href: "/shop/gallery", label: "Photo gallery" },
+  { href: "/shop/support", label: "Support" },
+  { href: "/shop/about", label: "About the Founder" },
 ];
 
 export function SiteHeader() {
@@ -36,15 +36,15 @@ export function SiteHeader() {
       <div className="announcement-bar"><span className="announcement-dot" /> Electronic components in Khulna <span className="announcement-divider">/</span> Kundu Electronics</div>
       <header className="site-header">
         <div className="header-main container">
-          <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
+          <Link href="/shop" className="brand" onClick={() => setMenuOpen(false)}>
             <span className="brand-mark"><Image src="/images/brand/logo.png" alt="Kundu Electronics logo" width={52} height={52} priority /></span>
             <span className="brand-copy"><strong>KUNDU</strong><small>ELECTRONICS</small></span>
           </Link>
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
             <ThemeToggle />
-            <Link href="/account" className="account-link" onClick={() => setMenuOpen(false)} aria-label={signedIn ? "Open your customer account" : "Sign in to your customer account"}><AccountIcon /><span>{signedIn ? "My account" : "Sign in"}</span></Link>
-            <Link href="/cart" className="cart-link"><CartIcon /><span>Cart</span><span className="cart-count">{itemCount}</span></Link>
+            <Link href="/shop/account" className="account-link" onClick={() => setMenuOpen(false)} aria-label={signedIn ? "Open your customer account" : "Sign in to your customer account"}><AccountIcon /><span>{signedIn ? "My account" : "Sign in"}</span></Link>
+            <Link href="/shop/cart" className="cart-link"><CartIcon /><span>Cart</span><span className="cart-count">{itemCount}</span></Link>
             <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
               {menuOpen ? <CloseIcon /> : <MenuIcon />}
             </button>
