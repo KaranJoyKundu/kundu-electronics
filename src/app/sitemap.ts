@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 const siteUrl="https://kundu.tech";
-const staticPaths=["","/projects","/about","/lab","/achievements","/blog","/contact","/shop","/shop/catalogue","/shop/about","/shop/contact","/shop/projects","/shop/gallery","/shop/reviews","/shop/feedback","/shop/support","/shop/privacy","/shop/terms","/shop/shipping-returns"] as const;
+const staticPaths=["","/projects","/about","/lab","/achievements","/blog","/contact","/shop","/shop/catalogue","/shop/about","/shop/contact","/shop/projects", "/shop/projects/bee-biped", "/shop/projects/line-follower", "/shop/projects/soccer-bot", "/shop/projects/rc-speed-battle", "/shop/projects/drone","/shop/gallery","/shop/reviews","/shop/feedback","/shop/support","/shop/privacy","/shop/terms","/shop/shipping-returns"] as const;
 export const revalidate=3600;
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const fixed:MetadataRoute.Sitemap=staticPaths.map(path=>({url:`${siteUrl}${path}`,changeFrequency:path===""?"daily":"weekly",priority:path===""?1:path==="/shop"?0.9:0.6}));

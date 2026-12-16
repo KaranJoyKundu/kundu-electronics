@@ -1,15 +1,13 @@
 import type { MetadataRoute } from "next";
-
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://kundu-electronics.vercel.app").replace(/\/$/, "");
-
+const siteUrl = "https://kundu.tech";
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: ["/", "/shop", "/products/", "/gallery", "/about", "/contact", "/support", "/shipping-returns", "/privacy"],
-      disallow: ["/admin/", "/api/", "/cart", "/orders/"],
-    },
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
-  };
+ return {
+  rules: {
+   userAgent: "*",
+   allow: ["/", "/projects", "/about", "/contact", "/lab", "/achievements", "/blog", "/shop", "/shop/catalogue", "/shop/products/", "/shop/projects", "/shop/about", "/shop/contact", "/shop/gallery", "/shop/reviews", "/shop/support", "/shop/shipping-returns", "/shop/privacy", "/shop/terms"],
+   disallow: ["/api/", "/auth/", "/shop/api/", "/shop/auth/", "/shop/admin/", "/shop/account/", "/shop/cart", "/shop/checkout", "/shop/orders/"]
+  },
+  sitemap: `${siteUrl}/sitemap.xml`,
+  host: siteUrl
+ };
 }
