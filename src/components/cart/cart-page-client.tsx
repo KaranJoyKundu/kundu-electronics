@@ -328,7 +328,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
         </aside>
       </div>
 
-      <section className="checkout-section">
+      <section id="checkout-section" className="checkout-section">
         <span className="section-kicker">SECURE ORDER CREATION</span>
         <h2>Place your order</h2>
         {!checkoutReady ? (

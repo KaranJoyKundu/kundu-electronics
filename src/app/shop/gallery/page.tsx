@@ -14,16 +14,16 @@ export default async function GalleryPage() {
   const catalogue = await getStorefrontCatalogue(211, 1);
   const products = catalogue.products;
   const projects: Array<{ kind: ProjectKind; title: string; eyebrow: string; description: string; href: string }> = [
-    { kind: "bee", title: "Bee Biped Robot", eyebrow: "COMPLETED BUILD", description: "A six-servo walking robot with a custom 3D-printed body and Bluetooth control.", href: "/projects/bee-biped" },
-    { kind: "lfr", title: "Line Following Robot", eyebrow: "ROBOTICS KIT", description: "Build an autonomous robot and choose the kit tier for your goals.", href: "/projects/line-follower" },
-    { kind: "soccerbot", title: "Soccer Bot", eyebrow: "COMPETITION BUILD", description: "A student soccer robot project with three build packages.", href: "/projects/soccer-bot" },
-    { kind: "rc", title: "RC Speed Battle", eyebrow: "ROBOTICS KIT", description: "A remote-controlled speed build with matched controller packages.", href: "/projects/rc-speed-battle" },
-    { kind: "drone", title: "Drone Projects", eyebrow: "CUSTOM ENQUIRY", description: "Explore the build and ask us to help plan your next aerial project.", href: "/projects/drone" },
+    { kind: "bee", title: "Bee Biped Robot", eyebrow: "COMPLETED BUILD", description: "A six-servo walking robot with a custom 3D-printed body and Bluetooth control.", href: "/shop/projects/bee-biped" },
+    { kind: "lfr", title: "Line Following Robot", eyebrow: "ROBOTICS KIT", description: "Build an autonomous robot and choose the kit tier for your goals.", href: "/shop/projects/line-follower" },
+    { kind: "soccerbot", title: "Soccer Bot", eyebrow: "COMPETITION BUILD", description: "A student soccer robot project with three build packages.", href: "/shop/projects/soccer-bot" },
+    { kind: "rc", title: "RC Speed Battle", eyebrow: "ROBOTICS KIT", description: "A remote-controlled speed build with matched controller packages.", href: "/shop/projects/rc-speed-battle" },
+    { kind: "drone", title: "Drone Projects", eyebrow: "CUSTOM ENQUIRY", description: "Explore the build and ask us to help plan your next aerial project.", href: "/shop/projects/drone" },
   ];
   return (
     <div className="owner-gallery-page">
       <div className="container">
-        <div className="owner-gallery-breadcrumb"><Link href="/">Home</Link><span>/</span><span>Photo gallery</span></div>
+        <div className="owner-gallery-breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>Photo gallery</span></div>
         <header className="owner-gallery-heading">
           <span className="section-kicker">KUNDU ELECTRONICS / PRODUCT PREVIEWS</span>
           <h1>Built, tested & <em>captured.</em></h1>

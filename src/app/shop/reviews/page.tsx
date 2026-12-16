@@ -62,7 +62,7 @@ export default async function ReviewsPage() {
         )}
 
         <div className="reviews-page-links">
-          <Link href="/account">How to leave a verified review ↗</Link>
+          <Link href="/shop/account">How to leave a verified review ↗</Link>
           <a href="https://www.facebook.com/KunduElectronicsBD" target="_blank" rel="noreferrer">Kundu Electronics on Facebook ↗</a>
         </div>
       </section>

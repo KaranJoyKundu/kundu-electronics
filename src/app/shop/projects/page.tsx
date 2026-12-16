@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 };
 
 const projectTypes: Array<{ id: string; kind: ProjectKind; title: string; summary: string; detail: string; destination: string; external?: string }> = [
-  { id: "bee", kind: "bee", title: "Bee Biped Robot", summary: "A working Bluetooth-controlled biped robot with a 3D-printed body.", detail: "Built around an Arduino Nano, six SG90 servos, an HC-05 Bluetooth module, an HC-SR04 ultrasonic sensor and a MAX7219 8×8 LED-matrix face. The prototype was developed as a hands-on learning demonstration.", destination: "/projects/bee-biped", external: "https://github.com/KaranJoyKundu/bee-biped-robot" },
-  { id: "lfr", kind: "lfr", title: "Line Following Robot", summary: "Three complete kit tiers for an autonomous line-following build.", detail: "Choose an entry, competitive or elite configuration. Each package lists the included components and quantities before you order.", destination: "/projects/line-follower" },
-  { id: "soccerbot", kind: "soccerbot", title: "Soccer Bot", summary: "A three-tier kit range for a student soccer robot.", detail: "Start with the Budget Scrapper, move up to the Precision Striker, or choose the Optimized Juggernaut.", destination: "/projects/soccer-bot" },
-  { id: "rc", kind: "rc", title: "RC Speed Battle", summary: "Robot and remote-controller components packaged together.", detail: "Each tier includes the bot and matching remote components, based on the supplied RC Speed Battle parts list.", destination: "/projects/rc-speed-battle" },
-  { id: "drone", kind: "drone", title: "Drone Projects", summary: "A custom project enquiry,not a pre-priced kit.", detail: "Tell us your intended build, requirements and budget. There is no published drone BOM or package price yet, so we can help scope the parts before quoting.", destination: "/projects/drone" },
+  { id: "bee", kind: "bee", title: "Bee Biped Robot", summary: "A working Bluetooth-controlled biped robot with a 3D-printed body.", detail: "Built around an Arduino Nano, six SG90 servos, an HC-05 Bluetooth module, an HC-SR04 ultrasonic sensor and a MAX7219 8×8 LED-matrix face. The prototype was developed as a hands-on learning demonstration.", destination: "/shop/projects/bee-biped", external: "https://github.com/KaranJoyKundu/bee-biped-robot" },
+  { id: "lfr", kind: "lfr", title: "Line Following Robot", summary: "Three complete kit tiers for an autonomous line-following build.", detail: "Choose an entry, competitive or elite configuration. Each package lists the included components and quantities before you order.", destination: "/shop/projects/line-follower" },
+  { id: "soccerbot", kind: "soccerbot", title: "Soccer Bot", summary: "A three-tier kit range for a student soccer robot.", detail: "Start with the Budget Scrapper, move up to the Precision Striker, or choose the Optimized Juggernaut.", destination: "/shop/projects/soccer-bot" },
+  { id: "rc", kind: "rc", title: "RC Speed Battle", summary: "Robot and remote-controller components packaged together.", detail: "Each tier includes the bot and matching remote components, based on the supplied RC Speed Battle parts list.", destination: "/shop/projects/rc-speed-battle" },
+  { id: "drone", kind: "drone", title: "Drone Projects", summary: "A custom project enquiry,not a pre-priced kit.", detail: "Tell us your intended build, requirements and budget. There is no published drone BOM or package price yet, so we can help scope the parts before quoting.", destination: "/shop/projects/drone" },
 ];
 
 const kitGroups = [
@@ -48,7 +48,7 @@ export default async function ProjectsPage() {
 
   return (
     <section className="container simple-page projects-page">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>Projects</span></div>
+      <div className="breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>Projects</span></div>
       <header className="projects-page-heading">
         <span className="section-kicker">MAKE YOUR NEXT IDEA REAL</span>
         <h1>Projects, prototypes <em>& robot kits.</em></h1>
@@ -111,7 +111,7 @@ export default async function ProjectsPage() {
       </section>
 
       <section className="project-kit-area">
-        <div className="section-heading"><div><span className="section-kicker">COMPLETE BUILD PACKAGES</span><h2>Pick a kit and add the whole package to your cart.</h2></div><Link href="/cart" className="underlined-link">Open cart →</Link></div>
+        <div className="section-heading"><div><span className="section-kicker">COMPLETE BUILD PACKAGES</span><h2>Pick a kit and add the whole package to your cart.</h2></div><Link href="/shop/cart" className="underlined-link">Open cart →</Link></div>
         <p className="project-kit-disclaimer">Kit prices are estimates and may change with component availability. Each kit page lists the included parts and quantities. We confirm the final parts list, availability and price with you before payment.</p>
         {kitGroups.map((group) => (
           <section className="project-kit-group" id={group.id + "-kits"} key={group.id}>
@@ -126,7 +126,7 @@ export default async function ProjectsPage() {
                     <h4>{product.name}</h4>
                     <p>{product.summary}</p>
                     <strong className="project-kit-price">{formatPriceBdt(product.priceBdt)}</strong>
-                    <Link className="underlined-link" href={"/products/" + product.slug}>View full parts list →</Link>
+                    <Link className="underlined-link" href={"/shop/products/" + product.slug}>View full parts list →</Link>
                     <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} variants={[]} />
                   </article>
                 );

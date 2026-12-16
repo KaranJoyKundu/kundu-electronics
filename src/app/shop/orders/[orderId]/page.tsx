@@ -22,7 +22,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
     : null;
   return (
     <section className="container simple-page order-page">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>Order status</span></div>
+      <div className="breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>Order status</span></div>
       <span className="section-kicker">ORDER CONFIRMATION</span>
       <h1>Order status</h1>
       <OrderConfirmationClient orderId={orderId} checkout={checkout} paymentPreference={paymentPreference} />

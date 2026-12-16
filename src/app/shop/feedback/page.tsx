@@ -32,7 +32,7 @@ export default async function FeedbackPage() {
         <aside className="feedback-aside">
           <div><span>01</span><h2>We read every message.</h2><p>Your feedback is stored privately for the shop team to review.</p></div>
           <div><span>02</span><h2>Order issue?</h2><p>Add your order number so we can understand which order you are referring to. Never include payment PINs or passwords.</p></div>
-          <div><span>03</span><h2>Need a quick answer?</h2><p>For urgent help, use our contact details instead of waiting for a feedback review.</p><a href="/contact">Contact the shop →</a></div>
+          <div><span>03</span><h2>Need a quick answer?</h2><p>For urgent help, use our contact details instead of waiting for a feedback review.</p><a href="/shop/contact">Contact the shop →</a></div>
         </aside>
       </div>
     </section>

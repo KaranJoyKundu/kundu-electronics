@@ -9,7 +9,7 @@ export default async function CartPage() {
   const checkout = await getPublicCheckoutConfig();
   return (
     <section className="container simple-page cart-page">
-      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>Cart</span></div>
+      <div className="breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>Cart</span></div>
       <span className="section-kicker">YOUR ORDER</span>
       <h1>Shopping cart</h1>
       <CartPageClient checkout={checkout} />
