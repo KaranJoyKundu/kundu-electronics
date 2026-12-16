@@ -46,7 +46,7 @@ export default async function HomePage() {
             <h1>Need a hand with your next <span className="hero-build-highlight">build</span>?</h1>
             <p className="hero-description">Stuck on a project? Need help with a build, or getting close to a deadline? Let us help you turn the idea into something that works.</p>
             <div className="hero-actions">
-              <Link href="/projects" className="button button-primary">Explore projects <ArrowRightIcon /></Link>
+              <Link href="/shop/projects" className="button button-primary">Explore projects <ArrowRightIcon /></Link>
               <Link href="/support" className="text-link">Get project help <ArrowRightIcon /></Link>
             </div>
             <div className="hero-footnote"><span className="status-pip" /> Kundu Electronics <span className="hero-footnote-separator">·</span> Khulna, Bangladesh</div>
