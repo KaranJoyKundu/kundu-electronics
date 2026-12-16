@@ -5,7 +5,7 @@ import {
   requestAdminSignIn,
   verifyAdminSignIn,
   type AdminLoginState,
-} from "@/app/admin/login/actions";
+} from "@/app/shop/admin/login/actions";
 
 const initialAdminLoginState: AdminLoginState = {
   message: "",
