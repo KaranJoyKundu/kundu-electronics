@@ -11,11 +11,11 @@ import "./theme-overrides.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kundu Electronics | Electronics Components in Khulna",
-    template: "%s | Kundu Electronics",
+    default: "Kundu.tech — Engineering, built in public",
+    template: "%s — Kundu.tech",
   },
-  description: "Explore electronics components and tools from Kundu Electronics in Khulna, Bangladesh.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  description: "Engineering projects, experiments, robotics, electronics and practical technology by Karan Joy Kundu.",
+  metadataBase: new URL("https://kundu.tech"),
   icons: { icon: "/images/brand/logo.png", apple: "/images/brand/logo.png" },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Kundu Electronics", statusBarStyle: "default" },
