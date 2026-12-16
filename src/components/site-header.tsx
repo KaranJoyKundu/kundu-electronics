@@ -10,11 +10,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/components/cart/cart-provider";
 
 const primaryLinks = [
+  { href: "/", label: "Home" },
+  { href: "/projects", label: "Projects" },
+  { href: "/lab", label: "Lab" },
+  { href: "/achievements", label: "Achievements" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
   { href: "/shop", label: "Shop" },
-  { href: "/shop/projects", label: "Projects" },
-  { href: "/shop/gallery", label: "Photo gallery" },
-  { href: "/shop/support", label: "Support" },
-  { href: "/shop/about", label: "About the Founder" },
 ];
 
 export function SiteHeader() {
@@ -33,12 +35,12 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="announcement-bar"><span className="announcement-dot" /> Electronic components in Khulna <span className="announcement-divider">/</span> Kundu Electronics</div>
+      <div className="announcement-bar"><span className="announcement-dot" /> ENGINEERING <span className="announcement-divider">/</span> ROBOTICS <span className="announcement-divider">/</span> KHULNA, BANGLADESH</div>
       <header className="site-header">
         <div className="header-main container">
           <Link href="/shop" className="brand" onClick={() => setMenuOpen(false)}>
             <span className="brand-mark"><Image src="/images/brand/logo.png" alt="Kundu Electronics logo" width={52} height={52} priority /></span>
-            <span className="brand-copy"><strong>KUNDU</strong><small>ELECTRONICS</small></span>
+            <span className="brand-copy"><strong>KUNDU.TECH</strong><small>ENGINEERING IN PUBLIC</small></span>
           </Link>
           <div className="header-search"><SearchBox /></div>
           <div className="header-actions">
