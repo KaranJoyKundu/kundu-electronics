@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteHeader, SiteFooter } from "@/components/portfolio-site-chrome";
+import { PortfolioFrame } from "@/components/portfolio-frame";
 import "./globals.css";
 import "./theme-overrides.css";
 import "./portfolio.css";
@@ -9,4 +9,4 @@ export const metadata: Metadata = {
  description: "A home for engineering projects, experiments, practical technology and the work behind them.",
  openGraph: { title: "Kundu.tech — Engineering, built in public", description: "Projects, experiments and practical engineering.", url: "https://kundu.tech", siteName: "Kundu.tech", type: "website" }
 };
-export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en"><body><div className="portfolio-shell"><SiteHeader/><main>{children}</main><SiteFooter/></div></body></html>}
+export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="en"><body><PortfolioFrame>{children}</PortfolioFrame></body></html>}
