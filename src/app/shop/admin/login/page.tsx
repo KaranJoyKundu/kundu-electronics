@@ -15,7 +15,7 @@ export default function AdminLoginPage() {
         <p>Only the owner&apos;s pre-provisioned administrator account can sign in. Enter the one-time code from your email, or use the sign-in link if your email includes one. Staff accounts and public registration cannot access this area.</p>
         <AdminLoginForm />
       </div>
-      <p><Link href="/">Return to the storefront</Link></p>
+      <p><Link href="/shop">Return to the storefront</Link></p>
     </section>
   );
 }
