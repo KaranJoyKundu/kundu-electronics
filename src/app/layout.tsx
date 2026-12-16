@@ -3,6 +3,7 @@ import { PortfolioFrame } from "@/components/portfolio-frame";
 import "./globals.css";
 import "./theme-overrides.css";
 import "./portfolio.css";
+import "./portfolio-redesign.css";
 export const metadata: Metadata = {
  metadataBase: new URL("https://kundu.tech"),
  title: { default: "Kundu.tech — Engineering, built in public", template: "%s — Kundu.tech" },

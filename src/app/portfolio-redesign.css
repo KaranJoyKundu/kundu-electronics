@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap');
+.portfolio-shell{color-scheme:dark;--ink:#eef2ff;--muted:#a3aecb;--bg:#090e1d;--panel:#111a31;--line:rgba(150,165,255,.17);--sage:#5ef2d6;--lime:#ffb066;--sans:'Instrument Sans',sans-serif;--mono:'Instrument Sans',sans-serif;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--sans);position:relative;isolation:isolate}
+.portfolio-shell .fx-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.portfolio-shell main,.portfolio-shell .site-footer{position:relative;z-index:1}
+.portfolio-shell .site-header{background:rgba(9,14,29,.75);border-color:var(--line)}
+.portfolio-shell .fx-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;background:linear-gradient(90deg,#8b7bff,#5ef2d6,#ffb066);transform-origin:left;transform:scaleX(0)}
+@supports (animation-timeline:scroll()){.portfolio-shell .fx-progress{animation:portfolio-grow linear both;animation-timeline:scroll()}}
+@keyframes portfolio-grow{to{transform:scaleX(1)}}
+.portfolio-shell :is(h1,h2,h3,.wordmark,.footer-brand){font-family:'Bricolage Grotesque',sans-serif;color:var(--ink)}
+.portfolio-shell :is(main p,.site-footer p,.footer-bottom,.footer-links a,.footer-social,.project-type,.nav-link){color:var(--muted)}
+.portfolio-shell :is(.nav-link:hover,.nav-link.active,.eyebrow,.text-link,.hero-meta,.hero-index,.photo-caption,.photo-side-note){color:var(--sage)}
+.portfolio-shell :is(.nav-contact,.wordmark-mark){color:var(--ink);border-color:var(--sage);border-radius:8px}
+.portfolio-shell :is(.hero h1,.page-hero h1,.shop-hero h1){font-weight:800;letter-spacing:-.045em;animation:portfolio-rise 1s cubic-bezier(.2,.8,.2,1) both}
+.portfolio-shell :is(.hero h1 em,.page-hero h1 em,.shop-hero h1 em,.shop-band h2 em,.final-cta h2 em,.timeline-intro em,.about-statement h2 em,.shop-contact h2 em){font-style:normal;background:linear-gradient(90deg,#8b7bff,#5ef2d6,#ffb066,#8b7bff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:portfolio-flow 6s linear infinite}
+@keyframes portfolio-rise{from{opacity:0;transform:translateY(40px);clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(-20% -5%)}}
+@keyframes portfolio-flow{to{background-position:250% 0}}
+.portfolio-shell :is(.button-primary,.button-light){background:var(--sage);color:#06101c;border-radius:99px;transition:transform .25s,box-shadow .25s}
+.portfolio-shell :is(.button-primary:hover,.button-light:hover){background:var(--lime);transform:translateY(-3px);box-shadow:0 10px 35px rgba(255,176,102,.4)}
+.portfolio-shell .hero-photo{border-radius:28px;overflow:hidden;background:var(--panel);border:2px solid transparent;box-shadow:0 0 80px rgba(139,123,255,.35);animation:portfolio-float 7s ease-in-out infinite}
+@keyframes portfolio-float{50%{transform:translateY(-14px) rotate(.8deg);box-shadow:0 30px 100px rgba(94,242,214,.3)}}
+.portfolio-shell .ticker{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.portfolio-shell :is(.project-card,.lab-card,.category-card,.proof-card,.journal-empty,.achievement-item,.contact-panel){background:var(--panel);border:1px solid var(--line);border-radius:20px;color:var(--ink);transition:transform .15s,border-color .3s;position:relative;overflow:hidden}
+.portfolio-shell :is(.project-card:after,.lab-card:after,.category-card:after,.proof-card:after,.achievement-item:after){content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px at var(--x,50%) var(--y,50%),rgba(94,242,214,.18),transparent)}
+.portfolio-shell :is(.project-card:hover,.lab-card:hover,.category-card:hover,.proof-card:hover,.achievement-item:hover){border-color:var(--sage)}
+.portfolio-shell :is(.project-card:hover:after,.lab-card:hover:after,.category-card:hover:after,.proof-card:hover:after,.achievement-item:hover:after){opacity:1}
+.portfolio-shell :is(.project-art,.art-vision,.art-robot,.art-line,.row-art,.shop-visual,.component-chip,.chip-two){background:linear-gradient(135deg,#1a2550,#0f1a30);color:var(--ink)}
+.portfolio-shell .project-art img{transition:transform .7s}
+.portfolio-shell .project-card:hover img{transform:scale(1.09)}
+.portfolio-shell .timeline-section{background:rgba(17,26,49,.75)}
+.portfolio-shell .timeline-list article{border-color:var(--line);transition:transform .3s}
+.portfolio-shell .timeline-list article:hover{transform:translateX(10px)}
+.portfolio-shell .shop-page{background:transparent}
+.portfolio-shell :is(.shop-band,.shop-contact){background:linear-gradient(120deg,#1c1a52,#0d3b4a);color:var(--ink)}
+.portfolio-shell :is(.shop-band h2,.shop-contact h2,.shop-band p,.shop-contact p,.shop-band .eyebrow,.shop-contact .eyebrow){color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.portfolio-shell *,.portfolio-shell *::before,.portfolio-shell *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
