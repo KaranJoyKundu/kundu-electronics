@@ -190,7 +190,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
         <section className="notice-panel payment-verified">
           <strong>Your order is marked delivered</strong>
           <p>We would love to hear how your experience was. Leave a quick rating or optional review.</p>
-          <Link href={`/orders/${orderId}/review`} className="button button-primary">Write a review</Link>
+          <Link href={`/shop/orders/${orderId}/review`} className="button button-primary">Write a review</Link>
         </section>
       ) : null}
 
