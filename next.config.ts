@@ -39,7 +39,6 @@ const nextConfig: NextConfig = {
       { source: "/account/:path*", destination: "/shop/account/:path*", permanent: true },
       { source: "/orders/:path*", destination: "/shop/orders/:path*", permanent: true },
       { source: "/admin/:path*", destination: "/shop/admin/:path*", permanent: true },
-      { source: "/projects/:slug+", destination: "/shop/projects/:slug+", permanent: true },
       { source: "/gallery", destination: "/shop/gallery", permanent: true },
       { source: "/feedback", destination: "/shop/feedback", permanent: true },
       { source: "/reviews", destination: "/shop/reviews", permanent: true },
