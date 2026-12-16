@@ -48,7 +48,7 @@ export default async function ProjectsPage() {
 
   return (
     <section className="container simple-page projects-page">
-      <div className="breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>Projects</span></div>
+      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>Projects</span></div>
       <header className="projects-page-heading">
         <span className="section-kicker">MAKE YOUR NEXT IDEA REAL</span>
         <h1>Projects, prototypes <em>& robot kits.</em></h1>

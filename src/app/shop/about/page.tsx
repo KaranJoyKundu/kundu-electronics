@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <section className="container simple-page founder-page">
-      <div className="breadcrumb"><Link href="/shop">Home</Link><span>/</span><span>About the Founder</span></div>
+      <div className="breadcrumb"><Link href="/">Home</Link><span>/</span><span>About the Founder</span></div>
       <div className="founder-hero">
         <div className="founder-photo-wrap"><Image src="/images/brand/founder.jpg" alt="Karan Joy Kundu, founder of Kundu Electronics" width={200} height={200} priority /></div>
         <div>
@@ -52,7 +52,7 @@ export default function AboutPage() {
         <p>You can message us even if you are not buying anything. Drawing on Karan’s ECE experience, we are happy to help you choose components, discuss a circuit, or plan what to add or avoid. And when someone has a temporary money issue but urgently needs a part for a lab or project, I will try to work something out with them.</p>
         <p><strong>Customer service comes first.</strong> I believe a good experience and honest help speak louder than an advertisement.</p>
         <div className="founder-cta-row">
-          <Link className="button button-primary" href="/shop/contact">Contact Kundu Electronics</Link>
+          <Link className="button button-primary" href="/contact">Contact Kundu Electronics</Link>
           <a className="button button-outline" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Kundu Electronics, we need help with an electronics project.")} target="_blank" rel="noreferrer">Message us on WhatsApp ↗</a>
         </div>
       </section>
