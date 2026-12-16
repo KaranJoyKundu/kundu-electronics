@@ -21,7 +21,7 @@ type OrderLoadState =
   | { orderId: string; status: "error"; message: string };
 
 async function requestOrderSummary(orderId: string, signal?: AbortSignal): Promise<OrderSummary> {
-  const response = await fetch(`/api/orders/${orderId}`, { cache: "no-store", signal });
+  const response = await fetch(`/shop/api/orders/${orderId}`, { cache: "no-store", signal });
   const payload: unknown = await response.json();
   const order = parseOrderSummary(payload);
   if (!response.ok || !order) throw new Error("Order could not be found.");
@@ -115,7 +115,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
 
     setSubmitting(true);
     try {
-      const response = await fetch(`/api/orders/${orderId}/payment`, {
+      const response = await fetch(`/shop/api/orders/${orderId}/payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...payload, idempotencyKey: idempotency.current.key }),

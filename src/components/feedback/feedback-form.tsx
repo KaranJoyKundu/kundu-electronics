@@ -21,7 +21,7 @@ export function FeedbackForm({ defaultName = "", defaultEmail = "" }: { defaultN
     setError("");
     setSuccess("");
     try {
-      const response = await fetch("/api/feedback", {
+      const response = await fetch("/shop/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ displayName: name.trim(), email: email.trim(), category, orderNumber: orderNumber.trim(), message: message.trim(), companyWebsite }),

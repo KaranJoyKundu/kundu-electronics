@@ -15,7 +15,7 @@ export function FacebookReviewInvite() {
     // Defer the visibility reset to a timer callback to avoid a synchronous
     // state update during the effect. This also hides the invite on route changes.
     const reset = window.setTimeout(() => setVisible(false), 0);
-    if (pathname.startsWith("/admin") || pathname.startsWith("/cart") || pathname.startsWith("/orders") || pathname.startsWith("/account")) {
+    if (pathname.startsWith("/admin") || pathname.startsWith("/shop/cart") || pathname.startsWith("/orders") || pathname.startsWith("/shop/account")) {
       return () => window.clearTimeout(reset);
     }
     let dismissedUntil = 0;

@@ -15,7 +15,7 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   try {
    // DNS/MX preflight can fail transiently even for valid inboxes. Let Supabase Auth
    // be authoritative; it performs its own address validation and delivery checks.
-   const redirectTo = new URL(`/auth/callback?next=${encodeURIComponent(safeNext)}`, window.location.origin).toString();
+   const redirectTo = new URL(`/shop/auth/callback?next=${encodeURIComponent(safeNext)}`, window.location.origin).toString();
    const {error:sendError}=await supabase.auth.signInWithOtp({email:normalized,options:{shouldCreateUser:true,emailRedirectTo:redirectTo}});
    if(sendError){setError("We could not send a code. Please wait a moment and try again.");return}
    setEmail(normalized);setCode("");setStep("otp");setCooldown(60);setMessage("Check your inbox. Enter the eight-digit code if shown, or open the sign-in link to finish signing in.");
@@ -31,7 +31,7 @@ export function AccountLoginClient({ nextPath }: { nextPath: string }) {
   const {error:verifyError}=await supabase.auth.verifyOtp({email:email.trim().toLowerCase(),token:code.trim(),type:"email"});
   if(verifyError){setBusy(false);setError("That code is invalid or expired. Request a new one.");return}
   const orderId=guestOrderIdFromNextPath(safeNext);
-  if(orderId) await fetch(`/api/orders/${orderId}/claim`,{method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}}).catch(()=>null);
+  if(orderId) await fetch(`/shop/api/orders/${orderId}/claim`,{method:"POST",credentials:"same-origin",headers:{Accept:"application/json"}}).catch(()=>null);
   window.location.assign(safeNext);
  }
  return <section className="account-login-card"><span className="section-kicker">CUSTOMER ACCOUNT</span><h2>{step==="email"?"Sign in or create an account":"Check your inbox"}</h2><p>Use your email and the code or sign-in link we send. Guests can still checkout without an account.</p>

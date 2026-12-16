@@ -104,7 +104,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
 
     const controller = new AbortController();
     const requestedKey = productRequest.ids;
-    void fetch(`/api/catalog/cart?ids=${encodeURIComponent(requestedKey)}`, {
+    void fetch(`/shop/api/catalog/cart?ids=${encodeURIComponent(requestedKey)}`, {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -207,7 +207,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
 
     setSubmitting(true);
     try {
-      const response = await fetch("/api/checkout", {
+      const response = await fetch("/shop/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...payload, idempotencyKey: idempotency.current.key }),
@@ -268,7 +268,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
 
     setPaymentSubmitting(true);
     try {
-      const response = await fetch(`/api/orders/${createdOrder.orderId}/payment`, {
+      const response = await fetch(`/shop/api/orders/${createdOrder.orderId}/payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...payload, idempotencyKey: paymentIdempotency.current.key }),
@@ -380,7 +380,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
             </form>
           ) : (
             <>
-            <p className="checkout-account-hint"><Link href="/account/login?next=%2Fcart">Sign in or create an account</Link> to autofill saved details. Guest checkout remains available.</p>
+            <p className="checkout-account-hint"><Link href="/shop/account/login?next=%2Fshop%2Fcart">Sign in or create an account</Link> to autofill saved details. Guest checkout remains available.</p>
             <form className="checkout-form" onSubmit={placeOrder}>
               <div className="checkout-fields">
                 {savedAddresses.length > 0 ? <label>Saved delivery address

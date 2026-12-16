@@ -67,7 +67,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   if (!db) return <p className="account-empty-state">Customer account services are unavailable. Please try again later.</p>;
 
   const currentOrders = orders.filter((order) => order.order_status !== "cancelled" && order.fulfilment_status !== "delivered");
-  const avatarUrl = profile?.avatar_path ? "/api/account/avatar?path=" + encodeURIComponent(profile.avatar_path) : null;
+  const avatarUrl = profile?.avatar_path ? "/shop/api/account/avatar?path=" + encodeURIComponent(profile.avatar_path) : null;
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,7 +85,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
         const compressedAvatar = await compressAvatarImage(avatar);
         const formData = new FormData();
         formData.set("avatar", compressedAvatar);
-        const response = await fetch("/api/account/avatar", { method: "POST", body: formData });
+        const response = await fetch("/shop/api/account/avatar", { method: "POST", body: formData });
         const result = await response.json() as { path?: string; error?: string };
         if (!response.ok || !result.path) {
           setError(result.error || "Photo upload failed. Please try another image.");
@@ -188,7 +188,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
         <div className="account-summary-column">
           <section className="account-stat-card"><span className="account-overline">IN PROGRESS</span><strong>{currentOrders.length.toString().padStart(2, "0")}</strong><p>Current orders</p><a href="#account-current-orders">View order status ↗</a></section>
           <section className="account-stat-card account-stat-card-soft"><span className="account-overline">SAVED FOR LATER</span><strong>{addresses.length.toString().padStart(2, "0")}</strong><p>Delivery addresses</p><a href="#account-addresses">Manage addresses ↗</a></section>
-          <section className="account-help-card"><span className="account-overline">NEED A HAND?</span><h3>We’re here to help.</h3><p>Questions about an order or a component? Get in touch with Kundu Electronics.</p><a href="/support">Visit support ↗</a></section>
+          <section className="account-help-card"><span className="account-overline">NEED A HAND?</span><h3>We’re here to help.</h3><p>Questions about an order or a component? Get in touch with Kundu Electronics.</p><a href="/shop/support">Visit support ↗</a></section>
         </div>
       </div>
       <section className="account-panel account-wide-panel" id="account-addresses">

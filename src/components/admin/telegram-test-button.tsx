@@ -13,7 +13,7 @@ export function TelegramTestButton() {
   async function sendTest() {
     setBusy(true); setMessage(""); setFailed(false);
     try {
-      const response = await fetch("/api/admin/telegram-test", { method: "POST", headers: { Accept: "application/json" } });
+      const response = await fetch("/shop/api/admin/telegram-test", { method: "POST", headers: { Accept: "application/json" } });
       const result = await response.json() as { ok?: boolean; error?: string; failureCode?: string; failureDetail?: string };
       if (response.ok && result.ok) setMessage("Test message sent. Check the configured Telegram chat.");
       else {
@@ -30,7 +30,7 @@ export function TelegramTestButton() {
   async function configureWebhook() {
     setWebhookBusy(true); setWebhookMessage(""); setWebhookFailed(false);
     try {
-      const response = await fetch("/api/admin/telegram-webhook", { method: "POST", headers: { Accept: "application/json" } });
+      const response = await fetch("/shop/api/admin/telegram-webhook", { method: "POST", headers: { Accept: "application/json" } });
       const result = await response.json() as { ok?: boolean; message?: string; error?: string };
       if (response.ok && result.ok) setWebhookMessage(result.message ?? "Telegram webhook configured.");
       else { setWebhookMessage(result.error ?? "Telegram webhook could not be configured."); setWebhookFailed(true); }

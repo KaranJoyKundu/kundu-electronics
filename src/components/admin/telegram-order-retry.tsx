@@ -35,7 +35,7 @@ export function TelegramOrderRetry({ orderId, status: initialStatus, failureCode
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch(`/api/admin/orders/${orderId}/telegram-retry`, {
+      const response = await fetch(`/shop/api/admin/orders/${orderId}/telegram-retry`, {
         method: "POST",
         headers: { Accept: "application/json" },
       });

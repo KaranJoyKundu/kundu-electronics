@@ -28,7 +28,7 @@ export function SearchBox() {
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
-      void fetch(`/api/catalog/search?query=${encodeURIComponent(normalized)}`, {
+      void fetch(`/shop/api/catalog/search?query=${encodeURIComponent(normalized)}`, {
         signal: controller.signal,
         headers: { Accept: "application/json" },
       })
