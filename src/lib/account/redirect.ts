@@ -4,6 +4,6 @@ export function safeAccountNextPath(value: string | null | undefined): string {
  return value;
 }
 export function guestOrderIdFromNextPath(value: string): string | null {
- const match = value.match(/^\\/shop\\/orders\\/([0-9a-f-]{36})$/i);
+ const match = value.match(/^\/(?:shop\/)?orders\/([0-9a-f-]{36})$/i);
  return match && uuidPattern.test(match[1]) ? match[1] : null;
 }
