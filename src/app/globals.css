@@ -1,3 +1,4 @@
+@import "./portfolio.css";
 @import "tailwindcss";
 
 :root {
@@ -1893,5 +1894,3 @@ img, video, canvas, svg { max-width: 100%; }
   .page-heading-row, .section-heading, .reviews-page-topline { flex-wrap: wrap; }
   .product-detail-grid, .project-detail-hero, .project-kit-grid, .footer-main { min-width: 0; }
 }
-
-@import "./portfolio.css";
