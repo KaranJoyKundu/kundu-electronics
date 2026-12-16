@@ -1,37 +1,4 @@
 import type { Metadata } from "next";
-import { business } from "@/config/business";
-
-export const metadata: Metadata = { title: "Contact" };
-
-export default function ContactPage() {
-  return (
-    <section className="container simple-page">
-      <span className="section-kicker">CONTACT</span>
-      <h1>Get in touch</h1>
-      <p className="simple-lead">Have a component question or need help with a project? Contact Kundu Electronics in Khulna.</p>
-      <div className="support-cards">
-        <a href={`tel:${business.contact.publicPhone}`}>
-          <strong>Call / WhatsApp</strong>
-          <span>{business.contact.publicPhoneDisplay}</span>
-        </a>
-        <a href={`mailto:${business.contact.publicEmail}`}>
-          <strong>Email</strong>
-          <span>{business.contact.publicEmail}</span>
-        </a>
-        <a href={business.contact.whatsappUrl} target="_blank" rel="noreferrer">
-          <strong>WhatsApp</strong>
-          <span>Message the shop</span>
-        </a>
-        <a href={business.contact.facebookUrl} target="_blank" rel="noreferrer">
-          <strong>Facebook</strong>
-          <span>Kundu Electronics</span>
-        </a>
-      </div>
-      <div className="notice-panel">
-        <strong>Business location</strong>
-        <p>{business.contact.publicAddress}</p>
-        <p>{business.consultationLabel}. Opening hours: {business.contact.openingHours ?? "Contact the shop to confirm"}.</p>
-      </div>
-    </section>
-  );
-}
+export const metadata: Metadata = { title: "Contact", description: "Get in touch with Karan Joy Kundu about engineering projects and collaboration." };
+const socials=[["GitHub","https://github.com/KaranJoyKundu"],["LinkedIn","https://www.linkedin.com/in/karan-joy-kundu-b460513b3/"],["Facebook","https://facebook.com/karan.kundu-0206"],["Kundu Electronics","https://www.facebook.com/KunduElectronicsBD"]];
+export default function Contact(){return <div className="page-shell contact-page"><div className="page-hero"><span className="eyebrow">06 / START A CONVERSATION</span><h1>Have a good<br /><em>problem to solve?</em></h1><p>For project discussions, collaboration, technical questions or just a thoughtful hello.</p></div><div className="contact-panel"><div><span className="eyebrow">EMAIL</span><a href="mailto:kjkundu2006@gmail.com" className="contact-email">kjkundu2006@gmail.com ↗</a></div><div><span className="eyebrow">LOCATION</span><p>Khulna, Bangladesh</p></div><div><span className="eyebrow">SOCIALS & PROFILES</span>{socials.map(([label,url])=><a key={label} href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</div></div></div>}
