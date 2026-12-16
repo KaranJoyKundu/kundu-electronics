@@ -4,6 +4,12 @@
 **Target:** Keep the existing Kundu Electronics Vercel project and its production configuration as the single deployment for `kundu.tech`.
 **Safety rule:** Preview first. Do not merge to `main`, change production aliases, or change domain ownership until the preview has passed the acceptance checks and the owner approves production cutover.
 
+## Clarification from the owner (latest instruction takes precedence)
+
+The final instruction is to put **every Kundu Electronics business route under `/shop`**. This supersedes the earlier alternative that proposed leaving `/products`, `/cart`, `/account`, and `/admin` at the domain root. Those root paths are reserved for portfolio routing or future portfolio content; the business equivalents must live under `/shop`.
+
+Therefore the intended business paths include `/shop/products/**`, `/shop/cart`, `/shop/checkout`, `/shop/account/**`, `/shop/orders/**`, `/shop/admin/**`, `/shop/projects/**`, `/shop/contact`, `/shop/about`, `/shop/gallery`, `/shop/reviews`, `/shop/support`, `/shop/feedback`, `/shop/privacy`, `/shop/terms`, and `/shop/shipping-returns`. Business APIs and auth callbacks are also namespaced under `/shop` when safe, with temporary compatibility handlers for third-party callers.
+
 ## 1. Agreed outcome
 
 One Next.js application and one Vercel project:
