@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/projects/:slug+", destination: "/shop/projects/:slug+", permanent: true },
       { source: "/products/:path*", destination: "/shop/products/:path*", permanent: true },
       { source: "/cart", destination: "/shop/cart", permanent: true },
       { source: "/account", destination: "/shop/account", permanent: true },
