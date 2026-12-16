@@ -38,7 +38,7 @@ export function SiteHeader() {
       <div className="announcement-bar"><span className="announcement-dot" /> ENGINEERING <span className="announcement-divider">/</span> ROBOTICS <span className="announcement-divider">/</span> KHULNA, BANGLADESH</div>
       <header className="site-header">
         <div className="header-main container">
-          <Link href="/shop" className="brand" onClick={() => setMenuOpen(false)}>
+          <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
             <span className="brand-mark"><Image src="/images/brand/logo.png" alt="Kundu Electronics logo" width={52} height={52} priority /></span>
             <span className="brand-copy"><strong>KUNDU.TECH</strong><small>ENGINEERING IN PUBLIC</small></span>
           </Link>
