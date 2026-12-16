@@ -82,7 +82,7 @@ export async function requestAdminSignIn(
     return { message: "Admin sign-in is not configured yet. Check the Supabase public environment values.", submitted: false };
   }
 
-  const redirectTo = new URL("/auth/callback?next=%2Fadmin", siteUrl).toString();
+  const redirectTo = new URL("/shop/auth/callback?next=%2Fshop%2Fadmin", siteUrl).toString();
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: false, emailRedirectTo: redirectTo },
@@ -165,5 +165,5 @@ export async function verifyAdminSignIn(
     };
   }
 
-  redirect("/admin");
+  redirect("/shop/admin");
 }

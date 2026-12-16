@@ -11,8 +11,8 @@ export const maxDuration = 30;
 
 export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, principal, supabase] = await Promise.all([searchParams, getStorePrincipal(), createServerSupabaseClient()]);
-  if (!principal) redirect("/admin/login");
-  if (principal.role !== "admin") redirect("/admin?reason=admin-only");
+  if (!principal) redirect("/shop/admin/login");
+  if (principal.role !== "admin") redirect("/shop/admin?reason=admin-only");
   if (!supabase) return <section className="simple-page"><h1>Payment verification</h1><p>Connect Supabase to view payment submissions.</p></section>;
 
   const { data, error } = await supabase.from("payment_submissions")

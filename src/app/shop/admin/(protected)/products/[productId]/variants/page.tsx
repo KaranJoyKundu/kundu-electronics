@@ -21,7 +21,7 @@ export default async function ProductVariantsPage({ params, searchParams }: Prop
   if (variantsError) return <section className="simple-page"><h1>Product options</h1><p>Options could not be loaded. Check staff access and database migration status.</p></section>;
   const messages: Record<string, string> = { "variant-saved": "Product option saved.", "variant-invalid": "Check the option name, price and JSON values.", "variant-failed": "The option could not be saved. Check SKU uniqueness and field constraints." };
   return <section className="admin-page">
-    <div className="admin-page-heading"><div><span className="section-kicker">PRODUCT OPTIONS</span><h1>{product.name}</h1><p>Options share this product’s inventory quantity. Each option may override the public selling price.</p></div><Link href="/admin/products">← Products</Link></div>
+    <div className="admin-page-heading"><div><span className="section-kicker">PRODUCT OPTIONS</span><h1>{product.name}</h1><p>Options share this product’s inventory quantity. Each option may override the public selling price.</p></div><Link href="/shop/admin/products">← Products</Link></div>
     {result ? <p role="status" className={result === "variant-saved" ? "admin-result-success" : "admin-result-error"}>{messages[result] ?? "Action completed."}</p> : null}
     <div className="admin-result-note"><strong>Base selling price:</strong> {product.price_bdt === null ? "Pending confirmation" : `৳${Number(product.price_bdt).toLocaleString("en-BD")}`} · <strong>Product status:</strong> {product.status}</div>
     <details className="admin-editor" open={variants.length === 0}><summary>Add option</summary><form action={createProductVariant} className="admin-form-grid">

@@ -12,8 +12,8 @@ export const metadata: Metadata = { title: "Store settings · Admin" };
 
 export default async function AdminSettingsPage({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
   const [{ result }, principal, supabase] = await Promise.all([searchParams, getStorePrincipal(), createServerSupabaseClient()]);
-  if (!principal) redirect("/admin/login");
-  if (principal.role !== "admin") redirect("/admin?reason=admin-only");
+  if (!principal) redirect("/shop/admin/login");
+  if (principal.role !== "admin") redirect("/shop/admin?reason=admin-only");
   if (!supabase) return <section className="simple-page"><h1>Store settings</h1><p>Connect Supabase to configure the store.</p></section>;
 
   const [settingsResult, methodsResult, zonesResult] = await Promise.all([

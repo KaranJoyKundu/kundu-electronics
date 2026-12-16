@@ -24,7 +24,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     "save-failed": "The database rejected the change. Check the fields and permissions.",
   };
   return <section className="admin-page">
-    <div className="admin-page-heading"><div><span className="section-kicker">CATALOGUE</span><h1>Products</h1><p>Only owner-approved, complete products should be published.</p></div><Link href="/admin/categories">Manage categories →</Link></div>
+    <div className="admin-page-heading"><div><span className="section-kicker">CATALOGUE</span><h1>Products</h1><p>Only owner-approved, complete products should be published.</p></div><Link href="/shop/admin/categories">Manage categories →</Link></div>
     {result ? <p role="status" className={result === "saved" ? "admin-result-success" : "admin-result-error"}>{statusMessage[result] ?? "The action could not be completed."}</p> : null}
     <details className="admin-editor" open={products.length === 0}><summary>Add product</summary><form action={createProduct} className="admin-form-grid">
       <label>Product name<input name="name" required maxLength={180} /></label>
@@ -46,7 +46,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         <td><strong>{product.name}</strong><small>{product.sku || product.slug}</small></td>
         <td>{product.price_bdt === null ? "Pending" : `৳${Number(product.price_bdt).toLocaleString("en-BD")}`}{product.compare_at_price_bdt ? <small>Was ৳{Number(product.compare_at_price_bdt).toLocaleString("en-BD")}</small> : null}</td>
         <td>{product.public_availability.replaceAll("_", " ")}</td><td>{product.status}</td>
-        <td><Link href={`/admin/products/${product.id}/images`}>Images</Link> · <Link href={`/admin/products/${product.id}/variants`}>Options</Link> · <details><summary>Edit</summary><form action={updateProduct} className="admin-inline-form">
+        <td><Link href={`/shop/admin/products/${product.id}/images`}>Images</Link> · <Link href={`/shop/admin/products/${product.id}/variants`}>Options</Link> · <details><summary>Edit</summary><form action={updateProduct} className="admin-inline-form">
           <input type="hidden" name="id" value={product.id} />
           <label>Name<input name="name" defaultValue={product.name} required maxLength={180} /></label>
           <label>Slug<input name="slug" defaultValue={product.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>

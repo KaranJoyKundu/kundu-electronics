@@ -32,7 +32,7 @@ export default async function ProductImagesPage({ params, searchParams }: PagePr
     "image-primary-repair-needed": "The image was deleted but another primary image could not be selected. Set a primary image manually.",
   };
   return <section className="admin-page">
-    <div className="admin-page-heading"><div><span className="section-kicker">PRODUCT ASSETS</span><h1>Images</h1><p>{product.name} · {product.status}</p></div><Link href="/admin/products">← Back to products</Link></div>
+    <div className="admin-page-heading"><div><span className="section-kicker">PRODUCT ASSETS</span><h1>Images</h1><p>{product.name} · {product.status}</p></div><Link href="/shop/admin/products">← Back to products</Link></div>
     {result ? <p role="status" className={result.endsWith("saved") || result === "image-deleted" ? "admin-result-success" : "admin-result-error"}>{messages[result] ?? "The action could not be completed."}</p> : null}
     <form action={uploadProductImage} className="admin-editor admin-form-grid" encType="multipart/form-data">
       <input type="hidden" name="productId" value={product.id} />
