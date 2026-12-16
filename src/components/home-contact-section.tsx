@@ -25,7 +25,7 @@ export async function HomeContactSection() {
         </div>
         <div className="home-contact-actions">
           <a className="button button-dark" href={business.contact.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp us <span aria-hidden="true">→</span></a>
-          <Link className="text-link" href="/contact">Contact details <span aria-hidden="true">→</span></Link>
+          <Link className="text-link" href="/shop/contact">Contact details <span aria-hidden="true">→</span></Link>
         </div>
         <div className="home-contact-meta">
           <a href={"tel:" + business.contact.publicPhone}>{business.contact.publicPhoneDisplay}</a>
