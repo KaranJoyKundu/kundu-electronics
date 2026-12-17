@@ -1940,3 +1940,11 @@ img, video, canvas, svg { max-width: 100%; }
   .shop-site .order-progress { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:16px; }
   .shop-site .order-progress-heading { align-items:flex-start; flex-direction:column; }
 }
+
+
+.shop-site .contact-mark { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:10px; background:var(--surface-alt); color:var(--brand); }
+.shop-site .contact-mark svg { width:19px; height:19px; }
+.shop-site .support-cards a > .contact-mark:first-child { margin-bottom:2px; }
+.shop-site .checkout-order-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:6px; }
+.shop-site .checkout-order-actions > * { flex:1 1 220px; min-width:0; justify-content:center; }
+@media (max-width: 640px) { .shop-site .checkout-order-actions { display:grid; grid-template-columns:1fr; } }
