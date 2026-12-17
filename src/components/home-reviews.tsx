@@ -32,7 +32,8 @@ export async function HomeReviews() {
           <Link href="/shop/products" className="underlined-link">Shop components ↗</Link>
         </div>
         <div className="reviews-stats-grid home-business-stats" aria-label="Kundu Electronics first-year cumulative business statistics">
-          <article><span>ORDERS PLACED · YEAR ONE</span><strong>{stats.ordersPlaced.toLocaleString("en-BD")}</strong></article>\n          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
+          <article><span>ORDERS PLACED · YEAR ONE</span><strong>{stats.ordersPlaced.toLocaleString("en-BD")}</strong></article>
+          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
           <article><span>CUSTOMERS · YEAR ONE</span><strong>{stats.customers.toLocaleString("en-BD")}</strong></article>
           <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong>{stats.verifiedReviews.toLocaleString("en-BD")}</strong></article>
           <article><span>PROJECTS BUILT</span><strong>23</strong></article>
