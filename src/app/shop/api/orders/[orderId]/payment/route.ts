@@ -67,7 +67,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     ]);
     if (orderResult.data && !orderResult.error && !itemsResult.error && paymentResult.data) {
       const current = orderResult.data;
-      const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+      const siteOrigin = "https://kundu.tech";
       const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString();
       const message = formatTelegramOrderMessage({
         orderNumber: current.order_number,
