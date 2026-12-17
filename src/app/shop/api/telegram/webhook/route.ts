@@ -50,7 +50,9 @@ async function telegramCall(token: string, method: string, payload: Record<strin
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(6_000),
     });
-    return response.ok;
+    if (!response.ok) return false;
+    const result = await response.json() as { ok?: boolean };
+    return result.ok === true;
   } catch {
     return false;
   }
@@ -157,7 +159,7 @@ export async function POST(request: NextRequest) {
         "/reviews — latest customer reviews",
         "/products — open product management",
         "/inventory — open inventory management",
-        "/support — open customer feedback",
+        "/support — open customer feedback",\n        "/settings — open store settings",\n        "/website — open the public storefront",
         "",
         "Administrative links require your existing website admin sign-in."
       ].join("\n");
