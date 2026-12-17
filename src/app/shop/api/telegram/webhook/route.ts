@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     const [rawCommand, ...args] = incoming.text.trim().split(/\s+/);
     const command = (rawCommand ?? "").split("@")[0].toLowerCase();
     const admin = createAdminSupabaseClient();
-    const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+    const origin = "https://kundu.tech";
     const link = (path: string) => new URL(path, origin).toString();
     let responseText = "";
     if (command === "/start" || command === "/help") {
