@@ -155,6 +155,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
       return productId + " - " + name + " - " + unit + " x " + line.quantity + " - " + lineTotal;
     }),
     "Delivery: " + (selectedZone ? selectedZone.name + " - " + formatPriceBdt(selectedZone.deliveryChargeBdt) : "Please confirm delivery option"),
+    "Payment preference: " + (paymentChoice === "cash_on_delivery" ? "Cash on delivery" : paymentMethod === "bkash" ? "bKash" : "Nagad"),
     ...(form.name.trim() ? ["Customer: " + form.name.trim()] : []),
     ...(form.phone.trim() ? ["Phone: " + form.phone.trim()] : []),
     ...(form.addressLine1.trim() ? ["Address: " + [form.addressLine1, form.addressLine2, form.area, form.city, form.postalCode].filter(Boolean).join(", ")] : []),
@@ -188,7 +189,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
     const payload = {
       customer: {
         name: form.name, phone: form.phone, email: form.email || null,
-        addressLine1: form.addressLine1, addressLine2: form.addressLine2 || null,
+        addressLine1: selectedZone?.deliveryChargeBdt === 0 ? (form.addressLine1.trim() || "Pocket Gate, KUET") : form.addressLine1, addressLine2: form.addressLine2 || null,
         area: form.area || null, city: form.city, postalCode: form.postalCode || null, note: customerNote,
       },
       items: validRows.map(({ line }) => ({ productId: line.productId, variantId: line.variantId, quantity: line.quantity })),
@@ -394,7 +395,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                 <label>Recipient name<input required maxLength={160} value={form.name} onChange={(e) => updateField("name", e.target.value)} /></label>
                 <label>Phone number<input required type="tel" maxLength={32} value={form.phone} onChange={(e) => updateField("phone", e.target.value)} /></label>
                 <label>Email (optional)<input type="email" maxLength={254} value={form.email} onChange={(e) => updateField("email", e.target.value)} /></label>
-                <label>Address line 1<input required maxLength={220} value={form.addressLine1} onChange={(e) => updateField("addressLine1", e.target.value)} /></label>
+                <label>{selectedZone?.deliveryChargeBdt === 0 ? "Delivery address (not needed for KUET pickup)" : "Address line 1"}<input required={selectedZone?.deliveryChargeBdt !== 0} maxLength={220} value={form.addressLine1} onChange={(e) => updateField("addressLine1", e.target.value)} placeholder={selectedZone?.deliveryChargeBdt === 0 ? "Pocket Gate, KUET will be used for pickup" : "Street, building or room"} /></label>
                 <label>Address line 2 (optional)<input maxLength={220} value={form.addressLine2} onChange={(e) => updateField("addressLine2", e.target.value)} /></label>
                 <label>Area (optional)<input maxLength={120} value={form.area} onChange={(e) => updateField("area", e.target.value)} /></label>
                 <label>City<input required maxLength={120} value={form.city} onChange={(e) => updateField("city", e.target.value)} /></label>
@@ -464,20 +465,16 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
               </div>
               {!everyItemOrderable ? <p className="form-error">One or more items cannot be checked out online yet. This may mean the selling price is unconfirmed or its inventory record needs reconciliation. Refresh the cart or request a price/availability confirmation from the shop.</p> : null}
               {error ? <p className="form-error" role="alert">{error}</p> : null}
-              <button className="button button-primary" type="submit" disabled={submitting || productsLoading || productsFailed || !everyItemOrderable || !selectedZone || (paymentChoice === "online_payment" && !selectedPaymentMethod)}>
-                {submitting ? "Saving your order…" : hasPreorderItems ? (paymentChoice === "online_payment" ? "Order from Website · pay after restock" : "Order from Website · pre-order") : paymentChoice === "online_payment" ? "Order from Website · continue to payment" : "Order from Website"}
-              </button>
+              <div className="checkout-order-actions">
+                <button className="button button-primary" type="submit" disabled={submitting || productsLoading || productsFailed || !everyItemOrderable || !selectedZone || (paymentChoice === "online_payment" && !selectedPaymentMethod)}>
+                  {submitting ? "Saving your order…" : hasPreorderItems ? (paymentChoice === "online_payment" ? "Order from Website · pay after restock" : "Order from Website · pre-order") : paymentChoice === "online_payment" ? "Order from Website · continue to payment" : "Order from Website"}
+                </button>
+                <Link className="button button-outline" href={cartEnquiryUrl} target="_blank" rel="noopener noreferrer">Order from WhatsApp ↗</Link>
+              </div>
               <p className="checkout-disclaimer">Product prices and delivery charges are recalculated by the server. Pre-order items can be ordered now; the next stock drop is expected in 7–14 days and online payment opens when it arrives. In-stock-only orders can be paid immediately. Online payment references remain pending until the shop verifies the transfer.</p>
             </form>
             </>
         )}
-      </section>
-      <section className="order-channel-section">
-        <div><span className="section-kicker">ORDER YOUR WAY</span><h2>Prefer to order by WhatsApp?</h2><p>Send your cart with product codes, quantities, prices, delivery choice and the customer details entered above. The shop will confirm the request before accepting it.</p></div>
-        <div className="order-channel-actions">
-          <Link className="button button-primary" href="#checkout-section">Order from Website</Link>
-          <Link className="button button-outline" href={cartEnquiryUrl} target="_blank" rel="noopener noreferrer">Order from WhatsApp ↗</Link>
-        </div>
       </section>
     </div>
   );
