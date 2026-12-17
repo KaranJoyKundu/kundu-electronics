@@ -33,7 +33,7 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
   const [orderResult, itemsResult, paymentResult, notificationResult] = await Promise.all([
     admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
     admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
-    admin.from("payment_submissions").select("id").eq("order_id", orderId).eq("status", "pending_verification").order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("payment_submissions").select("id,method,sender_phone,transaction_reference,amount_bdt,status").eq("order_id", orderId).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
     admin.from("order_telegram_notifications").select("telegram_message_id").eq("order_id", orderId).maybeSingle(),
   ]);
 
@@ -42,7 +42,7 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
   }
 
   const order = orderResult.data;
-  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://kundu-electronics.vercel.app";
+  const siteOrigin = "https://kundu.tech";
   const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString();
   const keyboard = buildTelegramOrderKeyboard({
     id: orderId,
@@ -85,6 +85,12 @@ export async function syncTelegramOrderNotification(orderId: string): Promise<{ 
     })),
     adminUrl,
     statusNote: "Order status refreshed from the admin dashboard.",
+    paymentReview: paymentResult.data ? {
+      method: paymentResult.data.method,
+      senderPhone: paymentResult.data.sender_phone,
+      transactionReference: paymentResult.data.transaction_reference,
+      amountBdt: Number(paymentResult.data.amount_bdt),
+    } : null,
   });
 
   const previousMessageId = notificationResult.data?.telegram_message_id ?? null;
