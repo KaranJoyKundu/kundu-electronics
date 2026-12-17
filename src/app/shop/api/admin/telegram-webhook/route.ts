@@ -30,9 +30,9 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        url: `${request.nextUrl.origin}/api/telegram/webhook`,
+        url: "https://kundu.tech/api/telegram/webhook",
         secret_token: secret,
-        allowed_updates: ["callback_query"],
+        allowed_updates: ["message", "callback_query"],
         drop_pending_updates: false,
       }),
       signal: AbortSignal.timeout(8_000),
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     if (!response.ok || !result.ok) {
       return NextResponse.json({ error: result.description ?? "Telegram rejected the webhook configuration." }, { status: 502 });
     }
-    return NextResponse.json({ ok: true, message: "Telegram webhook configured. Order buttons are ready." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, message: "Telegram webhook configured. Owner commands and order buttons are ready." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not reach Telegram to configure the webhook." }, { status: 502 });
   }
