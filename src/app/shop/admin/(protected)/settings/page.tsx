@@ -123,7 +123,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
     </section>
 
     <section className="admin-section">
-      <div className="admin-section-heading"><div><h2>Telegram order notifications</h2><p>Configure the secure callback for this deployment and verify that order updates reach your private Telegram chat.</p></div></div>
+      <div className="admin-section-heading"><div><h2>Telegram order notifications</h2><p>Register Telegram message updates for owner commands and order-button callbacks, then verify that notifications reach your private chat.</p></div></div>
       <article className="admin-editor admin-telegram-settings"><div><strong>Order controls in Telegram</strong><p>Bot token, chat ID and webhook secret stay on the server and are never shown in this console.</p></div><TelegramTestButton /></article>
     </section>
   </section>;
