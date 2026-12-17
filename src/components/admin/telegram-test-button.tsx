@@ -40,7 +40,7 @@ export function TelegramTestButton() {
 
   return <div className="telegram-test-control">
     <div className="admin-inline-form">
-      <button type="button" className="button button-small" disabled={webhookBusy} onClick={() => void configureWebhook()}>{webhookBusy ? "Configuring…" : "Configure order buttons"}</button>
+      <button type="button" className="button button-small" disabled={webhookBusy} onClick={() => void configureWebhook()}>{webhookBusy ? "Configuring…" : "Configure commands + order buttons"}</button>
       <button type="button" className="button button-small button-secondary" disabled={busy} onClick={() => void sendTest()}>{busy ? "Sending test…" : "Send test Telegram message"}</button>
     </div>
     {webhookMessage ? <p role="status" className={webhookFailed ? "admin-result-error" : "admin-result-success"}>{webhookMessage}</p> : null}
