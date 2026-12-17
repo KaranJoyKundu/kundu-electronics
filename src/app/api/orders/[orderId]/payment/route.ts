@@ -3,7 +3,7 @@ import { hashGuestOrderAccessToken, isUuid, parseHmacSecret } from "@/lib/checko
 import { parsePaymentSubmissionBody } from "@/lib/checkout/validation";
 import { consumeRequestRateLimit, isAllowedMutationOrigin, jsonError, readJsonBody } from "@/lib/security/request";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { formatTelegramPaymentReviewMessage, sendTelegramMessage } from "@/lib/orders/telegram";
+import { buildTelegramOrderKeyboard, editTelegramMessage, formatTelegramOrderMessage, sendTelegramMessage } from "@/lib/orders/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,51 +55,87 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError(422, "The payment reference could not be recorded. Check the order status and reference, then try again.");
   }
 
-  // Notify the owner once per submission. Telegram failure never blocks the customer's payment submission.
+  // Keep payment details inside the existing order notification. Never create a second payment-only alert.
   const telegramToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const telegramChatId = process.env.TELEGRAM_CHAT_ID?.trim();
   if (telegramToken && telegramChatId) {
-    const { data: inserted, error: ledgerError } = await admin.from("payment_telegram_notifications")
-      .insert({ submission_id: submissionId, status: "sending" })
-      .select("submission_id").maybeSingle();
-    let claimed = Boolean(inserted);
-    if (!claimed && ledgerError?.code === "23505") {
-      const { data: retry } = await admin.from("payment_telegram_notifications")
-        .update({ status: "sending", failure_code: null, updated_at: new Date().toISOString() })
-        .eq("submission_id", submissionId).eq("status", "failed")
-        .select("submission_id").maybeSingle();
-      claimed = Boolean(retry);
-    }
-    if (claimed) {
-      const [orderDetails, paymentDetails] = await Promise.all([
-        admin.from("orders").select("order_number").eq("id", orderId).maybeSingle(),
-        admin.from("payment_submissions").select("method,sender_phone,transaction_reference,amount_bdt")
-          .eq("id", submissionId).maybeSingle(),
-      ]);
-      if (orderDetails.data && paymentDetails.data) {
-        const message = formatTelegramPaymentReviewMessage({
-          orderNumber: orderDetails.data.order_number,
-          method: paymentDetails.data.method,
-          senderPhone: paymentDetails.data.sender_phone,
-          transactionReference: paymentDetails.data.transaction_reference,
-          amountBdt: Number(paymentDetails.data.amount_bdt),
-        });
-        const result = await sendTelegramMessage(telegramToken, telegramChatId, message, {
-          inline_keyboard: [[
-            { text: "✅ Verify payment", callback_data: `pay_yes:${submissionId}` },
-            { text: "✖ Reject payment", callback_data: `pay_no:${submissionId}` },
-          ]],
-        });
-        await admin.from("payment_telegram_notifications").update({
-          status: result.ok ? "sent" : "failed",
-          failure_code: result.failureCode ?? null,
-          updated_at: new Date().toISOString(),
-        }).eq("submission_id", submissionId);
+    const [orderResult, itemsResult, paymentResult, notificationResult] = await Promise.all([
+      admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
+      admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
+      admin.from("payment_submissions").select("id,method,sender_phone,transaction_reference,amount_bdt").eq("id", submissionId).maybeSingle(),
+      admin.from("order_telegram_notifications").select("telegram_message_id").eq("order_id", orderId).maybeSingle(),
+    ]);
+    if (orderResult.data && !orderResult.error && !itemsResult.error && paymentResult.data) {
+      const current = orderResult.data;
+      const siteOrigin = "https://kundu.tech";
+      const adminUrl = new URL(`/admin/orders?order=${orderId}#order-details-${orderId}`, siteOrigin).toString();
+      const message = formatTelegramOrderMessage({
+        orderNumber: current.order_number,
+        customerName: current.customer_name,
+        customerPhone: current.customer_phone,
+        customerEmail: current.customer_email,
+        addressLine: current.delivery_address_line_1,
+        area: current.delivery_area,
+        city: current.delivery_city,
+        deliveryZone: current.delivery_zone_name_snapshot,
+        paymentPreference: current.payment_preference,
+        orderStatus: current.order_status,
+        stockStatus: current.stock_status,
+        paymentStatus: current.payment_status,
+        fulfilmentStatus: current.fulfilment_status,
+        subtotalBdt: Number(current.subtotal_bdt),
+        deliveryBdt: Number(current.delivery_charge_bdt),
+        totalBdt: Number(current.total_bdt),
+        createdAt: new Date(current.created_at).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" }),
+        items: (itemsResult.data ?? []).map((item) => ({
+          name: item.product_name_snapshot,
+          variant: item.variant_name_snapshot,
+          sku: item.sku_snapshot,
+          quantity: Number(item.quantity),
+          lineTotalBdt: Number(item.line_total_bdt),
+        })),
+        adminUrl,
+        statusNote: "Customer submitted a payment reference. Verify it in the receiving wallet before approval.",
+        paymentReview: {
+          method: paymentResult.data.method,
+          senderPhone: paymentResult.data.sender_phone,
+          transactionReference: paymentResult.data.transaction_reference,
+          amountBdt: Number(paymentResult.data.amount_bdt),
+        },
+      });
+      const keyboard = buildTelegramOrderKeyboard({
+        id: orderId,
+        orderStatus: current.order_status,
+        stockStatus: current.stock_status,
+        paymentStatus: current.payment_status,
+        paymentPreference: current.payment_preference,
+        fulfilmentStatus: current.fulfilment_status,
+        paymentSubmissionId: paymentResult.data.id,
+        adminUrl,
+        customerPhone: current.customer_phone,
+        orderNumber: current.order_number,
+      });
+      const existingMessageId = Number(notificationResult.data?.telegram_message_id ?? 0);
+      let messageId = existingMessageId > 0 ? existingMessageId : null;
+      let sentOrUpdated = false;
+      if (messageId) {
+        const edited = await editTelegramMessage(telegramToken, telegramChatId, messageId, message, keyboard);
+        sentOrUpdated = edited.ok;
       } else {
-        await admin.from("payment_telegram_notifications").update({
-          status: "failed", failure_code: "payment-details-unavailable", updated_at: new Date().toISOString(),
-        }).eq("submission_id", submissionId);
+        const sent = await sendTelegramMessage(telegramToken, telegramChatId, message, keyboard);
+        sentOrUpdated = sent.ok && typeof sent.messageId === "number" && sent.messageId > 0;
+        messageId = sentOrUpdated ? sent.messageId ?? null : null;
       }
+      if (sentOrUpdated && messageId) {
+        await admin.from("order_telegram_notifications").upsert({
+          order_id: orderId, status: "sent", sent_at: new Date().toISOString(),
+          telegram_message_id: messageId, failure_code: null, updated_at: new Date().toISOString(),
+        }, { onConflict: "order_id" });
+      } else {
+        console.error("Payment reference was saved, but the consolidated Telegram order message could not be updated.", { orderId });
+      }
+    } else {
+      console.error("Payment reference was saved, but the order notification snapshot could not be loaded.", { orderId });
     }
   }
 
