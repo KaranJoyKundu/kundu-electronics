@@ -1919,3 +1919,24 @@ img, video, canvas, svg { max-width: 100%; }
   .shop-site .order-channel-actions { display: grid; grid-template-columns: 1fr; }
   .shop-site .support-cards { grid-template-columns: 1fr; }
 }
+
+
+/* Order tracking: clear, calm progress hierarchy for customers. */
+.shop-site .order-progress-panel { margin: 22px 0; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-alt); }
+.shop-site .order-progress-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+.shop-site .order-progress-heading strong { font-size:14px; }
+.shop-site .order-progress-heading span { color:var(--brand); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+.shop-site .order-progress { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:0; margin:0; list-style:none; }
+.shop-site .order-progress li { display:grid; justify-items:center; align-content:start; gap:8px; min-width:0; color:var(--muted); text-align:center; font-size:10px; line-height:1.4; }
+.shop-site .order-progress-dot { width:28px; height:28px; display:grid; place-items:center; border:1px solid var(--line-dark); border-radius:50%; background:var(--surface); color:var(--muted); font-size:10px; font-weight:800; }
+.shop-site .order-progress li.is-complete { color:var(--ink-soft); }
+.shop-site .order-progress li.is-complete .order-progress-dot { background:#e5f2e8; border-color:#8eb99a; color:#24613b; }
+.shop-site .order-progress li.is-current { color:var(--ink); font-weight:800; }
+.shop-site .order-progress li.is-current .order-progress-dot { background:var(--brand); border-color:var(--brand); color:#fff; }
+.shop-site .order-progress-panel > p { margin:14px 0 0; color:var(--muted); font-size:11px; line-height:1.6; }
+.shop-site .order-cancelled-state { display:grid; gap:5px; margin:20px 0; padding:18px; border:1px solid #d9a6a0; border-radius:10px; background:#fff1ef; color:#813b34; }
+.shop-site .order-cancelled-state span { font-size:12px; }
+@media (max-width: 700px) {
+  .shop-site .order-progress { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:16px; }
+  .shop-site .order-progress-heading { align-items:flex-start; flex-direction:column; }
+}
