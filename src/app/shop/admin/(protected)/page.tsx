@@ -16,18 +16,19 @@ export default async function AdminDashboardPage() {
     return <section className="simple-page"><h1>Database not configured</h1><p>Connect Supabase and apply the reviewed migrations to enable store administration.</p></section>;
   }
 
-  const [products, orders, stockQueue, paymentQueue, activeOrders, feedbackQueue, recent] = await Promise.all([
+  const [products, orders, stockQueue, paymentQueue, activeOrders, completedOrders, feedbackQueue, recent] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "pending_stock_confirmation"),
     supabase.from("payment_submissions").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "confirmed"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "confirmed").eq("fulfilment_status", "delivered"),
     principal.role === "admin" ? supabase.from("customer_feedback").select("id", { count: "exact", head: true }).eq("status", "new") : Promise.resolve({count:0,error:null}),
     supabase.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,fulfilment_status,created_at")
       .order("created_at", { ascending: false }).limit(8),
   ]);
 
-  const error = products.error ?? orders.error ?? stockQueue.error ?? paymentQueue.error ?? activeOrders.error ?? feedbackQueue.error ?? recent.error;
+  const error = products.error ?? orders.error ?? stockQueue.error ?? paymentQueue.error ?? activeOrders.error ?? completedOrders.error ?? feedbackQueue.error ?? recent.error;
   if (error) {
     return <section className="simple-page">
       <span className="section-kicker">OWNER DASHBOARD</span>
@@ -47,7 +48,7 @@ export default async function AdminDashboardPage() {
       <article><strong>All orders</strong><span>{orders.count ?? 0}</span><Link href="/shop/admin/orders">Open orders →</Link></article>
       <article><strong>Stock confirmations</strong><span>{stockQueue.count ?? 0}</span><Link href="/shop/admin/orders">Review stock queue →</Link></article>
       <article><strong>Payments to verify</strong><span>{paymentQueue.count ?? 0}</span><Link href="/shop/admin/payments">Verify payments →</Link></article>
-      <article><strong>Confirmed orders</strong><span>{activeOrders.count ?? 0}</span><Link href="/shop/admin/orders">Manage delivery →</Link></article>
+      <article><strong>Confirmed orders</strong><span>{activeOrders.count ?? 0}</span><Link href="/shop/admin/orders">Manage delivery →</Link></article>\n      <article><strong>Completed orders</strong><span>{completedOrders.count ?? 0}</span><Link href="/shop/admin/orders">View completed →</Link></article>
       {principal.role === "admin" ? <article><strong>New feedback</strong><span>{feedbackQueue.count ?? 0}</span><Link href="/shop/admin/feedback">Open feedback inbox →</Link></article> : null}
     </div>
     <div className="admin-settings-grid">
