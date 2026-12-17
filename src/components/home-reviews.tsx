@@ -2,13 +2,13 @@ import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type PublicReview = { id: string; reviewer_display_name: string | null; rating: number; review_text: string | null; created_at: string };
-type PublicStats = { completedOrders: number; customers: number; verifiedReviews: number };
+type PublicStats = { ordersPlaced: number; completedOrders: number; customers: number; verifiedReviews: number };
 
 export async function HomeReviews() {
   const supabase = await createServerSupabaseClient();
 
   let reviews: PublicReview[] = [];
-  let stats: PublicStats = { completedOrders: 0, customers: 0, verifiedReviews: 0 };
+  let stats: PublicStats = { ordersPlaced: 0, completedOrders: 0, customers: 0, verifiedReviews: 0 };
 
   if (supabase) {
     const [statsResult, reviewsResult] = await Promise.all([
@@ -32,7 +32,7 @@ export async function HomeReviews() {
           <Link href="/shop/products" className="underlined-link">Shop components ↗</Link>
         </div>
         <div className="reviews-stats-grid home-business-stats" aria-label="Kundu Electronics first-year cumulative business statistics">
-          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
+          <article><span>ORDERS PLACED · YEAR ONE</span><strong>{stats.ordersPlaced.toLocaleString("en-BD")}</strong></article>\n          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
           <article><span>CUSTOMERS · YEAR ONE</span><strong>{stats.customers.toLocaleString("en-BD")}</strong></article>
           <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong>{stats.verifiedReviews.toLocaleString("en-BD")}</strong></article>
           <article><span>PROJECTS BUILT</span><strong>23</strong></article>
