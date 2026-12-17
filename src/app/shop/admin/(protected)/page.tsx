@@ -18,7 +18,7 @@ export default async function AdminDashboardPage() {
 
   const [products, orders, stockQueue, paymentQueue, activeOrders, completedOrders, feedbackQueue, recent] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
-    supabase.from("orders").select("id", { count: "exact", head: true }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).neq("order_status", "cancelled"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "pending_stock_confirmation"),
     supabase.from("payment_submissions").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("order_status", "confirmed"),
@@ -45,7 +45,7 @@ export default async function AdminDashboardPage() {
     </div>
     <div className="support-cards admin-metrics">
       <article><strong>Products</strong><span>{products.count ?? 0}</span><Link href="/shop/admin/products">Manage catalogue →</Link></article>
-      <article><strong>All orders</strong><span>{orders.count ?? 0}</span><Link href="/shop/admin/orders">Open orders →</Link></article>
+      <article><strong>Orders placed</strong><span>{orders.count ?? 0}</span><Link href="/shop/admin/orders">Open orders →</Link></article>
       <article><strong>Stock confirmations</strong><span>{stockQueue.count ?? 0}</span><Link href="/shop/admin/orders">Review stock queue →</Link></article>
       <article><strong>Payments to verify</strong><span>{paymentQueue.count ?? 0}</span><Link href="/shop/admin/payments">Verify payments →</Link></article>
       <article><strong>Confirmed orders</strong><span>{activeOrders.count ?? 0}</span><Link href="/shop/admin/orders">Manage delivery →</Link></article>\n      <article><strong>Completed orders</strong><span>{completedOrders.count ?? 0}</span><Link href="/shop/admin/orders">View completed →</Link></article>
