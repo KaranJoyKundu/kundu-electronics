@@ -8,16 +8,7 @@ export async function HomeContactSection() {
   const paymentLabel = ["Cash on delivery", ...paymentNames].join(", ");
 
   return (
-    <section className="home-contact-band" aria-label="Pickup, payment and contact information">
-      <div className="home-service-strip">
-        <div className="container home-service-grid">
-          <div><strong>Pickup</strong><span>Pocket Gate, KUET, Khulna</span></div>
-          <div><strong>Opening hours</strong><span>{business.contact.openingHours}</span></div>
-          <div><strong>Payment</strong><span>{paymentLabel}</span></div>
-          <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>
-          <div><strong>At delivery</strong><span>Check your order before accepting it</span></div>
-        </div>
-      </div>
+    <section className="home-contact-band" aria-label="Contact and store information">
       <div className="container home-contact-cta">
         <div className="home-contact-copy">
           <h2>Looking for a part?</h2>
@@ -31,6 +22,15 @@ export async function HomeContactSection() {
           <a href={"tel:" + business.contact.publicPhone}>{business.contact.publicPhoneDisplay}</a>
           <span>{business.contact.publicAddress}</span>
           <a href={"mailto:" + business.contact.publicEmail}>{business.contact.publicEmail}</a>
+        </div>
+      </div>
+      <div className="home-service-strip">
+        <div className="container home-service-grid">
+          <div><strong>Pickup</strong><span>Pocket Gate, KUET, Khulna</span></div>
+          <div><strong>Opening hours</strong><span>{business.contact.openingHours}</span></div>
+          <div><strong>Payment</strong><span>{paymentLabel}</span></div>
+          <div><strong>Delivery</strong><span>Khulna-area delivery options shown at checkout</span></div>
+          <div><strong>At delivery</strong><span>Check your order before accepting</span></div>
         </div>
       </div>
     </section>
