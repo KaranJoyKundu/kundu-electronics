@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
   if (!isUuid(order.order_id)) return jsonError(500, "The order could not be confirmed.");
 
   // Next's after() runs after the response, so Telegram latency/failure never blocks checkout.
-  after(() => notifyTelegramOrder(admin, order.order_id, request.nextUrl.origin));
+  after(() => notifyTelegramOrder(admin, order.order_id, "https://kundu.tech"));
 
   const response = NextResponse.json({
     orderId: order.order_id,
