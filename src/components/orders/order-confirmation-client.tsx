@@ -179,7 +179,7 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
         <div className="cart-summary-total"><span>Subtotal</span><strong>{formatPriceBdt(order.subtotalBdt)}</strong></div>
         <div className="cart-summary-total"><span>Delivery</span><strong>{formatPriceBdt(order.deliveryChargeBdt)}</strong></div>
         <div className="cart-summary-total"><span>Order total</span><strong>{formatPriceBdt(order.totalBdt)}</strong></div>
-        <button className="text-button" type="button" onClick={() => void refreshOrder()}>Refresh order status</button>
+        <button className="text-button" type="button" onClick={() => window.location.reload()}>Refresh page</button>
       </section>
 
       {order.orderStatus === "pending_stock_confirmation" ? (
