@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { SearchIcon, ArrowRightIcon } from "@/components/icons";
 import { parseSearchSuggestions, type SearchSuggestion } from "@/lib/catalog/response";
+import { business } from "@/config/business";
 
 type Suggestion = SearchSuggestion;
 type SearchResult = { query: string; suggestions: Suggestion[] };
@@ -71,10 +72,10 @@ export function SearchBox() {
     } else if (event.key === "Enter" && activeIndex >= 0) {
       event.preventDefault();
       if (activeIndex === allResultsIndex) {
-        router.push(`/shop?query=${encodeURIComponent(normalizedQuery)}`);
+        router.push(`/shop/products?query=${encodeURIComponent(normalizedQuery)}`);
       } else {
         const selected = suggestions[activeIndex];
-        if (selected) router.push(`/products/${selected.slug}`);
+        if (selected) router.push(`/shop/products/${selected.slug}`);
       }
       setOpen(false);
     }
@@ -82,7 +83,7 @@ export function SearchBox() {
 
   return (
     <div className="search-wrap">
-      <form action="/shop" role="search" className="search-form" onSubmit={() => setOpen(false)}>
+      <form action="/shop/products" role="search" className="search-form" onSubmit={() => setOpen(false)}>
         <SearchIcon className="search-icon" />
         <input
           aria-label="Search products"
@@ -128,13 +129,13 @@ export function SearchBox() {
                 className="view-results"
                 role="option"
                 aria-selected={activeIndex === allResultsIndex}
-                href={`/shop?query=${encodeURIComponent(query)}`}
+                href={`/shop/products?query=${encodeURIComponent(normalizedQuery)}`}
                 onMouseEnter={() => setActiveIndex(allResultsIndex)}
                 onMouseDown={() => setOpen(false)}
               >View all results <ArrowRightIcon /></Link>
             </>
           ) : (
-            <div className="search-empty" role="status"><strong>No matching products yet</strong><span>The catalogue may not contain a published match for this search.</span></div>
+            <div className="search-empty" role="status"><strong>No matching products yet</strong><span>The catalogue may not contain a published match for this search.</span><Link className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Kundu Electronics, I couldn't find this component: " + normalizedQuery + ". Can you help me find it?")} target="_blank" rel="noopener noreferrer" onMouseDown={() => setOpen(false)}>Ask on WhatsApp ↗</Link></div>
           )}
         </div>
       )}
