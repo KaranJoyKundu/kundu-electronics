@@ -165,14 +165,14 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
   return (
     <div className="account-dashboard">
       <div className="account-dashboard-intro">
-        <div><span className="section-kicker">YOUR CUSTOMER SPACE</span><h2>Account overview</h2><p>Your details, delivery addresses and every order , together in one place.</p></div>
+        <div><span className="section-kicker">YOUR ACCOUNT</span><h2>Your account</h2><p>Manage your contact details, delivery addresses and orders.</p></div>
         <div className="account-member-chip"><span className="account-member-dot" /> Signed in as <strong>{email}</strong></div>
       </div>
       {error && <div className="account-alert" role="alert"><span>{error}</span><button type="button" onClick={() => void load()}>Try again</button></div>}
       {notice && <p className="account-notice" role="status">{notice}</p>}
       <div className="account-profile-grid">
         <section className="account-panel account-profile-card">
-          <div className="account-panel-heading"><div><span className="account-overline">PERSONAL DETAILS</span><h2>Your profile</h2></div><span className="account-panel-icon">01</span></div>
+          <div className="account-panel-heading"><div><span className="account-overline">PERSONAL DETAILS</span><h2>Your profile</h2></div><span className="account-panel-icon">PROFILE</span></div>
           <div className="account-profile-identity">
             <div className="account-avatar">{avatarUrl ? <img src={avatarUrl} alt="Your profile" /> : <span>{(name.trim() || email).slice(0, 1).toUpperCase()}</span>}</div>
             <div><strong>{name || "Add your name"}</strong><span>{email}</span></div>
@@ -187,7 +187,7 @@ export function AccountProfileClient({ userId, email }: { userId: string; email:
         </section>
         <div className="account-summary-column">
           <section className="account-stat-card"><span className="account-overline">IN PROGRESS</span><strong>{currentOrders.length.toString().padStart(2, "0")}</strong><p>Current orders</p><a href="#account-current-orders">View order status ↗</a></section>
-          <section className="account-stat-card account-stat-card-soft"><span className="account-overline">SAVED FOR LATER</span><strong>{addresses.length.toString().padStart(2, "0")}</strong><p>Delivery addresses</p><a href="#account-addresses">Manage addresses ↗</a></section>
+          <section className="account-stat-card account-stat-card-soft"><span className="account-overline">SAVED ADDRESSES</span><strong>{addresses.length.toString().padStart(2, "0")}</strong><p>Delivery addresses</p><a href="#account-addresses">Manage addresses ↗</a></section>
           <section className="account-help-card"><span className="account-overline">NEED A HAND?</span><h3>We’re here to help.</h3><p>Questions about an order or a component? Get in touch with Kundu Electronics.</p><a href="/shop/support">Visit support ↗</a></section>
         </div>
       </div>
