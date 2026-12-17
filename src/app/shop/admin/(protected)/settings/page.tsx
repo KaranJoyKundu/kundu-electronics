@@ -92,7 +92,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
     </section>
 
     <section className="admin-section">
-      <div className="admin-section-heading"><div><h2>Delivery zones</h2><p>Standard delivery: 12–24 hours, ৳0. Fast delivery: 1–2 hours, ৳50. Estimates depend on address, stock and shop confirmation.</p></div></div>
+      <div className="admin-section-heading"><div><h2>Delivery zones</h2><p>KUET pickup is free at Pocket Gate. KUET home delivery is ৳50 for addresses inside KUET; the shop confirms address and availability.</p></div></div>
       <details className="admin-editor admin-add-zone"><summary>+ Add delivery zone</summary><form action={updateDeliveryZone} className="admin-form-grid">
         <label>Zone code<input name="code" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="khulna-city" /></label>
         <label>Zone name<input name="name" required maxLength={120} placeholder="Khulna city" /></label>
