@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 type TelegramCallbackUpdate = {
+  message?: { text?: string; from?: { id?: number }; chat?: { id?: number } };
   callback_query?: {
     id?: string;
     data?: string;
@@ -49,7 +50,9 @@ async function telegramCall(token: string, method: string, payload: Record<strin
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(6_000),
     });
-    return response.ok;
+    if (!response.ok) return false;
+    const result = await response.json() as { ok?: boolean };
+    return result.ok === true;
   } catch {
     return false;
   }
@@ -65,7 +68,7 @@ function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?:
     return order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery"
       && order.payment_status === "not_submitted";
   }
-  if (action === "pay_yes" || action === "pay_force_yes") return paymentStatus === "verified";
+  if (action === "pay_yes") return paymentStatus === "verified";
   if (action === "pay_no") return paymentStatus === "rejected";
   if (action.startsWith("ful_")) return order.fulfilment_status === action.slice(4);
   if (action === "cod_paid") {
@@ -95,9 +98,7 @@ function actionIsStale(action: string, order: OrderState, paymentStatus?: string
   }
   if ((action === "pay_yes" || action === "pay_no")
     && (paymentStatus !== "pending_verification" || order.order_status !== "awaiting_payment")) return true;
-  if (action === "pay_force_yes"
-    && (paymentStatus !== "pending_verification" || !["awaiting_payment", "confirmed"].includes(order.order_status))) return true;
-  if (action === "stk_yes" || action === "stk_no") {
+    if (action === "stk_yes" || action === "stk_no") {
     return order.order_status !== "pending_stock_confirmation" || order.stock_status !== "pending_confirmation";
   }
   if (action === "cod_paid") {
@@ -132,6 +133,112 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  const incoming = update.message;
+  if (incoming?.text?.trim().startsWith("/")) {
+    const ownerMessage = String(incoming.from?.id ?? "") === chatId
+      && String(incoming.chat?.id ?? "") === chatId;
+    if (!ownerMessage) {
+      await telegramCall(token, "sendMessage", { chat_id: chatId, text: "This command centre is restricted to the store owner." });
+      return NextResponse.json({ ok: true });
+    }
+    const [rawCommand, ...args] = incoming.text.trim().split(/\s+/);
+    const command = (rawCommand ?? "").split("@")[0].toLowerCase();
+    const admin = createAdminSupabaseClient();
+    const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+    const link = (path: string) => new URL(path, origin).toString();
+    let responseText = "";
+    if (command === "/start" || command === "/help") {
+      responseText = [
+        "KUNDU ELECTRONICS · OWNER COMMAND CENTRE",
+        "",
+        "/dashboard or /refresh — store overview",
+        "/stats — order totals",
+        "/orders — latest orders",
+        "/pending — orders needing attention",
+        "/order ORDER_NUMBER — one order summary",
+        "/reviews — latest customer reviews",
+        "/products — open product management",
+        "/inventory — open inventory management",
+        "/support — open customer feedback",\n        "/settings — open store settings",\n        "/website — open the public storefront",
+        "",
+        "Administrative links require your existing website admin sign-in."
+      ].join("\n");
+    } else if (!admin) {
+      responseText = "Store data is temporarily unavailable. Try again later.";
+    } else if (command === "/dashboard" || command === "/refresh" || command === "/stats") {
+      const [all, delivered, pending] = await Promise.all([
+        admin.from("orders").select("id", { count: "exact", head: true }),
+        admin.from("orders").select("id", { count: "exact", head: true }).eq("fulfilment_status", "delivered"),
+        admin.from("orders").select("id", { count: "exact", head: true }).in("order_status", ["awaiting_payment", "pending_stock_confirmation"]),
+      ]);
+      responseText = [
+        "KUNDU ELECTRONICS · STORE OVERVIEW",
+        "",
+        "Orders placed: " + (all.count ?? "Unavailable"),
+        "Orders completed: " + (delivered.count ?? "Unavailable"),
+        "Orders requiring attention: " + (pending.count ?? "Unavailable"),
+        "",
+        "Admin dashboard: " + link("/shop/admin"),
+        "Orders: " + link("/shop/admin/orders"),
+        "Reviews: " + link("/shop/admin/reviews"),
+      ].join("\n");
+    } else if (command === "/orders" || command === "/pending") {
+      let query = admin.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,created_at").order("created_at", { ascending: false }).limit(10);
+      if (command === "/pending") query = query.in("order_status", ["awaiting_payment", "pending_stock_confirmation"]);
+      const { data, error } = await query;
+      responseText = error ? "Could not load orders right now." : [
+        command === "/pending" ? "ORDERS NEEDING ATTENTION" : "LATEST ORDERS",
+        "",
+        ...(data ?? []).map((order) => [
+          order.order_number + " · " + order.customer_name,
+          "৳" + Number(order.total_bdt).toLocaleString("en-BD") + " · " + order.order_status.replaceAll("_", " "),
+          "Payment: " + order.payment_status.replaceAll("_", " "),
+          link("/shop/admin/orders?order=" + order.id),
+        ].join("\n")),
+        "",
+        "Open all orders: " + link("/shop/admin/orders"),
+      ].join("\n");
+    } else if (command === "/order") {
+      const orderNumber = (args[0] ?? "").trim();
+      if (!orderNumber || orderNumber.length > 80) responseText = "Usage: /order ORDER_NUMBER";
+      else {
+        const { data, error } = await admin.from("orders").select("id,order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("order_number", orderNumber).maybeSingle();
+        responseText = error || !data ? "Order not found. Use its exact order number." : [
+          "ORDER " + data.order_number,
+          "Customer: " + data.customer_name,
+          "Phone: " + data.customer_phone,
+          "Email: " + (data.customer_email ?? "Not provided"),
+          "Address: " + [data.delivery_address_line_1, data.delivery_area, data.delivery_city].filter(Boolean).join(", "),
+          "Total: ৳" + Number(data.total_bdt).toLocaleString("en-BD"),
+          "Order: " + data.order_status,
+          "Stock: " + data.stock_status,
+          "Payment: " + data.payment_status,
+          "Fulfilment: " + data.fulfilment_status,
+          "Admin: " + link("/shop/admin/orders?order=" + data.id),
+        ].join("\n");
+      }
+    } else if (command === "/reviews") {
+      const { data, error } = await admin.from("customer_reviews").select("rating,review_text,status,created_at").order("created_at", { ascending: false }).limit(8);
+      responseText = error ? "Could not load reviews right now." : [
+        "LATEST CUSTOMER REVIEWS",
+        "",
+        ...(data ?? []).map((review) => "★".repeat(Math.max(0, Math.min(5, Number(review.rating)))) + " · " + (review.status ?? "unknown") + "\n" + (review.review_text ?? "No written comment")),
+        "",
+        "Manage reviews: " + link("/shop/admin/reviews"),
+      ].join("\n");
+    } else if (command === "/products") {
+      responseText = "PRODUCT MANAGEMENT\n" + link("/shop/admin/products");
+    } else if (command === "/inventory") {
+      responseText = "INVENTORY MANAGEMENT\n" + link("/shop/admin/inventory");
+    } else if (command === "/support") {
+      responseText = "CUSTOMER FEEDBACK & SUPPORT\n" + link("/shop/admin/feedback");
+    } else {
+      responseText = "Unknown command. Send /help to see available commands.";
+    }
+    await telegramCall(token, "sendMessage", { chat_id: chatId, text: responseText, disable_web_page_preview: true });
+    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   const callback = update.callback_query;
   if (!callback?.id || !callback.data) return NextResponse.json({ ok: true });
   if (String(callback.from?.id ?? "") !== chatId || String(callback.message?.chat?.id ?? "") !== chatId) {
@@ -141,7 +248,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_force_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
   if (!match) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
     return NextResponse.json({ ok: true });
@@ -190,7 +297,7 @@ export async function POST(request: NextRequest) {
 
   let associatedOrderId: string | null = null;
   let paymentSubmissionStatus: string | null = null;
-  if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
+  if (action === "pay_yes" || action === "pay_no") {
     const { data: paymentSubmission } = await admin.from("payment_submissions")
       .select("order_id,status").eq("id", id).maybeSingle();
     associatedOrderId = paymentSubmission?.order_id ?? null;
@@ -224,11 +331,6 @@ export async function POST(request: NextRequest) {
       ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
         p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
       }));
-    } else if (action === "pay_force_yes") {
-      ({ error } = await admin.rpc("verify_manual_payment_from_telegram_override", {
-        p_submission_id: id,
-        p_note: "Payment explicitly approved by owner using Telegram override.",
-      }));
     } else if (action === "pay_yes" || action === "pay_no") {
       ({ error } = await admin.rpc("verify_manual_payment", {
         p_submission_id: id,
@@ -258,7 +360,7 @@ export async function POST(request: NextRequest) {
         .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
         .eq("id", orderId).maybeSingle();
       let afterPaymentStatus = paymentSubmissionStatus;
-      if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
+      if (action === "pay_yes" || action === "pay_no") {
         const { data: paymentAfter } = await admin.from("payment_submissions")
           .select("status").eq("id", id).maybeSingle();
         afterPaymentStatus = paymentAfter?.status ?? null;
@@ -274,7 +376,7 @@ export async function POST(request: NextRequest) {
   const [orderResult, itemsResult, paymentResult] = await Promise.all([
     admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
     admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
-    admin.from("payment_submissions").select("id").eq("order_id", orderId).eq("status", "pending_verification").order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("payment_submissions").select("id,method,sender_phone,transaction_reference,amount_bdt,status").eq("order_id", orderId).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (orderResult.error || !orderResult.data || itemsResult.error) {
     await telegramCall(token, "answerCallbackQuery", {
@@ -302,7 +404,6 @@ export async function POST(request: NextRequest) {
     stk_no: "Order marked as unfulfillable and reserved stock released.",
     cod: "Cash-on-delivery order accepted. The next delivery action is available.",
     pay_yes: "Payment verified against the receiving wallet.",
-    pay_force_yes: "Payment approved using the owner override. The order is confirmed.",
     pay_no: "Payment submission rejected.",
     ful_processing: "Fulfilment moved to processing.",
     ful_packed: "Order marked packed.",
@@ -361,6 +462,12 @@ export async function POST(request: NextRequest) {
     })),
     adminUrl,
     statusNote,
+    paymentReview: paymentResult.data ? {
+      method: paymentResult.data.method,
+      senderPhone: paymentResult.data.sender_phone,
+      transactionReference: paymentResult.data.transaction_reference,
+      amountBdt: Number(paymentResult.data.amount_bdt),
+    } : null,
   });
 
   let currentMessageId = messageId ?? null;
