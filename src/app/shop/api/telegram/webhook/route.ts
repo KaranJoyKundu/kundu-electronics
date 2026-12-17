@@ -96,9 +96,7 @@ function actionIsStale(action: string, order: OrderState, paymentStatus?: string
   }
   if ((action === "pay_yes" || action === "pay_no")
     && (paymentStatus !== "pending_verification" || order.order_status !== "awaiting_payment")) return true;
-  if (action === "pay_force_yes"
-    && (paymentStatus !== "pending_verification" || !["awaiting_payment", "confirmed"].includes(order.order_status))) return true;
-  if (action === "stk_yes" || action === "stk_no") {
+    if (action === "stk_yes" || action === "stk_no") {
     return order.order_status !== "pending_stock_confirmation" || order.stock_status !== "pending_confirmation";
   }
   if (action === "cod_paid") {
@@ -248,7 +246,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_force_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
+  const match = /^(ack|stk_yes|stk_no|cod|pay_yes|pay_no|ful_processing|ful_packed|ful_shipped|ful_delivered|cod_paid|cancel_prompt|cancel_yes|cancel_no):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(callback.data);
   if (!match) {
     await telegramCall(token, "answerCallbackQuery", { callback_query_id: callback.id, text: "Unknown or expired action." });
     return NextResponse.json({ ok: true });
@@ -297,7 +295,7 @@ export async function POST(request: NextRequest) {
 
   let associatedOrderId: string | null = null;
   let paymentSubmissionStatus: string | null = null;
-  if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
+  if (action === "pay_yes" || action === "pay_no") {
     const { data: paymentSubmission } = await admin.from("payment_submissions")
       .select("order_id,status").eq("id", id).maybeSingle();
     associatedOrderId = paymentSubmission?.order_id ?? null;
@@ -331,11 +329,6 @@ export async function POST(request: NextRequest) {
       ({ error } = await admin.rpc("confirm_cash_on_delivery_order", {
         p_order_id: id, p_note: "COD order accepted by owner via Telegram.",
       }));
-    } else if (action === "pay_force_yes") {
-      ({ error } = await admin.rpc("verify_manual_payment_from_telegram_override", {
-        p_submission_id: id,
-        p_note: "Payment explicitly approved by owner using Telegram override.",
-      }));
     } else if (action === "pay_yes" || action === "pay_no") {
       ({ error } = await admin.rpc("verify_manual_payment", {
         p_submission_id: id,
@@ -365,7 +358,7 @@ export async function POST(request: NextRequest) {
         .select("order_status,stock_status,payment_status,payment_preference,fulfilment_status")
         .eq("id", orderId).maybeSingle();
       let afterPaymentStatus = paymentSubmissionStatus;
-      if (action === "pay_yes" || action === "pay_force_yes" || action === "pay_no") {
+      if (action === "pay_yes" || action === "pay_no") {
         const { data: paymentAfter } = await admin.from("payment_submissions")
           .select("status").eq("id", id).maybeSingle();
         afterPaymentStatus = paymentAfter?.status ?? null;
@@ -381,7 +374,7 @@ export async function POST(request: NextRequest) {
   const [orderResult, itemsResult, paymentResult] = await Promise.all([
     admin.from("orders").select("order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,delivery_zone_name_snapshot,payment_preference,subtotal_bdt,delivery_charge_bdt,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("id", orderId).maybeSingle(),
     admin.from("order_items").select("sku_snapshot,product_name_snapshot,variant_name_snapshot,quantity,line_total_bdt").eq("order_id", orderId),
-    admin.from("payment_submissions").select("id").eq("order_id", orderId).eq("status", "pending_verification").order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("payment_submissions").select("id,method,sender_phone,transaction_reference,amount_bdt,status").eq("order_id", orderId).order("submitted_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (orderResult.error || !orderResult.data || itemsResult.error) {
     await telegramCall(token, "answerCallbackQuery", {
@@ -409,7 +402,6 @@ export async function POST(request: NextRequest) {
     stk_no: "Order marked as unfulfillable and reserved stock released.",
     cod: "Cash-on-delivery order accepted. The next delivery action is available.",
     pay_yes: "Payment verified against the receiving wallet.",
-    pay_force_yes: "Payment approved using the owner override. The order is confirmed.",
     pay_no: "Payment submission rejected.",
     ful_processing: "Fulfilment moved to processing.",
     ful_packed: "Order marked packed.",
@@ -468,6 +460,12 @@ export async function POST(request: NextRequest) {
     })),
     adminUrl,
     statusNote,
+    paymentReview: paymentResult.data ? {
+      method: paymentResult.data.method,
+      senderPhone: paymentResult.data.sender_phone,
+      transactionReference: paymentResult.data.transaction_reference,
+      amountBdt: Number(paymentResult.data.amount_bdt),
+    } : null,
   });
 
   let currentMessageId = messageId ?? null;
