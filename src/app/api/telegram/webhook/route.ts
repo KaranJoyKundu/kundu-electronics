@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     const [rawCommand, ...args] = incoming.text.trim().split(/\s+/);
     const command = (rawCommand ?? "").split("@")[0].toLowerCase();
     const admin = createAdminSupabaseClient();
-    const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+    const origin = "https://kundu.tech";
     const link = (path: string) => new URL(path, origin).toString();
     let responseText = "";
     if (command === "/start" || command === "/help") {
@@ -159,7 +159,9 @@ export async function POST(request: NextRequest) {
         "/reviews — latest customer reviews",
         "/products — open product management",
         "/inventory — open inventory management",
-        "/support — open customer feedback",\n        "/settings — open store settings",\n        "/website — open the public storefront",
+        "/support — open customer feedback",
+        "/settings — open store settings",
+        "/website — open the public storefront",
         "",
         "Administrative links require your existing website admin sign-in."
       ].join("\n");
