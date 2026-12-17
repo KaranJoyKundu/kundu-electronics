@@ -27,6 +27,7 @@ export interface TelegramOrderNotification {
   adminUrl: string;
   fulfilmentStatus?: string | null;
   statusNote?: string | null;
+  paymentReview?: { method: string; senderPhone: string; transactionReference: string; amountBdt: number } | null;
 }
 
 export function escapeTelegramHtml(value: string): string {
@@ -71,6 +72,15 @@ export function formatTelegramOrderMessage(order: TelegramOrderNotification): st
     `Delivery: ${price(order.deliveryBdt)}`,
     `💰 <b>Total: ${price(order.totalBdt)}</b>`,
     `Payment preference: ${order.paymentPreference === "cash_on_delivery" ? "Cash on delivery" : order.paymentPreference === "online_payment" ? "Online payment" : "Legacy / unspecified"}`,
+    ...(order.paymentReview ? [
+      "",
+      "💳 <b>PAYMENT SUBMISSION</b>",
+      `Method: ${escapeTelegramHtml(safeText(order.paymentReview.method.toUpperCase(), 24))}`,
+      `Sender: ${escapeTelegramHtml(safeText(order.paymentReview.senderPhone, 60))}`,
+      `Transaction ID: <code>${escapeTelegramHtml(safeText(order.paymentReview.transactionReference, 100))}</code>`,
+      `Amount: <b>${price(order.paymentReview.amountBdt)}</b>`,
+      "⚠️ Verify in the receiving wallet before approving.",
+    ] : []),
     "",
     `Order status: ${escapeTelegramHtml(safeText(order.orderStatus.replaceAll("_", " "), 80))}`,
     `Stock status: ${escapeTelegramHtml(safeText(order.stockStatus.replaceAll("_", " "), 80))}`,
@@ -132,7 +142,6 @@ export function buildTelegramOrderKeyboard(order: TelegramOrderActionState): Tel
       { text: "✅ Verify bKash/Nagad", callback_data: `pay_yes:${order.paymentSubmissionId}` },
       { text: "✖ Reject payment", callback_data: `pay_no:${order.paymentSubmissionId}` },
     ]);
-    rows.push([{ text: "⚠️ Override: approve payment", callback_data: `pay_force_yes:${order.paymentSubmissionId}` }]);
   } else if (order.orderStatus === "confirmed") {
     const next: Record<string, string> = { unfulfilled: "processing", processing: "packed", packed: "shipped", shipped: "delivered" };
     const nextStatus = order.fulfilmentStatus ? next[order.fulfilmentStatus] : undefined;
