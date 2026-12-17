@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       await telegramCall(token, "sendMessage", { chat_id: chatId, text: "This command centre is restricted to the store owner." });
       return NextResponse.json({ ok: true });
     }
-    const [rawCommand, ...args] = incoming.text.trim().split(/\\s+/);
+    const [rawCommand, ...args] = incoming.text.trim().split(/\s+/);
     const command = (rawCommand ?? "").split("@")[0].toLowerCase();
     const admin = createAdminSupabaseClient();
     const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
         "/support — open customer feedback",
         "",
         "Administrative links require your existing website admin sign-in."
-      ].join("\\n");
+      ].join("\n");
     } else if (!admin) {
       responseText = "Store data is temporarily unavailable. Try again later.";
     } else if (command === "/dashboard" || command === "/refresh" || command === "/stats") {
@@ -179,7 +179,7 @@ export async function POST(request: NextRequest) {
         "Admin dashboard: " + link("/shop/admin"),
         "Orders: " + link("/shop/admin/orders"),
         "Reviews: " + link("/shop/admin/reviews"),
-      ].join("\\n");
+      ].join("\n");
     } else if (command === "/orders" || command === "/pending") {
       let query = admin.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,created_at").order("created_at", { ascending: false }).limit(10);
       if (command === "/pending") query = query.in("order_status", ["awaiting_payment", "pending_stock_confirmation"]);
@@ -192,10 +192,10 @@ export async function POST(request: NextRequest) {
           "৳" + Number(order.total_bdt).toLocaleString("en-BD") + " · " + order.order_status.replaceAll("_", " "),
           "Payment: " + order.payment_status.replaceAll("_", " "),
           link("/shop/admin/orders?order=" + order.id),
-        ].join("\\n")),
+        ].join("\n")),
         "",
         "Open all orders: " + link("/shop/admin/orders"),
-      ].join("\\n");
+      ].join("\n");
     } else if (command === "/order") {
       const orderNumber = (args[0] ?? "").trim();
       if (!orderNumber || orderNumber.length > 80) responseText = "Usage: /order ORDER_NUMBER";
@@ -213,23 +213,23 @@ export async function POST(request: NextRequest) {
           "Payment: " + data.payment_status,
           "Fulfilment: " + data.fulfilment_status,
           "Admin: " + link("/shop/admin/orders?order=" + data.id),
-        ].join("\\n");
+        ].join("\n");
       }
     } else if (command === "/reviews") {
       const { data, error } = await admin.from("customer_reviews").select("rating,review_text,status,created_at").order("created_at", { ascending: false }).limit(8);
       responseText = error ? "Could not load reviews right now." : [
         "LATEST CUSTOMER REVIEWS",
         "",
-        ...(data ?? []).map((review) => "★".repeat(Math.max(0, Math.min(5, Number(review.rating)))) + " · " + (review.status ?? "unknown") + "\\n" + (review.review_text ?? "No written comment")),
+        ...(data ?? []).map((review) => "★".repeat(Math.max(0, Math.min(5, Number(review.rating)))) + " · " + (review.status ?? "unknown") + "\n" + (review.review_text ?? "No written comment")),
         "",
         "Manage reviews: " + link("/shop/admin/reviews"),
-      ].join("\\n");
+      ].join("\n");
     } else if (command === "/products") {
-      responseText = "PRODUCT MANAGEMENT\\n" + link("/shop/admin/products");
+      responseText = "PRODUCT MANAGEMENT\n" + link("/shop/admin/products");
     } else if (command === "/inventory") {
-      responseText = "INVENTORY MANAGEMENT\\n" + link("/shop/admin/inventory");
+      responseText = "INVENTORY MANAGEMENT\n" + link("/shop/admin/inventory");
     } else if (command === "/support") {
-      responseText = "CUSTOMER FEEDBACK & SUPPORT\\n" + link("/shop/admin/feedback");
+      responseText = "CUSTOMER FEEDBACK & SUPPORT\n" + link("/shop/admin/feedback");
     } else {
       responseText = "Unknown command. Send /help to see available commands.";
     }
