@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 type TelegramCallbackUpdate = {
+  message?: { text?: string; from?: { id?: number }; chat?: { id?: number } };
   callback_query?: {
     id?: string;
     data?: string;
@@ -130,6 +131,112 @@ export async function POST(request: NextRequest) {
     update = await request.json() as TelegramCallbackUpdate;
   } catch {
     return NextResponse.json({ ok: true });
+  }
+
+  const incoming = update.message;
+  if (incoming?.text?.trim().startsWith("/")) {
+    const ownerMessage = String(incoming.from?.id ?? "") === chatId
+      && String(incoming.chat?.id ?? "") === chatId;
+    if (!ownerMessage) {
+      await telegramCall(token, "sendMessage", { chat_id: chatId, text: "This command centre is restricted to the store owner." });
+      return NextResponse.json({ ok: true });
+    }
+    const [rawCommand, ...args] = incoming.text.trim().split(/\\s+/);
+    const command = (rawCommand ?? "").split("@")[0].toLowerCase();
+    const admin = createAdminSupabaseClient();
+    const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin;
+    const link = (path: string) => new URL(path, origin).toString();
+    let responseText = "";
+    if (command === "/start" || command === "/help") {
+      responseText = [
+        "KUNDU ELECTRONICS · OWNER COMMAND CENTRE",
+        "",
+        "/dashboard or /refresh — store overview",
+        "/stats — order totals",
+        "/orders — latest orders",
+        "/pending — orders needing attention",
+        "/order ORDER_NUMBER — one order summary",
+        "/reviews — latest customer reviews",
+        "/products — open product management",
+        "/inventory — open inventory management",
+        "/support — open customer feedback",
+        "",
+        "Administrative links require your existing website admin sign-in."
+      ].join("\\n");
+    } else if (!admin) {
+      responseText = "Store data is temporarily unavailable. Try again later.";
+    } else if (command === "/dashboard" || command === "/refresh" || command === "/stats") {
+      const [all, delivered, pending] = await Promise.all([
+        admin.from("orders").select("id", { count: "exact", head: true }),
+        admin.from("orders").select("id", { count: "exact", head: true }).eq("fulfilment_status", "delivered"),
+        admin.from("orders").select("id", { count: "exact", head: true }).in("order_status", ["awaiting_payment", "pending_stock_confirmation"]),
+      ]);
+      responseText = [
+        "KUNDU ELECTRONICS · STORE OVERVIEW",
+        "",
+        "Orders placed: " + (all.count ?? "Unavailable"),
+        "Orders completed: " + (delivered.count ?? "Unavailable"),
+        "Orders requiring attention: " + (pending.count ?? "Unavailable"),
+        "",
+        "Admin dashboard: " + link("/shop/admin"),
+        "Orders: " + link("/shop/admin/orders"),
+        "Reviews: " + link("/shop/admin/reviews"),
+      ].join("\\n");
+    } else if (command === "/orders" || command === "/pending") {
+      let query = admin.from("orders").select("id,order_number,customer_name,total_bdt,order_status,payment_status,created_at").order("created_at", { ascending: false }).limit(10);
+      if (command === "/pending") query = query.in("order_status", ["awaiting_payment", "pending_stock_confirmation"]);
+      const { data, error } = await query;
+      responseText = error ? "Could not load orders right now." : [
+        command === "/pending" ? "ORDERS NEEDING ATTENTION" : "LATEST ORDERS",
+        "",
+        ...(data ?? []).map((order) => [
+          order.order_number + " · " + order.customer_name,
+          "৳" + Number(order.total_bdt).toLocaleString("en-BD") + " · " + order.order_status.replaceAll("_", " "),
+          "Payment: " + order.payment_status.replaceAll("_", " "),
+          link("/shop/admin/orders?order=" + order.id),
+        ].join("\\n")),
+        "",
+        "Open all orders: " + link("/shop/admin/orders"),
+      ].join("\\n");
+    } else if (command === "/order") {
+      const orderNumber = (args[0] ?? "").trim();
+      if (!orderNumber || orderNumber.length > 80) responseText = "Usage: /order ORDER_NUMBER";
+      else {
+        const { data, error } = await admin.from("orders").select("id,order_number,customer_name,customer_phone,customer_email,delivery_address_line_1,delivery_area,delivery_city,total_bdt,order_status,stock_status,payment_status,fulfilment_status,created_at").eq("order_number", orderNumber).maybeSingle();
+        responseText = error || !data ? "Order not found. Use its exact order number." : [
+          "ORDER " + data.order_number,
+          "Customer: " + data.customer_name,
+          "Phone: " + data.customer_phone,
+          "Email: " + (data.customer_email ?? "Not provided"),
+          "Address: " + [data.delivery_address_line_1, data.delivery_area, data.delivery_city].filter(Boolean).join(", "),
+          "Total: ৳" + Number(data.total_bdt).toLocaleString("en-BD"),
+          "Order: " + data.order_status,
+          "Stock: " + data.stock_status,
+          "Payment: " + data.payment_status,
+          "Fulfilment: " + data.fulfilment_status,
+          "Admin: " + link("/shop/admin/orders?order=" + data.id),
+        ].join("\\n");
+      }
+    } else if (command === "/reviews") {
+      const { data, error } = await admin.from("customer_reviews").select("rating,review_text,status,created_at").order("created_at", { ascending: false }).limit(8);
+      responseText = error ? "Could not load reviews right now." : [
+        "LATEST CUSTOMER REVIEWS",
+        "",
+        ...(data ?? []).map((review) => "★".repeat(Math.max(0, Math.min(5, Number(review.rating)))) + " · " + (review.status ?? "unknown") + "\\n" + (review.review_text ?? "No written comment")),
+        "",
+        "Manage reviews: " + link("/shop/admin/reviews"),
+      ].join("\\n");
+    } else if (command === "/products") {
+      responseText = "PRODUCT MANAGEMENT\\n" + link("/shop/admin/products");
+    } else if (command === "/inventory") {
+      responseText = "INVENTORY MANAGEMENT\\n" + link("/shop/admin/inventory");
+    } else if (command === "/support") {
+      responseText = "CUSTOMER FEEDBACK & SUPPORT\\n" + link("/shop/admin/feedback");
+    } else {
+      responseText = "Unknown command. Send /help to see available commands.";
+    }
+    await telegramCall(token, "sendMessage", { chat_id: chatId, text: responseText, disable_web_page_preview: true });
+    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   }
 
   const callback = update.callback_query;
