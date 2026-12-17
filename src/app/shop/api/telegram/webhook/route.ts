@@ -159,7 +159,9 @@ export async function POST(request: NextRequest) {
         "/reviews — latest customer reviews",
         "/products — open product management",
         "/inventory — open inventory management",
-        "/support — open customer feedback",\n        "/settings — open store settings",\n        "/website — open the public storefront",
+        "/support — open customer feedback",
+        "/settings — open store settings",
+        "/website — open the public storefront",
         "",
         "Administrative links require your existing website admin sign-in."
       ].join("\n");
