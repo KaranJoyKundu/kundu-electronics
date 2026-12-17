@@ -66,7 +66,7 @@ function actionAlreadyApplied(action: string, order: OrderState, paymentStatus?:
     return order.order_status === "confirmed" && order.payment_preference === "cash_on_delivery"
       && order.payment_status === "not_submitted";
   }
-  if (action === "pay_yes" || action === "pay_force_yes") return paymentStatus === "verified";
+  if (action === "pay_yes") return paymentStatus === "verified";
   if (action === "pay_no") return paymentStatus === "rejected";
   if (action.startsWith("ful_")) return order.fulfilment_status === action.slice(4);
   if (action === "cod_paid") {
