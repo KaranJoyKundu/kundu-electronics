@@ -165,7 +165,7 @@ After extraction, the assets still need to be mapped to product SKUs and website
 - Added a `/shop/orders` index route that redirects customers to their account/order history.
 
 ### Verification
-- Final production Vercel build reached READY on commit `8715cc5` and aliases `kundu.tech` and `www.kundu.tech`.
+- Final production Vercel build reached READY after the latest Telegram-sync refinement; production aliases `kundu.tech` and `www.kundu.tech` are attached.
 - Read-only browser audit passed `/shop`, `/shop/products`, `/shop/contact`, `/shop/about`, and `/shop/account` with no visible layout/runtime issues. A separate safe interaction test added and removed one local cart item, then confirmed the cart returned to empty.
 - The `/shop/orders` index route now redirects signed-out customers to `/shop/account/login?next=%2Fshop%2Forders`; this passed the second browser audit.
 - Telegram diagnosis found the webhook had `allowed_updates: ["callback_query"]`, which excluded slash commands. Both legacy and `/shop` webhook configuration routes now subscribe to `message` and `callback_query`; the owner command handler is mirrored at both webhook paths. Production token/chat/webhook-secret variable names are present. Existing ledgers show two previously sent order alerts and two older payment-only alerts.
