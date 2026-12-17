@@ -70,13 +70,13 @@
 - [x] Update the existing order message for payment verification and status changes where Telegram supports editing; avoid separate payment messages.
 - [x] Add idempotency and safe retry behavior.
 - [ ] Never lose an order if Telegram is unavailable.
-- [x] Add secure admin commands: `/start`, `/help`, `/dashboard`, `/orders`, `/order ORDER_ID`, `/pending`, `/reviews`, `/stats`, `/products`, `/inventory`, `/support`, `/refresh`.
+- [x] Add secure admin commands: `/start`, `/help`, `/dashboard`, `/orders`, `/order ORDER_ID`, `/pending`, `/reviews`, `/stats`, `/products`, `/inventory`, `/support`, `/refresh`, `/website`, `/settings`.
 - [x] Restrict commands and actions to the authorized administrator/chat ID.
 - [x] Require confirmation for sensitive actions and log administrative changes.
 - [x] Expose only the minimum customer data needed in Telegram.
 
 ## Phase 7 — Statistics
-- [ ] Ensure valid placed orders increment orders-placed statistics once.
+- [x] Ensure valid placed orders increment orders-placed statistics once.
 - [x] Keep placed and completed counts separate.
 - [x] Increment completed only when an order reaches completed status.
 - [x] Prevent duplicate counting on retries/repeated status updates.
@@ -167,11 +167,18 @@ After extraction, the assets still need to be mapped to product SKUs and website
 ### Verification
 - Production Vercel build reached READY on commit `7b8d0a5` before the final `/shop/orders` index route was added. A new build is required for the latest commit.
 - Read-only browser audit passed `/shop`, `/shop/products`, `/shop/contact`, `/shop/about`, and `/shop/account`. The empty cart loaded correctly; cart ordering controls could not be visually checked without adding an item.
-- The initial browser audit found `/shop/orders` had no index route; the redirect route has since been added and needs re-verification.
-- Telegram environment variable names are present in production, but a real Telegram message/command test has not yet been performed.
-- Supabase delivery-zone update was verified by a follow-up read query.
+- The initial browser audit found `/shop/orders` had no index route; the redirect route has since been added and passed the second browser audit.
+- Telegram diagnosis found the webhook had `allowed_updates: ["callback_query"]`, which excluded slash commands. Both legacy and `/shop` webhook configuration routes now subscribe to `message` and `callback_query`; the owner command handler is mirrored at both webhook paths. Production token/chat/webhook-secret variable names are present. Existing ledgers show two previously sent order alerts and two older payment-only alerts.
+- The new webhook configuration must be registered once after deployment: in `/shop/admin/settings`, click **Configure commands + order buttons**. This authenticated owner-only action updates Telegram's allowed updates to include commands. A real Telegram message/command test has not yet been performed from the owner's signed-in session.
+- Supabase delivery-zone update was verified by a follow-up read query. The public stats RPC was extended and verified: current aggregate result is 16 orders placed, 7 completed, 3 customers and 2 approved reviews.
 
 ### Still blocked / pending
 - Product/project image replacement: waiting for the local ZIP to be staged so its README and exact image-to-SKU mapping can be inspected.
 - Dark mode: deliberately on hold until boss feedback.
-- Non-empty cart browser test, live Telegram end-to-end test, and final production browser audit after the newest build.
+- Live Telegram end-to-end test after the owner configures the webhook once; final production build/browser audit for the newest code commit.
+
+
+### Latest follow-up changes
+- Added a separate live **Orders placed** metric alongside **Completed orders**. The former increments when a valid non-cancelled order is created; the latter only increments after delivery is completed. This avoids inflating the completed count with unfinished orders.
+- Updated the admin delivery-zone explanation to match the new KUET pickup/home-delivery options.
+- Synchronized legacy root checkout/payment APIs with the `/shop` APIs so older callers also use the consolidated Telegram order message.
