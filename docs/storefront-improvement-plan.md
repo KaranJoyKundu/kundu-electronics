@@ -160,7 +160,7 @@ After extraction, the assets still need to be mapped to product SKUs and website
 - Cart now has side-by-side website and WhatsApp order actions; the WhatsApp summary includes customer, item, delivery and payment details.
 - Supabase delivery-zone records updated and verified: free pickup at Pocket Gate, KUET; KUET home delivery ৳50.
 - Order status progress timeline, real page refresh, account copy/hierarchy and About statement colours updated.
-- Telegram order message is edited with payment submission details rather than sending a separate payment-only alert. Owner commands are implemented on both the legacy and `/shop` webhook endpoints; the override approval action is removed.
+- Telegram order message is edited with payment submission details rather than sending a separate payment-only alert. Dashboard status updates also preserve the submitted transaction details. Owner commands are implemented on both the legacy and `/shop` webhook endpoints; the override approval action is removed.
 - Homepage statistics now use the live public stats RPC; admin dashboard shows completed orders separately.
 - Added a `/shop/orders` index route that redirects customers to their account/order history.
 
@@ -183,3 +183,5 @@ After extraction, the assets still need to be mapped to product SKUs and website
 - Added a separate live **Orders placed** metric alongside **Completed orders**. The former increments when a valid non-cancelled order is created; the latter only increments after delivery is completed. This avoids inflating the completed count with unfinished orders.
 - Updated the admin delivery-zone explanation to match the new KUET pickup/home-delivery options.
 - Synchronized legacy root checkout/payment APIs with the `/shop` APIs so older callers also use the consolidated Telegram order message.
+
+- The Telegram sync helper used by admin status actions now preserves the latest payment submission details while editing the original order message, so dashboard updates do not strip the transaction reference.
