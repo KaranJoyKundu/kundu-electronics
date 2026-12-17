@@ -155,6 +155,11 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
       return productId + " - " + name + " - " + unit + " x " + line.quantity + " - " + lineTotal;
     }),
     "Delivery: " + (selectedZone ? selectedZone.name + " - " + formatPriceBdt(selectedZone.deliveryChargeBdt) : "Please confirm delivery option"),
+    ...(form.name.trim() ? ["Customer: " + form.name.trim()] : []),
+    ...(form.phone.trim() ? ["Phone: " + form.phone.trim()] : []),
+    ...(form.addressLine1.trim() ? ["Address: " + [form.addressLine1, form.addressLine2, form.area, form.city, form.postalCode].filter(Boolean).join(", ")] : []),
+    ...(form.note.trim() ? ["Order note: " + form.note.trim()] : []),
+    ...(form.reference.trim() ? ["Reference: " + form.reference.trim()] : []),
     "Total: " + (cartRows.length > 0 && cartRows.every((row) => row.price?.valid) && selectedZone ? formatPriceBdt(estimatedTotal) : "To be confirmed by the shop"),
     ...(hasPreorderItems ? ["Out-of-stock items and project kits can be pre-ordered now. The next stock drop is expected in 7–14 days; online payment becomes available when that stock arrives."] : []),
     "Please confirm delivery details. No payment has been made.",
@@ -395,8 +400,8 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                 <label>City<input required maxLength={120} value={form.city} onChange={(e) => updateField("city", e.target.value)} /></label>
                 <label>Postal code (optional)<input maxLength={24} value={form.postalCode} onChange={(e) => updateField("postalCode", e.target.value)} /></label>
                 <div className="delivery-speed-field">
-                  <span className="delivery-speed-label">Choose delivery speed</span>
-                  <div className="delivery-speed-choices" role="group" aria-label="Delivery speed">
+                  <span className="delivery-speed-label">Choose delivery location</span>
+                  <div className="delivery-speed-choices" role="group" aria-label="Delivery or pickup">
                     {checkout.deliveryZones.map((zone) => {
                       const fast = zone.code === "urgent-30m-1h";
                       return (
@@ -407,9 +412,9 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
                           aria-pressed={zoneId === zone.id}
                           onClick={() => { setZoneId(zone.id); idempotency.current = null; }}
                         >
-                          <span className="delivery-speed-choice-heading"><strong>{fast ? "Fast" : "Standard"}</strong><b>{formatPriceBdt(zone.deliveryChargeBdt)}</b></span>
-                          <span>{fast ? "1–2 hours" : "12–24 hours"}</span>
-                          {fast ? <small>Priority delivery · subject to address and stock confirmation</small> : <small>Free regular delivery</small>}
+                          <span className="delivery-speed-choice-heading"><strong>{zone.deliveryChargeBdt === 0 ? "KUET pickup" : zone.deliveryChargeBdt === 50 ? "KUET home delivery" : zone.name}</strong><b>{formatPriceBdt(zone.deliveryChargeBdt)}</b></span>
+                          <span>{zone.deliveryChargeBdt === 0 ? "Collect from Pocket Gate, KUET, Khulna" : zone.deliveryChargeBdt === 50 ? "Delivery to an address inside KUET" : zone.name}</span>
+                          <small>{zone.deliveryChargeBdt === 0 ? "Free pickup · no delivery charge" : zone.deliveryChargeBdt === 50 ? "৳50 · KUET-area home delivery" : "Delivery fee confirmed at checkout"}</small>
                         </button>
                       );
                     })}
@@ -460,7 +465,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
               {!everyItemOrderable ? <p className="form-error">One or more items cannot be checked out online yet. This may mean the selling price is unconfirmed or its inventory record needs reconciliation. Refresh the cart or request a price/availability confirmation from the shop.</p> : null}
               {error ? <p className="form-error" role="alert">{error}</p> : null}
               <button className="button button-primary" type="submit" disabled={submitting || productsLoading || productsFailed || !everyItemOrderable || !selectedZone || (paymentChoice === "online_payment" && !selectedPaymentMethod)}>
-                {submitting ? "Saving your order…" : hasPreorderItems ? (paymentChoice === "online_payment" ? "Place pre-order · pay after restock" : "Place pre-order · cash on delivery") : paymentChoice === "online_payment" ? "Continue to online payment" : "Place order · Cash on delivery"}
+                {submitting ? "Saving your order…" : hasPreorderItems ? (paymentChoice === "online_payment" ? "Order from Website · pay after restock" : "Order from Website · pre-order") : paymentChoice === "online_payment" ? "Order from Website · continue to payment" : "Order from Website"}
               </button>
               <p className="checkout-disclaimer">Product prices and delivery charges are recalculated by the server. Pre-order items can be ordered now; the next stock drop is expected in 7–14 days and online payment opens when it arrives. In-stock-only orders can be paid immediately. Online payment references remain pending until the shop verifies the transfer.</p>
             </form>
@@ -468,10 +473,10 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
         )}
       </section>
       <section className="order-channel-section">
-        <div><span className="section-kicker">OTHER WAYS TO ORDER</span><h2>Prefer WhatsApp or a call?</h2><p>The WhatsApp message includes each product code, name, unit price × quantity, line total, delivery charge and final total.</p></div>
+        <div><span className="section-kicker">ORDER YOUR WAY</span><h2>Prefer to order by WhatsApp?</h2><p>Send your cart with product codes, quantities, prices, delivery choice and the customer details entered above. The shop will confirm the request before accepting it.</p></div>
         <div className="order-channel-actions">
-          <Link className="button button-primary" href={cartEnquiryUrl} target="_blank" rel="noopener noreferrer">Send full order on WhatsApp ↗</Link>
-          <a className="button button-outline" href={"tel:" + business.contact.publicPhone}>Call {business.contact.publicPhoneDisplay}</a>
+          <Link className="button button-primary" href="#checkout-section">Order from Website</Link>
+          <Link className="button button-outline" href={cartEnquiryUrl} target="_blank" rel="noopener noreferrer">Order from WhatsApp ↗</Link>
         </div>
       </section>
     </div>
