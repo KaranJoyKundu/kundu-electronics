@@ -150,6 +150,18 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
   const canSubmitPayment = !isCashOnDelivery
     && order.orderStatus === "awaiting_payment"
     && !["pending_verification", "verified", "refunded"].includes(order.paymentStatus);
+  const fulfilmentSteps = [
+    { key: "received", label: "Order received" },
+    { key: "confirmed", label: "Confirmed" },
+    { key: "processing", label: "Processing" },
+    { key: "packed", label: "Packed" },
+    { key: "shipped", label: "On the way" },
+    { key: "delivered", label: "Delivered" },
+  ];
+  const fulfilmentIndex: Record<string, number> = { unfulfilled: 1, processing: 2, packed: 3, shipped: 4, delivered: 5 };
+  const progressIndex = order.orderStatus === "cancelled" ? -1
+    : order.orderStatus === "pending_stock_confirmation" || order.orderStatus === "awaiting_payment" ? 0
+    : fulfilmentIndex[order.fulfilmentStatus] ?? 1;
 
   return (
     <div className="order-confirmation">
@@ -163,6 +175,19 @@ export function OrderConfirmationClient({ orderId, checkout, paymentPreference }
           : order.orderStatus === "pending_stock_confirmation"
             ? "Your pre-order is saved at the listed prices. The next stock drop is expected in 7–14 days, and your order reserves the items from that drop."
             : "Your order is saved. In-stock items are ready for payment using the form below."}</p>
+        {order.orderStatus === "cancelled" ? (
+          <div className="order-cancelled-state"><strong>Order cancelled</strong><span>If you need help with this order, contact Kundu Electronics.</span></div>
+        ) : (
+          <div className="order-progress-panel">
+            <div className="order-progress-heading"><strong>Order journey</strong><span>{progressIndex >= 5 ? "Completed" : progressIndex <= 0 ? "Request received" : fulfilmentSteps[progressIndex]?.label}</span></div>
+            <ol className="order-progress">
+              {fulfilmentSteps.map((step, index) => <li key={step.key} className={index < progressIndex ? "is-complete" : index === progressIndex ? "is-current" : ""}>
+                <span className="order-progress-dot">{index < progressIndex ? "✓" : index + 1}</span><span>{step.label}</span>
+              </li>)}
+            </ol>
+            {order.orderStatus === "pending_stock_confirmation" ? <p>We are waiting for the next stock drop before confirming this pre-order.</p> : order.orderStatus === "awaiting_payment" && !isCashOnDelivery ? <p>Your order is saved. Payment and stock checks must be completed before fulfilment begins.</p> : null}
+          </div>
+        )}
         <div className="order-status-grid">
           <div><span>Order status</span><strong>{displayedOrderStatus}</strong></div>
           <div><span>Payment status</span><strong>{order.paymentStatus.replaceAll("_", " ")}</strong></div>
