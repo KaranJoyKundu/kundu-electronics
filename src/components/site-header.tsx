@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { AccountIcon, CartIcon, CloseIcon, MenuIcon } from "@/components/icons";
 import { SearchBox } from "@/components/search-box";
@@ -21,6 +22,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const { itemCount } = useCart();
+  const pathname = usePathname();
 
   useEffect(() => {
     const supabase = createBrowserSupabaseClient();
@@ -52,7 +54,7 @@ export function SiteHeader() {
         </div>
         <div className={`nav-row ${menuOpen ? "nav-row-open" : ""}`}>
           <nav className="container primary-nav" aria-label="Main navigation">
-            {primaryLinks.map((link) => <Link href={link.href} key={link.href} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
+            {primaryLinks.map((link) => <Link href={link.href} key={link.href} aria-current={link.href === "/shop" ? (pathname === "/shop" ? "page" : undefined) : (pathname === link.href || pathname.startsWith(link.href + "/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
           </nav>
         </div>
         {menuOpen && <button className="mobile-nav-backdrop" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
