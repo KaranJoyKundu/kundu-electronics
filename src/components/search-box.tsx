@@ -135,7 +135,7 @@ export function SearchBox() {
               >View all results <ArrowRightIcon /></Link>
             </>
           ) : (
-            <div className="search-empty" role="status"><strong>No matching products yet</strong><span>The catalogue may not contain a published match for this search.</span><Link className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Kundu Electronics, I couldn't find this component: " + normalizedQuery + ". Can you help me find it?")} target="_blank" rel="noopener noreferrer" onMouseDown={() => setOpen(false)}>Ask on WhatsApp ↗</Link></div>
+            <div className="search-empty" role="status"><strong>No matching products yet</strong><span>The catalogue may not contain a published match for this search.</span><Link className="button button-primary" href={business.contact.whatsappUrl + "?text=" + encodeURIComponent("Hello Kundu Electronics, I couldn't find this component: " + normalizedQuery + ". Can you help me find it?")} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Ask on WhatsApp ↗</Link></div>
           )}
         </div>
       )}
