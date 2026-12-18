@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useCart } from "@/components/cart/cart-provider";
 
 const primaryLinks = [
-  { href: "/shop", label: "Shop" },
+  { href: "https://www.kundu.tech/products", label: "Products" },
   { href: "/shop/projects", label: "Projects" },
   { href: "/shop/gallery", label: "Photo gallery" },
   { href: "/shop/support", label: "Support" },
@@ -54,7 +54,7 @@ export function SiteHeader() {
         </div>
         <div className={`nav-row ${menuOpen ? "nav-row-open" : ""}`}>
           <nav className="container primary-nav" aria-label="Main navigation">
-            {primaryLinks.map((link) => <Link href={link.href} key={link.href} aria-current={link.href === "/shop" ? (pathname === "/shop" ? "page" : undefined) : (pathname === link.href || pathname.startsWith(link.href + "/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
+            {primaryLinks.map((link) => <Link href={link.href} key={link.href} aria-current={link.href.startsWith("http") ? undefined : (pathname === link.href || pathname.startsWith(link.href + "/")) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{link.label}</Link>)}
           </nav>
         </div>
         {menuOpen && <button className="mobile-nav-backdrop" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
