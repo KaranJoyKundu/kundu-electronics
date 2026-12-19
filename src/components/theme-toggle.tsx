@@ -1,13 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useLanguage } from "@/components/ui/language-provider";
 
 type Theme = "light" | "dark";
 const CHANGE_EVENT = "kundu-theme-change";
 function getThemeSnapshot(): Theme {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  // Dark is the default theme; only an explicit "light" choice switches it off.
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
-function getServerThemeSnapshot(): Theme { return "light"; }
+function getServerThemeSnapshot(): Theme { return "dark"; }
 function subscribeTheme(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => window.removeEventListener(CHANGE_EVENT, onChange);
@@ -21,6 +23,7 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+  const { t } = useLanguage();
   const isDark = theme === "dark";
   function toggleTheme() { applyTheme(isDark ? "light" : "dark"); }
 
@@ -38,7 +41,7 @@ export function ThemeToggle() {
           <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
-      <span className="theme-toggle-label">{isDark ? "Dark" : "Light"}</span>
+      <span className="theme-toggle-label">{isDark ? t("theme.dark") : t("theme.light")}</span>
     </button>
   );
 }

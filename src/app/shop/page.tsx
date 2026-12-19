@@ -4,10 +4,19 @@ import { HomeProjectShowcase } from "@/components/home-project-showcase";
 import { HomeProductCarousel } from "@/components/home-product-carousel";
 import { ArrowRightIcon } from "@/components/icons";
 import { getStorefrontCatalogue, getStorefrontShopPicks } from "@/data/storefront";
-import { formatPriceBdt } from "@/lib/format";
-import { ProductPhoto } from "@/components/product-photo";
 import { HomeReviews } from "@/components/home-reviews";
 import { HomeContactSection } from "@/components/home-contact-section";
+import { ProductCard } from "@/components/shop/product-card";
+import { DealsSection } from "@/components/shop/deals-section";
+import { LocationCard } from "@/components/shop/location-card";
+import { RecentlyViewed } from "@/components/shop/recently-viewed";
+import { FaqList } from "@/components/shop/faq-list";
+import { Reveal } from "@/components/ui/reveal";
+import { CountUp } from "@/components/ui/count-up";
+import { T } from "@/components/ui/language-provider";
+import { features } from "@/config/features";
+import { homepagePromotions } from "@/config/promotions";
+import { SHOP_PRODUCTS_URL } from "@/config/links";
 
 export const dynamic = "force-dynamic";
 
@@ -21,22 +30,12 @@ export default async function HomePage() {
     [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
   }
   const products = shuffled.slice(0, 24);
-  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
-    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
-    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
-    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
-    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
-    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
-    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
-    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
-    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
-    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
-  };
   const discountedProducts = fullCatalogue.products.flatMap((product) => {
     const promotion = homepagePromotions[product.sku ?? ""];
     if (!promotion || product.availability === "out_of_stock" || product.availability === "discontinued") return [];
     return [{ product, ...promotion }];
   });
+  const brands = Array.from(new Set(fullCatalogue.products.map((product) => product.brand).filter((brand): brand is string => Boolean(brand)))).slice(0, 12);
   return (
     <>
       <section className="hero-section">
@@ -56,12 +55,26 @@ export default async function HomePage() {
         <div className="hero-bottom-rule"><div className="container"><span>COMPONENTS / PROTOTYPING / DISCOVERY</span><span>PARTS / BOARDS / TOOLS</span></div></div>
       </section>
 
-      {products.length > 0 && <section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">IN-STOCK COMPONENTS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><Link href="/shop/products" className="underlined-link">View all <ArrowRightIcon /></Link></div><HomeProductCarousel>{products.map((product) => <Link href={`/shop/products/${product.slug}`} key={product.id} className="preview-product"><div className="preview-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /></div><span>{product.name}</span><strong>{formatPriceBdt(product.priceBdt)}</strong></Link>)}</HomeProductCarousel></section>}
-
-      <section className="container home-deals-section" aria-label="Discounted products">
-        <div className="section-heading"><div><span className="section-kicker">LIMITED-TIME OFFERS</span><h2>Deals worth picking up</h2><p className="catalogue-scroll-hint">Up to six genuine product discounts, with clear savings and current prices.</p></div><Link href="/shop/products" className="underlined-link">Shop all <ArrowRightIcon /></Link></div>
-        {discountedProducts.length > 0 ? <div className="home-deals-grid">{discountedProducts.map(({ product, previousPriceBdt, discountedPriceBdt }) => <Link href={"/shop/products/" + product.slug} key={product.id} className="home-deal-card"><div className="home-deal-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} /><span className="home-deal-badge">{Math.round((1 - discountedPriceBdt / previousPriceBdt) * 100)}% OFF</span></div><span className="home-deal-name">{product.name}</span><div className="home-deal-prices"><strong>{formatPriceBdt(discountedPriceBdt)}</strong><del>{formatPriceBdt(previousPriceBdt)}</del></div><span className="home-deal-saving">Save {formatPriceBdt(previousPriceBdt - discountedPriceBdt)}</span></Link>)}</div> : <div className="home-deals-empty"><div><strong>No active discounts just yet.</strong><p>When a product is genuinely marked down, it will appear here with its previous price and exact savings.</p></div><Link href="/shop/products" className="text-link">Browse the catalogue <ArrowRightIcon /></Link></div>}
+      <section className="container trust-strip" aria-label="Why shop with us">
+        <div className="trust-item kc-card"><b aria-hidden="true">✓</b><div><strong><T k="trust.pickup" /></strong><span>Pocket Gate, KUET</span></div></div>
+        <div className="trust-item kc-card"><b aria-hidden="true">৳</b><div><strong><T k="trust.pricing" /></strong><span>Prices in BDT</span></div></div>
+        <div className="trust-item kc-card"><b aria-hidden="true">●</b><div><strong><T k="trust.stock" /></strong><span>Updated regularly</span></div></div>
+        <div className="trust-item kc-card"><b aria-hidden="true">?</b><div><strong><T k="trust.support" /></strong><span>Ask on WhatsApp</span></div></div>
       </section>
+
+      {products.length > 0 && <Reveal><section className="container featured-products"><div className="section-heading"><div><span className="section-kicker">IN-STOCK COMPONENTS</span><h2>From the catalogue</h2><p className="catalogue-scroll-hint">A rotating selection of products currently marked in stock.</p></div><a href={SHOP_PRODUCTS_URL} className="underlined-link">View all <ArrowRightIcon /></a></div><HomeProductCarousel>{products.map((product, index) => <ProductCard key={product.id} product={product} purchase="quick" priority={index < 4} />)}</HomeProductCarousel></section></Reveal>}
+
+      <Reveal><DealsSection deals={discountedProducts.map(({ product, previousPriceBdt, discountedPriceBdt }) => ({ product, previousPriceBdt, discountedPriceBdt }))} endsAt={features.dealEndsAt} /></Reveal>
+
+      <RecentlyViewed limit={4} />
+
+      {fullCatalogue.totalCount > 0 && <Reveal><section className="container stat-strip" aria-label="Catalogue at a glance">
+        <div className="stat-card kc-card"><strong><CountUp value={fullCatalogue.totalCount} /></strong><span>Products listed</span></div>
+        <div className="stat-card kc-card"><strong><CountUp value={fullCatalogue.categories.length} /></strong><span>Categories</span></div>
+        <div className="stat-card kc-card"><strong><CountUp value={inStock.length} /></strong><span>In stock picks</span></div>
+      </section></Reveal>}
+
+      {brands.length > 0 && <section className="container section-block" aria-labelledby="brands-title"><div className="section-head"><h2 id="brands-title">Brands in the catalogue</h2></div><div className="brand-chips">{brands.map((brand) => <span className="brand-chip" key={brand}>{brand}</span>)}</div></section>}
 
       <section className="principles-section container">
         <div className="section-kicker">03 — THE KUNDU STANDARD</div>
@@ -72,7 +85,17 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Reveal><section className="container section-block" aria-labelledby="assurance-title">
+        <div className="section-head"><div><span className="section-kicker">BUY WITH CONFIDENCE</span><h2 id="assurance-title">Clear policies, human support</h2></div></div>
+        <div className="guarantee-grid">
+          <article className="guarantee-card kc-card"><h3>Check before you accept</h3><p>Inspect your order at delivery or pickup before accepting it. Contact us straight away if anything is wrong.</p></article>
+          <article className="guarantee-card kc-card"><h3>Shipping and returns</h3><p>Read how delivery and returns work before you order.</p><Link className="text-link" href="/shop/shipping-returns">Shipping and returns <ArrowRightIcon /></Link></article>
+          <article className="guarantee-card kc-card"><h3>Bulk or project orders</h3><p>Need many pieces or a full parts list? Send us the details for a quote.</p><Link className="text-link" href="/shop/bulk-order">Bulk order inquiry <ArrowRightIcon /></Link></article>
+        </div>
+      </section></Reveal>
       <HomeReviews />
+      <LocationCard />
+      <Reveal><section className="container section-block" aria-labelledby="faq-teaser-title"><div className="section-head"><h2 id="faq-teaser-title"><T k="faq.title" /></h2><Link className="underlined-link" href="/shop/faq">All questions <ArrowRightIcon /></Link></div><FaqList limit={4} /></section></Reveal>
       <HomeContactSection />
     </>
   );

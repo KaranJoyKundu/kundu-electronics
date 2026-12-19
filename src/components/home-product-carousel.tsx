@@ -9,7 +9,7 @@ export function HomeProductCarousel({ children }: { children: ReactNode }) {
 
   function move(direction: -1 | 1) {
     const viewport = viewportRef.current;
-    const firstCard = viewport?.querySelector<HTMLElement>(".preview-product");
+    const firstCard = viewport?.querySelector<HTMLElement>(".kc-product, .preview-product");
     if (!viewport || !firstCard) return;
     const gap = Number.parseFloat(getComputedStyle(viewport).getPropertyValue("--shop-picks-gap")) || 16;
     viewport.scrollBy({ left: direction * (firstCard.getBoundingClientRect().width + gap), behavior: "smooth" });
@@ -21,7 +21,7 @@ export function HomeProductCarousel({ children }: { children: ReactNode }) {
     const interval = window.setInterval(() => {
       if (paused || !viewportRef.current) return;
       const element = viewportRef.current;
-      const firstCard = element.querySelector<HTMLElement>(".preview-product");
+      const firstCard = element.querySelector<HTMLElement>(".kc-product, .preview-product");
       if (!firstCard) return;
       const gap = 16;
       const step = firstCard.getBoundingClientRect().width + gap;

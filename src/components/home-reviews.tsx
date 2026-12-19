@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { CountUp } from "@/components/ui/count-up";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { SHOP_PRODUCTS_URL } from "@/config/links";
 
 type PublicReview = { id: string; reviewer_display_name: string | null; rating: number; review_text: string | null; created_at: string };
 type PublicStats = { ordersPlaced: number; completedOrders: number; customers: number; verifiedReviews: number };
@@ -29,13 +31,13 @@ export async function HomeReviews() {
             <h2><span>Built trust</span>, one order at a time.</h2>
             <p>Feedback from customers with completed orders, published after moderation.</p>
           </div>
-          <Link href="/shop/products" className="underlined-link">Shop components ↗</Link>
+          <a href={SHOP_PRODUCTS_URL} className="underlined-link">Shop components ↗</a>
         </div>
         <div className="reviews-stats-grid home-business-stats" aria-label="Kundu Electronics first-year cumulative business statistics">
-          <article><span>ORDERS PLACED · YEAR ONE</span><strong>{stats.ordersPlaced.toLocaleString("en-BD")}</strong></article>
-          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong>{stats.completedOrders.toLocaleString("en-BD")}</strong></article>
-          <article><span>CUSTOMERS · YEAR ONE</span><strong>{stats.customers.toLocaleString("en-BD")}</strong></article>
-          <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong>{stats.verifiedReviews.toLocaleString("en-BD")}</strong></article>
+          <article><span>ORDERS PLACED · YEAR ONE</span><strong><CountUp value={stats.ordersPlaced} /></strong></article>
+          <article><span>COMPLETED ORDERS · YEAR ONE</span><strong><CountUp value={stats.completedOrders} /></strong></article>
+          <article><span>CUSTOMERS · YEAR ONE</span><strong><CountUp value={stats.customers} /></strong></article>
+          <article><span>PUBLISHED REVIEWS · YEAR ONE</span><strong><CountUp value={stats.verifiedReviews} /></strong></article>
           <article><span>PROJECTS BUILT</span><strong>23</strong></article>
         </div>
         {reviews.length ? (

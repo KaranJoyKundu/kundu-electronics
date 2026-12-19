@@ -8,6 +8,7 @@ import { getPublicCheckoutConfig, getStorefrontProductsBySkus } from "@/data/sto
 import { formatPriceBdt } from "@/lib/format";
 import { business } from "@/config/business";
 import { PROJECT_PHOTO_SOURCES } from "@/lib/project-photo-sources";
+import { productHref } from "@/config/links";
 
 export const metadata: Metadata = {
   title: "Projects & robot kits",
@@ -126,7 +127,7 @@ export default async function ProjectsPage() {
                     <h4>{product.name}</h4>
                     <p>{product.summary}</p>
                     <strong className="project-kit-price">{formatPriceBdt(product.priceBdt)}</strong>
-                    <Link className="underlined-link" href={"/shop/products/" + product.slug}>View full parts list →</Link>
+                    <Link className="underlined-link" href={productHref(product.slug)}>View full parts list →</Link>
                     <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} variants={[]} />
                   </article>
                 );
