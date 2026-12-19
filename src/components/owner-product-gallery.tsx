@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/catalog/types";
 import { ProductPhoto } from "@/components/product-photo";
 import { formatPriceBdt } from "@/lib/format";
+import { productHref } from "@/config/links";
 
 const availabilityLabels: Record<string, string> = {
   in_stock: "In stock",
@@ -22,7 +23,7 @@ export function OwnerProductGallery({ products }: { products: readonly Product[]
         const contactUrl = "https://wa.me/8801570263442?text=" + encodeURIComponent(message);
         return (
           <article className="owner-gallery-card" key={product.id}>
-            <Link className="owner-gallery-image" href={"/products/" + product.slug} aria-label={"View " + product.name}>
+            <Link className="owner-gallery-image" href={productHref(product.slug)} aria-label={"View " + product.name}>
               <ProductPhoto sku={product.sku} name={product.name} category={product.categorySlug} />
             </Link>
             <div className="owner-gallery-copy">
@@ -33,7 +34,7 @@ export function OwnerProductGallery({ products }: { products: readonly Product[]
               <span className={"owner-gallery-stock owner-gallery-stock-" + product.availability}>
                 {availabilityLabels[product.availability] ?? availabilityLabels.unknown}
               </span>
-              <Link className="owner-gallery-contact" href={"/products/" + product.slug}>View product details <span aria-hidden="true">→</span></Link>
+              <Link className="owner-gallery-contact" href={productHref(product.slug)}>View product details <span aria-hidden="true">→</span></Link>
               <Link className="owner-gallery-contact" href={contactUrl} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp <span aria-hidden="true">↗</span></Link>
             </div>
           </article>

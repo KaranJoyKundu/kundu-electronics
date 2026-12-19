@@ -11,6 +11,7 @@ import { resolveCartLinePrice } from "@/lib/catalog/cart-pricing";
 import { parseCartProducts } from "@/lib/catalog/response";
 import { business } from "@/config/business";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { SHOP_PRODUCTS_URL } from "@/config/links";
 
 interface ProductRequest {
   ids: string;
@@ -299,7 +300,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
 
   if (!hydrated) return <section className="cart-content"><p>Loading your cart…</p></section>;
   if (lines.length === 0) {
-    return <div className="empty-cart"><span className="empty-cart-mark">＋</span><h2>Your cart is empty.</h2><p>Browse the verified catalogue and add products to your cart.</p><Link href="/shop" className="button button-primary">Continue shopping</Link></div>;
+    return <div className="empty-cart"><span className="empty-cart-mark">＋</span><h2>Your cart is empty.</h2><p>Browse the verified catalogue and add products to your cart.</p><a href={SHOP_PRODUCTS_URL} className="button button-primary">Continue shopping</a></div>;
   }
 
   return (
@@ -322,7 +323,7 @@ export function CartPageClient({ checkout }: { checkout: PublicCheckoutConfig })
               </div>
             </article>
           ))}
-          <div className="cart-items-footer"><button type="button" className="text-button" onClick={clearCart}>Clear cart</button><Link href="/shop">Continue shopping</Link></div>
+          <div className="cart-items-footer"><button type="button" className="text-button" onClick={clearCart}>Clear cart</button><a href={SHOP_PRODUCTS_URL}>Continue shopping</a></div>
         </section>
 
         <aside className="cart-summary">

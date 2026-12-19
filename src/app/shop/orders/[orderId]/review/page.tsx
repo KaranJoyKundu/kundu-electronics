@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { OrderReviewClient } from "@/components/orders/order-review-client";
+import { SHOP_PRODUCTS_URL } from "@/config/links";
 
 export default async function ReviewPage({ params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = await params;
@@ -12,7 +13,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ orderId
       <OrderReviewClient orderId={orderId} customerName="Customer" />
       <section className="notice-panel">
         <p><Link href="/shop/reviews">See customer reviews on our website</Link>, or <a href="https://www.facebook.com/KunduElectronicsBD" target="_blank" rel="noopener noreferrer">visit our Facebook page</a>.</p>
-        <Link href="/shop">Return to shop</Link>
+        <a href={SHOP_PRODUCTS_URL}>Return to shop</a>
       </section>
     </main>
   );

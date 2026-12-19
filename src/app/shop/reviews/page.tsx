@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { SHOP_PRODUCTS_URL } from "@/config/links";
 
 export const metadata: Metadata = {
   title: "Customer reviews · Kundu Electronics",
@@ -34,7 +35,7 @@ export default async function ReviewsPage() {
             <h1><span>Built trust</span>, one order at a time.</h1>
             <p>Feedback from customers with completed orders, published after moderation.</p>
           </div>
-          <Link href="/shop" className="underlined-link">Shop components ↗</Link>
+          <a href={SHOP_PRODUCTS_URL} className="underlined-link">Shop components ↗</a>
         </div>
 
         <div className="reviews-stats-grid" aria-label="Store review statistics">

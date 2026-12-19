@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ProductPurchaseControl } from "@/components/cart/product-purchase-control";
 import { notFound } from "next/navigation";
-import { getPublicCheckoutConfig, getStorefrontProduct, getStorefrontProductDetails } from "@/data/storefront";
+import { getPublicCheckoutConfig, getStorefrontCatalogue, getStorefrontProduct, getStorefrontProductDetails } from "@/data/storefront";
+import { Breadcrumbs } from "@/components/shop/breadcrumbs";
+import { ProductCard } from "@/components/shop/product-card";
+import { ImageZoom, ProductActions, StickyBuyBar } from "@/components/shop/product-extras";
+import { RecentTracker, RecentlyViewed } from "@/components/shop/recently-viewed";
+import { JsonLd } from "@/components/ui/json-ld";
+import { homepagePromotions } from "@/config/promotions";
+import { SHOP_PRODUCTS_URL, SITE_ORIGIN } from "@/config/links";
 import { formatPriceBdt } from "@/lib/format";
 import { ProductPhoto } from "@/components/product-photo";
 import { getProductImageAttribution } from "@/lib/catalog/image-attributions";
@@ -45,34 +52,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const product = await getStorefrontProduct(slug);
   if (!product) notFound();
-  const [details, checkout] = await Promise.all([getStorefrontProductDetails(product.id), getPublicCheckoutConfig()]);
+  const [details, checkout, catalogue] = await Promise.all([getStorefrontProductDetails(product.id), getPublicCheckoutConfig(), getStorefrontCatalogue(250, 1)]);
+  const related = catalogue.products.filter((item) => item.id !== product.id && item.categorySlug === product.categorySlug).slice(0, 4);
   const enquiryMessage = encodeURIComponent(`Hello Kundu Electronics, I am interested in ${product.name} (${product.sku || product.id}). Could you confirm current availability?`);
   const whatsappUrl = `https://wa.me/8801570263442?text=${enquiryMessage}`;
   const productDescription = product.categorySlug === "project-kits" && product.description
     ? product.description.replace(/\n\nESTIMATED PACKAGE COST:.*$/i, "").trimEnd()
     : product.description;
   const isPreorder = product.orderable === true && (product.availability === "out_of_stock" || product.availability === "build_to_order");
-  const homepagePromotions: Record<string, { previousPriceBdt: number; discountedPriceBdt: number }> = {
-    P019: { previousPriceBdt: 720, discountedPriceBdt: 550 },
-    P020: { previousPriceBdt: 1090, discountedPriceBdt: 750 },
-    P021: { previousPriceBdt: 570, discountedPriceBdt: 450 },
-    P023: { previousPriceBdt: 640, discountedPriceBdt: 560 },
-    P024: { previousPriceBdt: 970, discountedPriceBdt: 860 },
-    P025: { previousPriceBdt: 1190, discountedPriceBdt: 920 },
-    P026: { previousPriceBdt: 720, discountedPriceBdt: 480 },
-    P027: { previousPriceBdt: 930, discountedPriceBdt: 670 },
-    P028: { previousPriceBdt: 420, discountedPriceBdt: 360 },
-  };
   const promotion = homepagePromotions[product.sku ?? ""];
   const imageAttribution = getProductImageAttribution(product.sku ?? "");
   const technical = getTechnicalContent(product, details.specifications.map((item) => ({ label: item.label, value: item.value, unit: item.unit ?? undefined })));
 
   return (
     <section className="container simple-page product-page">
-      <div className="breadcrumb"><a href="/shop">Shop</a><span>/</span><span>{product.name}</span></div>
+      <Breadcrumbs items={[{ label: "Home", href: "/shop" }, { label: "Shop", href: SHOP_PRODUCTS_URL, external: true }, { label: product.name }]} />
+      <RecentTracker product={product} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Product", name: product.name, sku: product.sku || undefined, brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined, description: product.summary ?? product.description, image: [PRODUCT_IMAGE_PATHS[product.sku ?? ""] ?? product.images?.[0]?.src ?? "/images/brand/logo.png"].map((src) => src.startsWith("http") ? src : SITE_ORIGIN + src), offers: product.priceBdt === null ? undefined : { "@type": "Offer", priceCurrency: "BDT", price: promotion ? promotion.discountedPriceBdt : product.priceBdt, availability: product.availability === "in_stock" || product.availability === "low_stock" ? "https://schema.org/InStock" : product.availability === "out_of_stock" ? "https://schema.org/OutOfStock" : product.availability === "build_to_order" ? "https://schema.org/PreOrder" : "https://schema.org/LimitedAvailability", url: `${SITE_ORIGIN}/shop/products/${product.slug}`, seller: { "@type": "Organization", name: "Kundu Electronics" } } }} />
       <div className="product-detail-grid">
         <div className="product-gallery">
-          <div className="product-detail-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} sizes="(max-width: 760px) 100vw, 50vw" /></div>
+          <ImageZoom label={`${product.name}, enlarge image`}><div className="product-detail-image"><ProductPhoto name={product.name} sku={product.sku} category={product.categorySlug} imageSrc={product.images?.[0]?.src} sizes="(max-width: 760px) 100vw, 50vw" /></div></ImageZoom>
           {imageAttribution ? <details className="product-image-attribution"><summary>Photo attribution</summary><p>{imageAttribution.name}. Photo by {imageAttribution.author}, {imageAttribution.license}. <a href={imageAttribution.source} target="_blank" rel="noopener noreferrer">Source</a>{imageAttribution.licenseUrl ? <> · <a href={imageAttribution.licenseUrl} target="_blank" rel="noopener noreferrer">Licence</a></> : null}. Cropped from the original image.</p></details> : null}
         </div>
         <div className="product-information">
@@ -92,8 +91,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="product-details-pending">Need more information? Contact us to confirm the exact version, specifications and compatibility before ordering.</p>
           ) : null}
           {product.sku === "P091" ? <p className="bulk-unit-note">This 1kΩ resistor listing is labelled as a 5,000-piece box and currently shows ৳1. Please confirm whether ৳1 is per resistor or for the full box before ordering.</p> : /(box|kit|bundle|pack|pcs|assorted|roll)/i.test(product.name) ? <p className="bulk-unit-note">For this pack or set, please contact us to confirm the included quantity and whether the listed price is per piece or per pack before ordering.</p> : null}
-          <ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} />
+          <div id="buy-box"><ProductPurchaseControl productId={product.id} basePriceBdt={product.priceBdt} orderable={product.orderable === true} enquiryOnly={!checkout.checkoutEnabled} preorder={isPreorder} variants={details.variants} /></div>
           <Link className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">{product.availability === "out_of_stock" ? "Ask about restock on WhatsApp ↗" : "Ask about this product on WhatsApp ↗"}</Link>
+          <ProductActions product={product} />
+          <ul className="product-trust"><li>Pickup in Khulna, or delivery options at checkout</li><li>Stock status shown on every item</li><li>Free help choosing the right part</li></ul>
           <p className="product-order-note">{isPreorder ? "This item is available to pre-order now. The next stock drop is expected in 7–14 days; online payment opens when the stock arrives." : "Stock status can change. Please contact us before visiting to confirm availability."}</p>
         </div>
       </div>
@@ -121,6 +122,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <a href={technical.documentation.url} target="_blank" rel="noopener noreferrer">{technical.documentation.label} ↗</a>
         </div> : null}
       </section>
+      {related.length > 0 && <section className="strip-section" aria-labelledby="related-title"><div className="section-head"><h2 id="related-title">Related products</h2></div><div className="strip-grid">{related.map((item) => <ProductCard key={item.id} product={item} purchase="quick" />)}</div></section>}
+      <RecentlyViewed excludeId={product.id} limit={4} />
+      <StickyBuyBar product={product} anchorId="buy-box" />
     </section>
   );
 }
